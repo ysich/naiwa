@@ -115,7 +115,7 @@ function performTechnique(g,a){
   }
   const reason=techniqueStop(g,a);
   if(reason){
-    if(a===g.player&&a.techReady<=g.t&&!g.dance&&!g.turning)g.emit(reason,a.x,a.y,'white');
+    if(humanActor(g,a)&&a.techReady<=g.t&&!g.dance&&!g.turning)g.emit(reason,a.x,a.y,'white');
     return false;
   }
   if(a.diving){surface(g,a);return true;}

@@ -220,6 +220,9 @@ function drawDive(v,g,a,x,y){
   if(a===g.player){
     box(ctx,x-30,y-62,60,26,6,INK);
     label(ctx,'我 · 潜',x,y-49,15,'#fffddd');
+  }else if(g.online&&a.human){
+    box(ctx,x-21,y-62,42,26,6,ring,INK,2);
+    label(ctx,a.name,x,y-49,18);
   }
 }
 
@@ -287,11 +290,12 @@ function drawDance(v,g){
     oval(ctx,x,base-5,front?114:91,25,front?'#fffad76e':'#b6f6f978',dark,3);
     shade(ctx,x,base-7,87,22);
     sprite(ctx,a.team,pose,x,y,scale,flip,angle,1,a.skin);
-    if(a===g.player){
+    if(a===g.player||g.online&&a.human){
       const top=y-390*scale-20;
       const tagX=x+angle*300*scale;
-      box(ctx,tagX-26,top-17,52,35,10,mint,INK,4);
-      label(ctx,'我',tagX,top,24);
+      const me=a===g.player;
+      box(ctx,tagX-26,top-17,52,35,10,me?mint:g.colors[a.id],INK,4);
+      label(ctx,me?'我':a.name,tagX,top,24);
     }
   }
   box(ctx,c-315,580,630,201,29,'#181f4aee','#bea2fc',5);

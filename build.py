@@ -46,11 +46,14 @@ def build(assets):
     encoding = {name: "data:image/png;base64," + base64.b64encode(image_only(assets[name])).decode("ascii")
                 for name in IMAGES}
     embedded = f"{ASSET_START}\nconst EMBEDDED = {json.dumps(encoding)};\n{ASSET_END}"
-    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "fields.js", "modes.js", "skills.js", "profile.js", "paint.js", "decor.js", "showtime.js", "game.js", "training.js", "lobby.js", "progress.js", "finale.js"))
+    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "fields.js", "modes.js", "skills.js", "profile.js", "sync.js", "relay.js", "round.js", "party.js", "paint.js", "decor.js", "showtime.js", "game.js", "training.js", "lobby.js", "progress.js", "finale.js", "friends.js"))
     page = (SOURCE / "shell.html").read_text(encoding="utf-8")
-    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css")))
+    qr_license = (SOURCE / "vendor" / "QR-LICENSE.txt").read_text(encoding="utf-8")
+    qr_library = (SOURCE / "vendor" / "qrcode.js").read_text(encoding="utf-8")
+    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css", "friends.css")))
             .replace("/* INLINE ASSETS */", embedded)
             .replace("/* DANCE TRACK */", "data:audio/wav;base64," + base64.b64encode((SOURCE / "sway.wav").read_bytes()).decode("ascii"))
+            .replace("/* QR LIBRARY */", f"/* {qr_license} */\n{qr_library}")
             .replace("/* INLINE GAME */", program))
 
 

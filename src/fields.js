@@ -35,27 +35,32 @@ function stepBreak(g){
   g.actions.length=0;
   active.clock=++active.frames/RATE;
   if(g.dance&&active.clock>=SWAY_DURATION){
-    const a=g.player;
-    if(active.taps.length){
-      const all=active.taps.length===4;
-      a.stats.grooves+=active.taps.length;
+    for(const a of g.actors){
+      if(!humanActor(g,a))continue;
+      const taps=g.online?a.rhythm.taps:active.taps;
+      if(!taps.length)continue;
+      const all=taps.length===4;
+      a.stats.grooves+=taps.length;
       if(all)a.stats.combos++;
-      const n=active.taps.length*4+(all?4:0);
+      const n=taps.length*4+(all?4:0);
       g.gain(a,n);
-      g.emit((all?'全中！':'踏中 '+active.taps.length+' 拍')+' +'+n,a.x,a.y,'yellow');
+      g.emit((all?'全中！':'踏中 '+taps.length+' 拍')+' +'+n,a.x,a.y,'yellow');
     }
     g.dance=null;
   }else if(g.turning&&active.clock>=.48)g.turning=null;
   return true;
 }
-function takeBeat(g){
+function takeBeat(g,a=g.player){
   const d=g.dance;
-  if(!d||d.clock-d.attempt<.17)return false;
-  d.attempt=d.clock;
+  if(!d)return false;
+  const track=g.online?a.rhythm:d;
+  if(!track||d.clock-track.attempt<.17)return false;
+  track.attempt=d.clock;
   const idx=SWAY_BEATS.findIndex(t=>Math.abs(d.clock-t)<=.215);
-  d.good=idx>=0&&!d.taps.includes(idx);
-  if(d.good)d.taps.push(idx);
-  return d.good;
+  track.good=idx>=0&&!track.taps.includes(idx);
+  if(track.good)track.taps.push(idx);
+  if(g.online&&a===g.player)Object.assign(d,track);
+  return track.good;
 }
 function nextDance(g){return 7+15*Math.max(0,Math.floor((g.t-7)/15)+1);}
 function nextVent(g){return 9+10*Math.max(0,Math.floor((g.t-9)/10)+1);}
@@ -103,6 +108,7 @@ function finishFieldStep(g){
     // No combat, pickups or robot ticks until the fourth beat has ended.
     for(const a of g.actors){g.cancel(a);a.moving=false;}
     g.dance={clock:0,frames:0,taps:[],attempt:-2,good:false};
+    if(g.online)for(const a of g.actors)a.rhythm={taps:[],attempt:-2,good:false};
   }
 }
 function beltDirection(time,top){
@@ -195,14 +201,14 @@ function iceMove(g,a,dx,dy){
     a.vx=a.vy=0;g.emit('咕噜噜',a.x,a.y,'blue');
   }
 }
-function nearPuck(g,a){return g.puck.ready<=g.t&&distance(a,g.puck)<(a===g.player?1.93:1.53);}
+function nearPuck(g,a){return g.puck.ready<=g.t&&distance(a,g.puck)<(humanActor(g,a)?1.93:1.53);}
 function stickReady(g,a){return nearPuck(g,a)&&a.stickUntil<=g.t&&g.puck.locked<=g.t;}
 function kickPuck(g,a,dir,hard){
   const p=g.puck,sign=a.team===FROG?1:-1;
   const toward=sign===1?0:2;
   const straight=dir===toward;
   const power=hard?12.6:8.55;
-  const noise=a===g.player?0:(g.random()-.5)*(hard?1.1:2.45);
+  const noise=humanActor(g,a)?0:(g.random()-.5)*(hard?1.1:2.45);
   let dx=straight?sign*Math.max(.8,Math.abs((sign>0?10:0)-p.x)):DIRECTIONS[dir][0];
   let dy=straight?5+noise-p.y:DIRECTIONS[dir][1];
   if(!dx)dx=sign*.35;

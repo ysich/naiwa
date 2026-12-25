@@ -39,7 +39,7 @@ function renderResult(){
   if(screen!=='ending'||!result)return;
   const r=result;
   const otter=r.winner===OTTER;
-  ui['result-kicker'].textContent=venueOf(r.mode).name+' · '+(r.side===r.winner?'我方获胜':'对方获胜');
+  ui['result-kicker'].textContent=(r.people?r.people+'人好友局 · ':'')+venueOf(r.mode).name+' · '+(r.side===r.winner?'我方获胜':'对方获胜');
   ui['result-title'].textContent=otter?'阿拖赢了！':'奶蛙赢了！';
   ui['result-score'].textContent='奶蛙 '+r.score.frog+' : '+r.score.otter+' 阿拖'+(r.tiebreak?(r.mode==='rink'?' · 加判胜负':' · 彩砖决胜 '+r.finalPaint+' 格'):'');
   ui['check-list'].replaceChildren(...r.marks.map(mark=>{
@@ -82,6 +82,7 @@ function renderResult(){
 function photo(record) {
   const canvas=document.createElement('canvas');
   canvas.width=1080;canvas.height=1280;
+  if(record.teamShot&&record.crew?.length===4)return drawPartyCard(canvas,record);
   const ctx=canvas.getContext('2d'),v=venueOf(record.mode);
   box(ctx,0,0,1080,1280,0,'#fff5d4');
   ctx.fillStyle=ctx.createPattern(view.texture,'repeat');ctx.fillRect(0,0,1080,1280);

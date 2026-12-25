@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url');
 module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,checks,until,screenshot,downloads,root,url,label})=>{
   assert.equal(await ev('location.href'),url);
   const info=await ev('({title:document.title,venues:[...document.querySelectorAll("#map-list button")].map(b=>b.dataset.map),link:byId("take-offline").href,local:!byId("local-release").hidden,arts:Object.keys(ART).length})');
-  assert.ok(info.title.includes('V0.4'));
+  assert.ok(info.title.includes('V0.5'));
   assert.deepEqual(info.venues,['rink','beat','laundry','baths','express','classic']);
   assert.equal(info.link,new URL('index.html',url).href);
   assert.equal(info.local,false);

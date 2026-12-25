@@ -4,6 +4,8 @@ const CHARGE_TIME = .8;
 const MARKS = [30, 60, 90];
 const FROG = 'frog';
 const OTTER = 'otter';
+// In a friend match every occupied seat gets the same timing and item rules.
+const humanActor = (g,a) => g.online ? !!a.human : a===g.player;
 const NAMES = {frog: '奶蛙喷射队', otter: '阿拖清扫队'};
 const DIRECTIONS = [[1,0],[0,1],[-1,0],[0,-1]];
 const PORTALS = [{x:-.25,y:.55},{x:10.22,y:9.44}];
@@ -169,7 +171,7 @@ class Arena {
     actor.gas -= amount;
   }
 
-  refillTime(actor) { return actor===this.player ? 2.05 : REFILL; }
+  refillTime(actor) { return humanActor(this,actor) ? 2.05 : REFILL; }
 
   release(actor, dir) {
     if (!actor.charge) return false;
@@ -382,12 +384,13 @@ class Arena {
     }
     const frogs=this.actors.slice(0,2).filter(frog=>!frog.warp);
     const scout=actor.id===3;
-    const assigned=this.side===FROG ? frogs.filter(frog=>frog.id===Number(!scout)) : frogs;
+    const vsFrogs=this.online?!this.actors.slice(2).some(p=>p.human):this.side===FROG;
+    const assigned=vsFrogs ? frogs.filter(frog=>frog.id===Number(!scout)) : frogs;
     const nearest=assigned.sort((a,b)=>distance(actor,a)-distance(actor,b))[0];
-    const reactionDelay=this.side===FROG?(scout?.76:.69):(scout?.76:.56);
+    const reactionDelay=vsFrogs?(scout?.76:.69):(scout?.76:.56);
     const threat=assigned.find(frog=>frog.charge && this.t-frog.charge.start>reactionDelay && this.t>=frog.immune);
     const ready=this.t>=actor.cooldown;
-    if (threat && ready && distance(actor,threat)<(this.side===FROG?1.93:2.45)) {
+    if (threat && ready && distance(actor,threat)<(vsFrogs?1.93:2.45)) {
       this.strike(actor,direction(threat.x-actor.x,threat.y-actor.y));
     }
     const batteryPath=this.futureSteps(10).slice(4).reduce((count,step)=>count+(step.indices||[step.y*10+step.x,(step.y+1)*10+step.x]).filter(i=>this.board[i].color).length,0);
@@ -399,9 +402,9 @@ class Arena {
     }
     const rack=this.racks[scout?0:1];
     let target={x:scout?7:2.5,y:scout?6.9:3.5};
-    if (!actor.item && this.t>=rack.ready[OTTER] && !threat && (scout || this.side===FROG && this.t%12>8)) {
+    if (!actor.item && this.t>=rack.ready[OTTER] && !threat && (scout || vsFrogs && this.t%12>8)) {
       target=rack;
-    } else if (scout && this.side===FROG && !threat && actor.item!=='seal') {
+    } else if (scout && vsFrogs && !threat && actor.item!=='seal') {
       const tail=this.futureSteps(1)[0];
       target={x:clamp(tail.x+(tail.y%4?2.2:-1.2),.45,9.55),y:tail.y+1};
     } else if (nearest) {
@@ -417,7 +420,7 @@ class Arena {
 
   terrain(actor) {
     if (actor.warp) return;
-    if ((actor.team===OTTER || actor===this.player) && !actor.item) {
+    if ((actor.team===OTTER || humanActor(this,actor)) && !actor.item) {
       const rack=this.racks.find(rack=>this.t>=rack.ready[actor.team] && distance(actor,rack)<.58);
       if (rack) {
         actor.item=rack.item;
@@ -457,9 +460,11 @@ class Arena {
       }
     }
     for (const action of this.actions.splice(0)) action();
-    this.move(this.player,this.input.x,this.input.y);
+    if (this.online) {
+      for (const a of this.actors) if (a.human) this.move(a,a.drive.x,a.drive.y);
+    } else this.move(this.player,this.input.x,this.input.y);
     for (const actor of this.actors) {
-      if (actor!==this.player) {
+      if (!humanActor(this,actor)) {
         if (actor.team===FROG) this.frogAI(actor);
         else this.otterAI(actor);
       }

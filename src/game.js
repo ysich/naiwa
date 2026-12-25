@@ -25,6 +25,7 @@ Promise.all(Object.entries(EMBEDDED).map(([key,url])=>new Promise((ready,failed)
 }))).then(()=>{
   boot.hidden=true;
   ui.home.inert=false;
+  checkInvite();
 }).catch(()=>{
   boot.classList.add('failed');
   byId('boot-message').textContent='有张原画没有加载好，请重新打开游戏。';
@@ -78,7 +79,7 @@ function resetInput() {
   }
   ui.stick.style.transform='';
   ui.action.classList.remove('holding');
-  if (game) {
+  if (game && !game.online) {
     game.input={x:0,y:0};
     game.actions.length=0;
     game.cancel(game.player);
@@ -86,27 +87,33 @@ function resetInput() {
   }
 }
 
-function start(side,mode=selectedVenue) {
+function start(side,mode=selectedVenue,shared=null) {
   closeDialog();
   resetInput();
   stopDisco();
   if(mode==='beat')warmSound();
-  if(mode==='classic') {
+  if(shared){
+    game=shared;
+    for(const a of game.actors)atlasFor(a.team,a.skin);
+  } else if(mode==='classic') {
     game=new Arena(side);
     game.mode='classic';
   } else game=new NightArena(side,mode);
-  applyOutfits(game);
-  if(mode==='rink')game.player.skates=readSkates();
+  if(!shared){
+    applyOutfits(game);
+    if(mode==='rink')game.player.skates=readSkates();
+  }
+  result=null;
+  setPartyButtons(!!shared);
   view.mode=mode;
   prepareStage(game);
-  result=null;
   paused=false;
   backlog=0;
   frameTime=performance.now();
   endFrame=0;
   lastHud='';
   const lesson=mode+'-'+side;
-  guideUntil=guidesSeen.has(lesson)?0:5;
+  guideUntil=shared||guidesSeen.has(lesson)?0:5;
   guidesSeen.add(lesson);
   ui['actor-title'].textContent=side===FROG?'奶蛙':'阿拖';
   ui['team-frog'].classList.toggle('mine',side===FROG);
@@ -117,7 +124,9 @@ function start(side,mode=selectedVenue) {
   updateHud();
 }
 
-function active() { return screen==='game' && !paused && !dialog && !game.winner; }
+function active() {
+  return screen==='game'&&!paused&&!dialog&&!game.winner&&(!game.online||!!friends?.round?.canAct);
+}
 
 function showDialog(kind,title,markup) {
   if (!dialog) focusBefore=document.activeElement;
@@ -142,6 +151,7 @@ function closeDialog() {
 }
 
 function pause(background=false) {
+  if(screen==='game'&&game?.online){partyPause(background);return;}
   if (!active()) return;
   paused=true;
   stopDisco();
@@ -194,13 +204,22 @@ function getAim(big=false, gesture=attack) {
 }
 
 function beginAttack(kind,id,x=0,y=0,node=null) {
-  if(active()&&game.dance){takeBeat(game);lastHud='';return false;}
+  if(active()&&game.dance){
+    if(game.online)friends.round.command(NET.tap);
+    else takeBeat(game);
+    lastHud='';return false;
+  }
   if (!active() || game.turning || attack || !game.canCharge(game.player)) return false;
   const actor=game.player;
   const current={kind,id,node,x,y,dir:null,point:null,cancel:false,started:false};
   attack=current;
   if (kind==='mouse') updateAttack(x,y);
   ui.action.classList.add('holding');
+  if(game.online){
+    current.started=friends.round.sim.frame+1;
+    friends.round.command(NET.down,getAim(false,current));
+    return true;
+  }
   game.actions.push(()=>{
     current.started=game.startCharge(actor);
     if (current.started) game.aim(actor,getAim(false,current));
@@ -231,6 +250,10 @@ function finishAttack(cancel=false) {
   ui.action.classList.remove('holding');
   if (!active()) return;
   const actor=game.player;
+  if(game.online){
+    friends.round.command(cancel||current.cancel?NET.cancel:NET.up,getAim(game.strongReady(actor),current));
+    return;
+  }
   game.actions.push(()=>{
     if (!current.started) return;
     if (cancel || current.cancel) {
@@ -242,6 +265,9 @@ function finishAttack(cancel=false) {
 }
 
 function useItem() {
+  if(active()&&game.online){
+    friends.round.command(NET.item,aimAt(mousePoint)??(attack?getAim():game.player.dir));return;
+  }
   if (active()) game.actions.push(()=>{
     const a=game.player;
     if(a.item==='pail'||a.item==='boots'){
@@ -252,6 +278,7 @@ function useItem() {
   });
 }
 function powerMove(){
+  if(active()&&game.online){friends.round.command(NET.power);return;}
   if(active() && game.superMove)game.actions.push(()=>game.superMove(game.player));
 }
 byId('power').addEventListener('click',powerMove);
@@ -262,6 +289,10 @@ function playerInput() {
   for(const key of held) {
     x+=movements[key][0];
     y+=movements[key][1];
+  }
+  if(game.online){
+    friends.round.driveTo(x,y,attack?getAim(game.strongReady(game.player)):-1);
+    return;
   }
   game.input={x,y};
   if (game.player.charge) game.aim(game.player,getAim(game.strongReady(game.player)));
@@ -342,7 +373,7 @@ ui['hide-guide'].addEventListener('click',()=>{guideUntil=0;ui['quick-guide'].hi
 window.addEventListener('keydown',event=>{
   if(screen==='encore')return;
   if (event.code==='Tab' && dialog) {
-    const controls=[...ui.dialog.querySelectorAll('button:not(:disabled)')];
+    const controls=[...ui.dialog.querySelectorAll('button:not(:disabled):not([hidden]),input:not([hidden]),select:not(:disabled)')];
     const edge=event.shiftKey?controls[0]:controls.at(-1);
     if (document.activeElement===edge) {
       event.preventDefault();
@@ -353,6 +384,7 @@ window.addEventListener('keydown',event=>{
   if (event.code==='Escape') {
     if (screen==='game' || dialog) event.preventDefault();
     if (event.repeat) return;
+    if (partyEscape())return;
     if (dialog==='pause' || dialog==='help') resume();
     else if (dialog) closeDialog();
     else if (screen==='game') pause();
@@ -372,7 +404,11 @@ window.addEventListener('keydown',event=>{
   if (event.code==='KeyF' && !event.repeat) skillKey();
   if (event.code==='KeyC' && !event.repeat) skateKey();
   if (event.code==='KeyM' && !event.repeat) soundKey();
-  if (event.code==='KeyQ') {game.player.queueDive=null;finishAttack(true);}
+  if (event.code==='KeyQ') {
+    if(game.online){if(!attack)friends.round.command(NET.cancel);}
+    else game.player.queueDive=null;
+    finishAttack(true);
+  }
 });
 window.addEventListener('keyup',event=>{
   held.delete(event.code);
@@ -450,7 +486,9 @@ function animate(timestamp) {
   const delta=clamp((timestamp-frameTime)/1000,0,2.5);
   frameTime=timestamp;
   if(screen==='encore') runShow(delta);
-  if (screen==='game') {
+  if (screen==='game'&&game.online) {
+    animateParty(timestamp);
+  }else if (screen==='game') {
     if (active()) {
       backlog+=delta;
       while (backlog>=1/RATE && !game.winner) {
@@ -485,6 +523,7 @@ function finishMatch() {
     wearing:game.wearing||{...profile.wearing},finalPaint:game.painted,
     created:Date.now()+pinId++,pose:'default',sequence:[],take:-1
   };
+  if(game.online)savePartyResult();
   rewardMatch(result);
   openScreen('ending');
   ui['save-note'].textContent=profilePersistent?'':'存储不可用，进度仅保留在本页。';
@@ -515,7 +554,7 @@ function writePin(record) {
 function downloadPhoto(record) {
   try {
     const link=document.createElement('a');
-    link.download='我刚拖的！留影-'+(record.winner===FROG?'奶蛙':'阿拖')+'.png';
+    link.download=record.teamShot?'我刚拖的！好友合影.png':'我刚拖的！留影-'+(record.winner===FROG?'奶蛙':'阿拖')+'.png';
     link.href=photo(record).toDataURL('image/png');
     document.body.append(link);
     link.click();
@@ -538,13 +577,13 @@ ui.dialog.addEventListener('click',event=>{
 });
 for(const button of document.querySelectorAll('.start')) button.addEventListener('click',()=>start(button.dataset.side));
 for(const button of document.querySelectorAll('.gallery-open')) button.addEventListener('click',gallery);
-ui.again.addEventListener('click',()=>start(result.side,result.mode));
-ui['switch-side'].addEventListener('click',()=>start(result.side===FROG?OTTER:FROG,result.mode));
+ui.again.addEventListener('click',()=>friends?friends.back():start(result.side,result.mode));
+ui['switch-side'].addEventListener('click',()=>result?.crew?groupPortrait():start(result.side===FROG?OTTER:FROG,result.mode));
 byId('next-map').addEventListener('click',()=>{
   selectVenue(VENUE_IDS[(VENUE_IDS.indexOf(result.mode)+1)%VENUE_IDS.length]);
   openScreen('home');
 });
-ui['end-home'].addEventListener('click',()=>openScreen('home'));
+ui['end-home'].addEventListener('click',()=>friends?askToLeave():openScreen('home'));
 ui.download.addEventListener('click',()=>{
   ui['save-note'].textContent=downloadPhoto(result)?'已生成 PNG 留影。':'生成失败，请重新试一次。';
 });

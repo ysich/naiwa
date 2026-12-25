@@ -44,6 +44,7 @@ function readSkates(){
 }
 function skateKey(){
   if(!active()||game.mode!=='rink')return;
+  if(game.online){friends.round.command(NET.boots);return;}
   game.actions.push(()=>{
     const a=game.player;
     if(!toggleSkates(game,a))return;
@@ -53,6 +54,7 @@ function skateKey(){
 }
 function skillKey(){
   if(!active()||!game.route||game.dance||game.turning)return;
+  if(game.online){friends.round.command(NET.skill,aimAt(mousePoint)??-1);return;}
   game.actions.push(()=>{
     const a=game.player;
     if(a.technique==='dash'&&!a.charge){

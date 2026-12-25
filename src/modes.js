@@ -130,7 +130,7 @@ class NightArena extends Arena {
       });
     }
     for(const a of this.actors) {
-      a.power=a===this.player?50:20;
+      a.power=humanActor(this,a)?50:20;
       a.flashUntil=0;
       a.dashUntil=0;
       a.fastUntil=0;
@@ -231,7 +231,7 @@ class NightArena extends Arena {
       this.gain(a,7);
       if(a.team===FROG)a.refill-=.58;
       else a.cooldown-=1.2;
-      if(a===this.player)this.emit('完美！',a.x,a.y-.56,'pink');
+      if(humanActor(this,a))this.emit('完美！',a.x,a.y-.56,'pink');
     }
     return true;
   }
@@ -437,7 +437,7 @@ class NightArena extends Arena {
     }
     if(ev && this.t>=ev.until) {this.episode=null;this.drops=[];}
     for(const a of this.actors) {
-      this.gain(a,(a===this.player?2.55:1.7)/RATE);
+      this.gain(a,(humanActor(this,a)?2.55:1.7)/RATE);
       if(this.clockBoost) {
         if(a.gas<2)a.refill-=1.4/RATE;
         if(a.cooldown>this.t)a.cooldown-=1.4/RATE;

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！V0.4 · 夜班特训</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src wss://itty.ws; base-uri 'none'; form-action 'none'">
+<title>我刚拖的！V0.5 · 好友开黑</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite">
   <section>
-    <b>深夜保洁社　/　V0.4</b>
+    <b>深夜保洁社　/　V0.5</b>
     <strong>我刚拖的！</strong>
     <div class="scrub-lane" aria-hidden="true">
       <i></i>
@@ -50,7 +50,7 @@
     <div class="title-row">
       <div class="title-kicker"><span></span> 奶蛙 × 阿拖</div>
       <h1 id="game-title" data-title="我刚拖的！">我刚拖的！</h1>
-      <div class="cover-note"><b>夜班特训</b><span>单人街机 · 2 对 2</span></div>
+      <div class="cover-note"><b>好友开黑</b><span>1 至 4 人 · 2 对 2</span></div>
     </div>
     <div class="hero"><img id="cover-art" alt="金黄的奶蛙捧着肚子，蓝工装阿拖举着皮搋子，洗地机在两人中间擦地。"></div>
     </div>
@@ -62,12 +62,13 @@
     <div class="cover-start">
       <div class="venue-details"><p id="venue-intro" aria-live="polite"></p><span id="map-job"></span></div>
       <div class="cover-choices">
-        <button class="primary start" data-side="frog">奶蛙开喷 <span aria-hidden="true">▶</span></button>
-        <button class="secondary start" data-side="otter">阿拖清扫 <span aria-hidden="true">▶</span></button>
+        <button class="primary start" data-side="frog">奶蛙开喷</button>
+        <button class="secondary start" data-side="otter">阿拖清扫</button>
+        <button class="primary" id="open-party"><svg viewBox="0 0 32 26" aria-hidden="true" width="25" height="21" fill="#fff9df" stroke="currentColor" stroke-width="2.4"><path d="M13 23v-3c0-9 17-9 17 0v3Z"/><circle cx="22" cy="8" r="5"/><path d="M2 23v-3c0-10 18-10 18 0v3Z"/><circle cx="11" cy="7" r="5.5"/></svg>好友联机</button>
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.4 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.4 夜班特训.html" hidden>下载离线版</a></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.5 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.5 好友开黑.html" hidden>下载离线版</a></footer>
 </main>
 
 <main id="game" class="screen" hidden>
@@ -81,6 +82,8 @@
     <div id="bulletin" class="bulletin" hidden><b id="arena-name"></b><span id="live-goal"></span></div>
     <div class="canvas-wrap">
       <div id="field-task" class="sideline"><canvas data-art="star" width="68" height="68"></canvas><span><small id="job-progress"></small><b id="job-name"></b></span><strong id="job-reward">+2 经验</strong></div>
+      <div id="start-count" hidden aria-live="polite"><b></b><span></span></div>
+      <div id="net-notice" role="status" hidden></div>
       <canvas id="field" aria-label="100 格地砖，奶蛙与阿拖争夺彩砖">最后一班岗竞技场</canvas>
       <div id="field-hint" class="sideline"><b id="move-title"></b><span id="move-tip"></span></div>
     </div>
@@ -160,6 +163,7 @@
 </main>
 <audio id="disco-audio" preload="auto" src="/* DANCE TRACK */"></audio>
 <script>/* INLINE ASSETS */</script>
+<script>/* QR LIBRARY */</script>
 <script>/* INLINE GAME */</script>
 </body>
 </html>
