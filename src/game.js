@@ -14,11 +14,21 @@ const stageObserver=new ResizeObserver(()=>{
   if (paused) view.render(game,getAim,false);
 });
 stageObserver.observe(ui.field.parentElement);
-for(const [key,url] of Object.entries(EMBEDDED)) {
+// Keep the menu inert while the single-file download and its four PNGs are loading.
+const boot=byId('boot');
+Promise.all(Object.entries(EMBEDDED).map(([key,url])=>new Promise((ready,failed)=>{
   const image=key==='opening'?ui['cover-art']:new Image();
   ART[key]=image;
+  image.onload=ready;
+  image.onerror=failed;
   image.src=url;
-}
+}))).then(()=>{
+  boot.hidden=true;
+  ui.home.inert=false;
+}).catch(()=>{
+  boot.classList.add('failed');
+  byId('boot-message').textContent='有张原画没有加载好，请重新打开游戏。';
+});
 
 let screen='home';
 let selectedVenue=profile.map;

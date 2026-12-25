@@ -430,3 +430,21 @@
   .sticker-grid small{font-size:clamp(10px,2.75vw,12px)}
   #dialog[data-kind=badges] .dialog-actions{margin-top:9px;box-shadow:0 16px 0 var(--cream)}
 }
+
+/* Displayed by the parser even before the embedded artwork finishes downloading. */
+#boot{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;background:inherit}
+#boot section{width:min(88vw,480px);text-align:center}
+#boot b{display:inline-block;letter-spacing:.09em;background:var(--ink);color:var(--cream);font-size:clamp(11px,1.6vw,15px);padding:5px 10px;border-radius:7px}
+#boot strong{display:block;width:max-content;margin:14px auto 6px;line-height:1.12;font-size:clamp(43px,min(14vw,15dvh),88px);font-weight:1000;color:#ffe960;-webkit-text-stroke:.085em var(--ink);paint-order:stroke fill;text-shadow:2px 6px 0 var(--ink);transform:rotate(-4deg) skew(-5deg)}
+#boot p{font-size:clamp(13px,2.6vw,17px);font-weight:900;margin:20px 0 12px}
+#boot a{font-size:13px;color:var(--ink);visibility:hidden;animation:boot-again 0s 20s forwards}
+#boot.failed a{visibility:visible;animation:none}
+@keyframes boot-again{to{visibility:visible}}
+.scrub-lane{width:93%;margin:auto;position:relative;height:clamp(66px,16dvh,122px)}
+.scrub-lane::before,.scrub-lane i{position:absolute;left:0;right:0;bottom:0;height:23px;border:3px solid var(--ink);border-radius:13px}
+.scrub-lane::before{content:"";background:repeating-linear-gradient(90deg,#fffadc 0 32px,#bbcbc4 32px 34px);box-shadow:0 3px 0 var(--ink)}
+.scrub-lane i{background:repeating-linear-gradient(110deg,#ffda32 0 10px,#ffed6a 10px 16px);animation:clean-lane 2.2s ease-in-out infinite alternate}
+.scrub-lane svg{position:absolute;bottom:3px;left:13%;width:clamp(60px,min(24vw,16dvh),99px);animation:clean-ride 2.2s ease-in-out infinite alternate;transform:translateX(-50%)}
+@keyframes clean-lane{from{clip-path:inset(0 0 0 13%)}to{clip-path:inset(0 0 0 87%)}}
+@keyframes clean-ride{from{left:13%;transform:translateX(-50%) rotate(-4deg)}to{left:87%;transform:translateX(-50%) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.scrub-lane i,.scrub-lane svg{animation:none}}

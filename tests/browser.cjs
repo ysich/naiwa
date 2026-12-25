@@ -53,7 +53,7 @@ async function until(expression,timeout=5000) {
     await sleep(45);
   }
   throw Error('Timed out: '+expression+' '+JSON.stringify(await evaluate(
-    'typeof game==="undefined" ? {url:location.href,title:document.title} : ({screen,paused,t:game?.t,actor:game?.player,attack:attack?.kind,mark:game?.marks})')));
+    'typeof paused==="undefined" ? {url:location.href,title:document.title,state:document.readyState} : ({screen,paused,t:game?.t,actor:game?.player,attack:attack?.kind,mark:game?.marks})')));
 }
 
 async function screenshot(name) {
@@ -340,7 +340,7 @@ async function ending(side) {
 }
 
 async function run() {
-  let serveLatest;
+  let serveLatest,finishFirstPage;
   if(serving){
     const latest=fs.readFileSync(path.join(root,'index.html'));
     if(migration&&!process.env.PREVIOUS_HTML)throw Error('Set PREVIOUS_HTML to the original V0.3 index.html');
@@ -349,7 +349,12 @@ async function run() {
     server=require('node:http').createServer((req,res)=>{
       if(req.url!=='/naiwa/'&&req.url!=='/naiwa/index.html'){res.writeHead(404);res.end();return;}
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':content.length});
-      res.end(content);
+      if(!migration&&req.url==='/naiwa/'&&!finishFirstPage){
+        const stop=content.indexOf('<audio id="disco-audio"');
+        assert.ok(stop>0);
+        res.write(content.subarray(0,stop));
+        finishFirstPage=()=>res.end(content.subarray(stop));
+      }else res.end(content);
     });
     await new Promise((done,fail)=>server.once('error',fail).listen(0,'127.0.0.1',done));
     url='http://127.0.0.1:'+server.address().port+'/naiwa/';
@@ -380,9 +385,17 @@ async function run() {
   await cdp('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
   const nav=await cdp('Page.navigate',{url});
   if(nav.errorText)throw Error(nav.errorText);
-  await until('typeof ART!=="undefined" && Object.values(ART).length===4 && Object.values(ART).every(img=>img.naturalWidth===1774)');
+  if(serving&&!migration){
+    try{
+      await until('document.getElementById("boot")?.offsetWidth>0&&document.getElementById("home")?.inert');
+      await screenshot('site-loading');
+      checks.heldUntilReady=true;
+    }finally{finishFirstPage?.();}
+  }
+  await until('typeof ART!=="undefined" && Object.values(ART).length===4 && Object.values(ART).every(img=>img.naturalWidth===1774)&&!document.querySelector("#boot:not([hidden])")',published?90000:12000);
   await viewport(1440,900,false);
   await screenshot('cover');
+  if(!migration)assert.equal(await evaluate('ui.home.inert'),false);
   if(migration){
     await require('./migration.cjs')({assert,ev:evaluate,cdp,click,viewport,sleep,errors,checks,until,screenshot,serveLatest});
     assert.deepEqual(errors,[]);

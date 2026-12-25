@@ -50,7 +50,7 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
   await viewport(1280,800,false);await sleep(180);
   await click('#take-offline',false);
   let file;
-  for(let i=0;i<300&&!file;i++){
+  for(let i=0;i<900&&!file;i++){
     await sleep(100);
     const name=fs.readdirSync(downloads).find(f=>f.endsWith('.html'));
     if(name)file=path.join(downloads,name);
