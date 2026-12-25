@@ -46,10 +46,11 @@ def build(assets):
     encoding = {name: "data:image/png;base64," + base64.b64encode(image_only(assets[name])).decode("ascii")
                 for name in IMAGES}
     embedded = f"{ASSET_START}\nconst EMBEDDED = {json.dumps(encoding)};\n{ASSET_END}"
-    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "modes.js", "profile.js", "paint.js", "decor.js", "game.js", "lobby.js", "finale.js"))
+    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "fields.js", "modes.js", "skills.js", "profile.js", "paint.js", "decor.js", "showtime.js", "game.js", "training.js", "lobby.js", "progress.js", "finale.js"))
     page = (SOURCE / "shell.html").read_text(encoding="utf-8")
-    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css")))
+    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css")))
             .replace("/* INLINE ASSETS */", embedded)
+            .replace("/* DANCE TRACK */", "data:audio/wav;base64," + base64.b64encode((SOURCE / "sway.wav").read_bytes()).decode("ascii"))
             .replace("/* INLINE GAME */", program))
 
 

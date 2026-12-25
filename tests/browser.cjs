@@ -11,11 +11,16 @@ fs.mkdirSync(evidence, {recursive:true});
 const profile = fs.mkdtempSync(path.join(evidence,'.browser-'));
 const downloads = path.join(profile, 'downloads');
 fs.mkdirSync(downloads);
-const url = process.env.GAME_URL ?? pathToFileURL(path.join(root,'index.html')).href;
+const published=process.argv.includes('--published');
+const migration=process.argv.includes('--migration');
+const serving=migration||process.argv.includes('--site');
+const pagesURL='https://ysich.github.io/naiwa/';
+let server=null;
+let url=published?pagesURL:process.env.GAME_URL??pathToFileURL(path.join(root,'index.html')).href;
 const browser = spawn(process.env.CHROMIUM_BIN ?? 'chromium', [
   '--headless=new','--no-first-run','--disable-background-networking','--disable-default-apps',
   '--disable-background-timer-throttling','--disable-renderer-backgrounding',
-  '--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1','--remote-debugging-port=0',
+  '--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'+(published?', EXCLUDE ysich.github.io':''),'--remote-debugging-port=0',
   '--user-data-dir='+profile,'about:blank'
 ], {stdio:'ignore'});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -57,7 +62,7 @@ async function screenshot(name) {
 }
 
 async function viewport(width,height,mobile) {
-  await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:mobile&&!['--layouts','--festival','--stress'].some(option=>process.argv.includes(option))?2:1,mobile});
+  await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:mobile&&!['--layouts','--festival','--stress','--club','--transfer'].some(option=>process.argv.includes(option))?2:1,mobile});
   await cdp('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:5});
   await until('innerWidth==='+width+' && innerHeight==='+height);
 }
@@ -70,7 +75,7 @@ const aimPoint=(dx,dy)=>evaluate(`(()=>{const r=ui.field.getBoundingClientRect()
 const mouse=(type,point,button='left',buttons=type==='mousePressed'?1:0)=>
   cdp('Input.dispatchMouseEvent',{type,...point,button,buttons,clickCount:type==='mouseMoved'?0:1});
 const touch=(type,points=[])=>cdp('Input.dispatchTouchEvent',{type,touchPoints:points});
-const keys={KeyR:['r',82],Space:[' ',32],KeyQ:['q',81],KeyD:['d',68],KeyE:['e',69],Escape:['Escape',27]};
+const keys={KeyC:['c',67],KeyF:['f',70],KeyM:['m',77],KeyA:['a',65],KeyR:['r',82],Space:[' ',32],KeyQ:['q',81],KeyD:['d',68],KeyE:['e',69],Escape:['Escape',27]};
 const key=(type,code)=>cdp('Input.dispatchKeyEvent',{
   type,key:keys[code][0],code,windowsVirtualKeyCode:keys[code][1]
 });
@@ -91,7 +96,7 @@ async function click(selector,mobile) {
 
 async function fresh(side) {
   // Isolate gestures from opponent timing; the complete-match case uses live AI.
-  await evaluate(`start('${side}'); game.frogAI=()=>{}; game.otterAI=()=>{};
+  await evaluate(`start('${side}','baths'); game.frogAI=()=>{}; game.otterAI=()=>{};
     game.player.x=4.5; game.player.y=5.15; true`);
   await until('game.t>.04');
 }
@@ -257,7 +262,7 @@ async function realMatch() {
   await evaluate(`(()=>{
     let seed=3*229; const normal=Math.random;
     Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
-    start(OTTER);
+    start(OTTER,'baths');
     Math.random=normal;
     const match=game;
     const started=performance.now();
@@ -298,7 +303,7 @@ async function realMatch() {
 
 async function ending(side) {
   await evaluate(`(()=>{
-    start('${side}');
+    start('${side}','classic');
     for(let sample=1;sample<9;sample++) {
       let seed=sample*229;
       const match=new Arena('${side}',()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296);
@@ -335,6 +340,20 @@ async function ending(side) {
 }
 
 async function run() {
+  let serveLatest;
+  if(serving){
+    const latest=fs.readFileSync(path.join(root,'index.html'));
+    if(migration&&!process.env.PREVIOUS_HTML)throw Error('Set PREVIOUS_HTML to the original V0.3 index.html');
+    let content=migration?fs.readFileSync(process.env.PREVIOUS_HTML):latest;
+    serveLatest=()=>{content=latest;};
+    server=require('node:http').createServer((req,res)=>{
+      if(req.url!=='/naiwa/'&&req.url!=='/naiwa/index.html'){res.writeHead(404);res.end();return;}
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':content.length});
+      res.end(content);
+    });
+    await new Promise((done,fail)=>server.once('error',fail).listen(0,'127.0.0.1',done));
+    url='http://127.0.0.1:'+server.address().port+'/naiwa/';
+  }
   const deadline=Date.now()+12000;
   const portFile=path.join(profile,'DevToolsActivePort');
   while (!fs.existsSync(portFile)) {
@@ -359,10 +378,38 @@ async function run() {
   for(const method of ['Runtime.enable','Page.enable','Log.enable','Network.enable']) await cdp(method);
   if (url.startsWith('file:')) await cdp('Network.setBlockedURLs',{urls:['http://*','https://*']});
   await cdp('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
-  await cdp('Page.navigate',{url});
+  const nav=await cdp('Page.navigate',{url});
+  if(nav.errorText)throw Error(nav.errorText);
   await until('typeof ART!=="undefined" && Object.values(ART).length===4 && Object.values(ART).every(img=>img.naturalWidth===1774)');
   await viewport(1440,900,false);
   await screenshot('cover');
+  if(migration){
+    await require('./migration.cjs')({assert,ev:evaluate,cdp,click,viewport,sleep,errors,checks,until,screenshot,serveLatest});
+    assert.deepEqual(errors,[]);
+    fs.writeFileSync(path.join(evidence,'migration.json'),JSON.stringify({checks,requests,errors},null,2)+'\n');
+    return;
+  }
+  if(serving||published){
+    const label=published?'live':'site';
+    await require('./site.cjs')({assert,ev:evaluate,cdp,click,press,viewport,sleep,errors,requests,checks,until,screenshot,downloads,root,url,label});
+    assert.deepEqual(errors,[]);
+    fs.writeFileSync(path.join(evidence,label+'.json'),JSON.stringify({url,checks,requests,errors},null,2)+'\n');
+    return;
+  }
+  if(process.argv.includes('--transfer')){
+    await require('./transfer.cjs')({assert,ev:evaluate,cdp,click,key,viewport,sleep,errors,checks,until,screenshot,downloads});
+    assert.deepEqual(errors,[]);
+    if (url.startsWith('file:'))assert.deepEqual(requests,[]);
+    fs.writeFileSync(path.join(evidence,'transfer.json'),JSON.stringify({checks,requests,errors},null,2)+'\n');
+    return;
+  }
+  if (process.argv.includes('--club')){
+    await require('./club.cjs')({assert,ev:evaluate,cdp,mouse,click,press,key,viewport,sleep,errors,checks,until,screenshot,touch,center});
+    assert.deepEqual(errors,[]);
+    if (url.startsWith('file:'))assert.deepEqual(requests,[]);
+    fs.writeFileSync(path.join(evidence,'club.json'),JSON.stringify({checks,requests,errors},null,2)+'\n');
+    return;
+  }
   if (process.argv.includes('--tour')){
     await require('./tour.cjs')({assert,ev:evaluate,click,viewport,screenshot,sleep,until,checks,errors});
     assert.deepEqual(errors,[]);
@@ -424,6 +471,7 @@ async function run() {
 }
 
 run().catch(error=>{console.error(error);process.exitCode=1;}).finally(async ()=>{
+  server?.close();
   socket?.close();
   const closed=new Promise(resolve=>browser.once('close',resolve));
   browser.kill();

@@ -1,14 +1,26 @@
-// Local, cosmetic-only progress. Saving is optional, including in file:// previews.
+// Local training and collection progress. File previews also work without storage.
 const SKINS={
   milk:{name:'奶油原味',team:FROG,ink:'#ffda46',accent:'#fff19c',pattern:'dots',cost:0},
   berry:{name:'草莓牛奶',team:FROG,ink:'#fd78a1',accent:'#ffbdd5',pattern:'heart',cost:3},
   taro:{name:'黑糖芋圆',team:FROG,ink:'#b394ff',accent:'#e1ceff',pattern:'pearls',cost:3},
   mint:{name:'薄荷苏打',team:FROG,ink:'#58dcb9',accent:'#b4f5db',pattern:'shine',cost:3},
+  peach:{name:'蜜桃流星',team:FROG,ink:'#ff905b',accent:'#ffbd8d',pattern:'stars',challenge:3},
   blue:{name:'海盐工装',team:OTTER,ink:'#63c1fc',accent:'#b6eaff',pattern:'dots',cost:0},
   plum:{name:'葡萄夜班',team:OTTER,ink:'#b589f6',accent:'#edc2ff',pattern:'shine',cost:3},
   matcha:{name:'抹茶工装',team:OTTER,ink:'#4bcca4',accent:'#bcf0cd',pattern:'pearls',cost:3},
-  citrus:{name:'汽水橘',team:OTTER,ink:'#ff8a44',accent:'#ffcc83',pattern:'heart',cost:3}
+  citrus:{name:'汽水橘',team:OTTER,ink:'#ff8a44',accent:'#ffcc83',pattern:'heart',cost:3},
+  aurora:{name:'极光冰沙',team:OTTER,ink:'#27e0ea',accent:'#a7efff',pattern:'stars',challenge:3}
 };
+const jobCount=p=>VENUE_IDS.filter(id=>p.training.jobs[id]>0).length;
+function unlockUniforms(p){
+  let earned=false;
+  for(const [id,skin] of Object.entries(SKINS)){
+    if(skin.challenge&&jobCount(p)>=skin.challenge&&!p.owned.includes(id)){
+      p.owned.push(id);earned=true;
+    }
+  }
+  return earned;
+}
 const BADGES=[
   ['newbie','第一天上班','完成一局','roll','#ffdc59',()=>true],
   ['clean','我刚拖的','用阿拖获胜','mop','#90dcfa',r=>r.side===OTTER&&r.winner===OTTER],
@@ -21,7 +33,11 @@ const BADGES=[
   ['electric','电力全开','一局开两次绝招','bolt','#ffda5a',r=>r.stats.special>=2],
   ['double','换班搭档','两个阵营都玩过','heart','#ff8eb2',(_,p)=>p.sides.frog>0&&p.sides.otter>0],
   ['show','镜头给我','完成一次整蛊加演','camera','#fe9767',()=>false],
-  ['tour','全城打卡','四张地图都玩过','crown','#ffcc4b',(_,p)=>VENUE_IDS.every(id=>p.plays[id]>0)]
+  ['tour','全城打卡','玩过任意四张图','crown','#ffcc4b',(_,p)=>VENUE_IDS.filter(id=>p.plays[id]>0).length>=4],
+  ['goal','一杆入网','亲手打进一球','skate','#79d4ff',r=>r.mode==='rink'&&r.stats.goals>0],
+  ['washer','转晕了','一局搭三次滚筒','washer','#ffafd8',r=>r.mode==='laundry'&&r.stats.spins>=3],
+  ['combo','舞池王者','摇摆四拍全中','heart','#ab97fe',r=>r.mode==='beat'&&r.stats.combos>0],
+  ['diploma','夜班毕业','完成六张图的挑战','pudding','#a0e7c9',(_,p)=>jobCount(p)===VENUE_IDS.length]
 ];
 const PROFILE_KEY='just-mopped-v03/shift';
 const ALBUM_KEY='just-mopped-v03/album';
@@ -29,21 +45,23 @@ const findBadge=id=>BADGES.find(b=>b[0]===id);
 const validSkin=(id,team)=>Object.hasOwn(SKINS,id)&&SKINS[id].team===team;
 function newProfile(){
   return {rolls:0,matches:0,wins:0,plays:{},sides:{frog:0,otter:0},owned:['milk','blue'],badges:[],
-    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'baths'};
+    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'rink',training:gradeBook()};
 }
 function safeCount(x){return Number.isSafeInteger(x)&&x>=0?x:0;}
-function loadProfile(){
+function loadProfile(saved){
   const p=newProfile();
   try {
-    const saved=JSON.parse(localStorage.getItem(PROFILE_KEY));
+    if(saved===undefined)saved=JSON.parse(localStorage.getItem(PROFILE_KEY));
     if(!saved)return p;
     for (const key of ['rolls','matches','wins'])p[key]=safeCount(saved[key]);
     for (const id of VENUE_IDS)p.plays[id]=safeCount(saved.plays?.[id]);
-    if(Object.hasOwn(VENUES,saved.map))p.map=saved.map;
-    p.owned=Object.keys(SKINS).filter(id=>!SKINS[id].cost || Array.isArray(saved.owned)&&saved.owned.includes(id));
+    if(typeof saved.map==='string'&&Object.hasOwn(VENUES,saved.map))p.map=saved.map;
+    restoreBook(p,saved.training);
+    p.owned=Object.keys(SKINS).filter(id=>SKINS[id].cost===0 || !SKINS[id].challenge&&Array.isArray(saved.owned)&&saved.owned.includes(id));
+    unlockUniforms(p);
     for (const side of [FROG,OTTER]) {
       p.sides[side]=safeCount(saved.sides?.[side]);
-      if(validSkin(saved.wearing?.[side],side)&&p.owned.includes(saved.wearing[side]))p.wearing[side]=saved.wearing[side];
+      if(typeof saved.wearing?.[side]==='string'&&validSkin(saved.wearing[side],side)&&p.owned.includes(saved.wearing[side]))p.wearing[side]=saved.wearing[side];
     }
     if(Array.isArray(saved.badges))p.badges=BADGES.map(b=>b[0]).filter(id=>saved.badges.includes(id));
     if(p.badges.includes(saved.equipped))p.equipped=saved.equipped;
@@ -61,7 +79,7 @@ function chooseSkin(id){
   if(!Object.hasOwn(SKINS,id))return false;
   const skin=SKINS[id];
   if(!profile.owned.includes(id)){
-    if(profile.rolls<skin.cost)return false;
+    if(skin.challenge||profile.rolls<skin.cost)return false;
     profile.rolls-=skin.cost;
     profile.owned.push(id);
   }
@@ -82,6 +100,8 @@ function rewardMatch(record) {
   profile.matches++;profile.sides[record.side]++;
   profile.plays[id]=(profile.plays[id]||0)+1;
   if(won)profile.wins++;
+  trainMatch(record,profile);
+  record.unlockedDuo=unlockUniforms(profile);
   record.reward=1+Number(won)+Number(first);
   record.newMap=first;
   profile.rolls+=record.reward;
@@ -93,7 +113,7 @@ function rewardMatch(record) {
 const atlasCache=new Map();
 function atlasFor(team,id){
   const art=ART[team];
-  if(!art?.naturalWidth||!validSkin(id,team)||!SKINS[id].cost)return art;
+  if(!art?.naturalWidth||!validSkin(id,team)||SKINS[id].cost===0)return art;
   if(atlasCache.has(id))return atlasCache.get(id);
   const c=document.createElement('canvas');
   c.width=art.naturalWidth;c.height=art.naturalHeight;
@@ -111,7 +131,13 @@ function atlasFor(team,id){
     if(!coat)continue;
     const intensity=team===FROG?(r+g)/453:Math.min(1.1,(b*.82+g*.18)/201);
     const snow=team===FROG?Math.min(.77,Math.max(0,b-47)/203):Math.max(0,g-150)/133;
-    for(let j=0;j<3;j++)values[k+j]=Math.min(255,(target[j]*(1-snow)+255*snow)*intensity);
+    const special=SKINS[id].challenge;
+    const accent=team===FROG?[255,200,54]:[133,95,246];
+    const shift=special?(.5+.5*Math.sin(((k>>2)%c.width)*.021+Math.floor((k>>2)/c.width)*.022))*.87:0;
+    for(let j=0;j<3;j++){
+      const tone=target[j]*(1-shift)+accent[j]*shift;
+      values[k+j]=Math.min(255,(tone*(1-snow)+255*snow)*intensity);
+    }
   }
   ctx.putImageData(pix,0,0);
   if(atlasCache.size>4)atlasCache.delete(atlasCache.keys().next().value);
@@ -119,6 +145,7 @@ function atlasFor(team,id){
   return c;
 }
 function applyOutfits(g) {
+  setTechnique(g,profile.training);
   g.wearing={...profile.wearing};
   g.actors[0].skin=g.wearing.frog;
   g.actors[1].skin=g.wearing.frog==='berry'?'milk':'berry';

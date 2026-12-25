@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const lib=['arena','modes','profile'].map(name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8')).join('\n');
+const lib=['arena','fields','modes','skills','profile'].map(name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8')).join('\n');
 let cache=new Map(),storageFault=false;
 const store={
   getItem(key){if(storageFault)throw Error('storage disabled');return cache.get(key)||null;},
@@ -183,8 +183,9 @@ for(const id of Object.keys(SURPRISE)){
 }
 console.log('双阵营完美蓄力、移动中的三段绝招、弹簧鞋解控、翻色桶预警及六种事件效果通过。');
 {
-  const record=(side,mode,win=true)=>({side,mode,winner:win?side:(side===frog?otter:frog),stats:{special:2,items:2,deliveries:mode==='express'?1:0,perfect:3}});
+  const record=(side,mode,win=true)=>({side,mode,winner:win?side:(side===frog?otter:frog),stats:{special:2,items:2,deliveries:mode==='express'?1:0,perfect:3,goals:1,spins:3,combos:1,slaps:2,springs:1,grooves:4,pickups:1,strongSwings:1}});
   assert.equal(chooseSkin('berry'),false);
+  assert.equal(chooseSkin('peach'),false);
   const first=record(frog,'baths');
   rewardMatch(first);rewardMatch(first);
   assert.equal(profile.matches,1);assert.equal(profile.rolls,3);
@@ -198,7 +199,7 @@ console.log('双阵营完美蓄力、移动中的三段绝招、弹簧鞋解控�
   while(profile.rolls<18)rewardMatch(record(frog,'express'));
   for(const id of Object.keys(SKINS))assert.ok(chooseSkin(id));
   const saved=loadProfile();
-  assert.equal(saved.owned.length,8);assert.equal(saved.badges.length,12);
+  assert.equal(saved.owned.length,10);assert.equal(saved.badges.length,16);
   assert.deepEqual(saved.wearing,profile.wearing);
   cache.set(PROFILE_KEY,'{bad');
   assert.equal(loadProfile().matches,0);
@@ -207,4 +208,4 @@ console.log('双阵营完美蓄力、移动中的三段绝招、弹簧鞋解控�
   storageFault=true;assert.equal(saveProfile(),false);
   assert.equal(loadProfile().matches,0);storageFault=false;assert.ok(saveProfile());
 }
-console.log('每局只发一次章，首玩、胜利、落败、重复换装、8 套配色、12 枚贴纸、读档、损坏或禁用存储通过。');
+console.log('每局只发一次章，首玩、胜利、落败、重复换装、10 套配色、16 枚贴纸、读档、损坏或禁用存储通过。');

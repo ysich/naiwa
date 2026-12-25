@@ -24,7 +24,47 @@ function graphic(ctx,name,x,y,size,turn=0,base='#ffdf56'){
     ctx.beginPath();ctx.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=2)ctx.lineTo(v[i],v[i+1]);
     ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke();
   };
-  if(name==='baths'){
+  if(name==='skate'){
+    stroke(INK,8,-26,17,-26,33,17,33,17,15);
+    stroke(INK,10,-39,35,29,35,41,28);
+    stroke('#ccf4ff',4,-39,35,29,35,41,28);
+    shape('#5a9ce8',-36,-36,-5,-36,0,-14,14,-5,31,-4,38,6,35,18,-36,18);
+    shape('#d5fcff',-36,-12,-19,1,18,7,36,7,36,18,-36,18);
+    b(-40,-40,37,11,5,'#fffddd',3);
+    b(-40,13,79,9,4,'#ee8b5e',3);
+    for(let i=0;i<3;i++)stroke('#fffbe0',4,-13+7*i,-20+7*i,-3+7*i,-25+8*i);
+    spark(ctx,27,-22,15,'#fff264',4,0,3);
+  }else if(name==='washer'){
+    b(-33,-41,66,84,8,'#ff8d99');
+    b(-33,-41,66,22,7,'#fff4c9');
+    b(-22,-34,19,6,2,INK,0);o(17,-30,5,5,'#63e5dd',3);
+    o(0,10,25,25,'#fff9df');o(0,10,18,18,'#6fc9ff',3);
+    stroke('#fffaf1',5,11,12,6,20,-5,20,-11,11,-5,2,6,6);
+    o(31,18,8,8,'#d9ffff',3);o(39,1,5,5,'#fffbd8',2);
+    spark(ctx,-34,-14,11);
+  }else if(name==='pudding'){
+    o(0,28,45,13,'#c8edff');o(0,23,44,12,'#fffdf1');
+    shape('#ffdc4c',-33,20,-22,-21,22,-21,33,20,24,27,0,31,-24,27);
+    o(0,-20,23,9,'#dc8058');
+    b(-24,-20,7,21,3,'#dc8058',0);b(-15,-19,5,12,2,'#dc8058',0);
+    o(-10,9,3,4,INK,0);o(10,9,3,4,INK,0);
+    stroke(INK,3,-4,14,0,17,5,14);
+    o(2,-30,10,10,'#ff588e',3);stroke(INK,3,6,-39,11,-46,20,-46);
+    spark(ctx,33,-20,12);
+  }else if(name==='dive'){
+    o(0,20,44,14,'#ffdd55');o(0,19,32,8,'#fff2af',2);
+    o(-1,-3,23,24,'#ffdb4a');b(-30,5,60,13,5,'#ffdb4a',0);
+    o(6,-12,12,12,'#8ae564',3);o(8,-12,6,7,INK,0);
+    stroke(INK,4,-25,10,-6,15,16,13,29,7);
+    o(-30,-28,7,7,'#e6fbff',3);o(-14,-40,4,4,'white',2);
+  }else if(name==='sprint'){
+    for(let i=0;i<3;i++)stroke(INK,5,-41+i*6,-18+i*17,-19+i*6,-18+i*17);
+    shape('#56dbff',-20,-34,9,-34,42,0,9,34,-20,34,10,0);
+    spark(ctx,20,-26,14);
+  }else if(name==='ward'){
+    o(0,0,40,40,'#8be6df');o(0,0,33,33,'#bdf2ff',0);
+    o(-17,-20,10,6,'white',0);graphic(ctx,'heart',2,6,51,.06);spark(ctx,29,-24,14);
+  }else if(name==='baths'){
     b(-38,-4,76,42,13,'#d58247');
     for(const u of [-25,-9,7,23])stroke('#844b36',2,u,12,u,35);
     b(-40,20,80,8,3,'#ffc65f',3);
@@ -143,7 +183,9 @@ function venueProps(ctx,v){
   const led=(x,y,color)=>{oval(ctx,x,y,8,8,color,INK,2.6);oval(ctx,x-1,y-2,3,3,'#fffbdd');};
   for(const side of [0,1]){
     const x=side?w-83:83;
-    if(mode==='baths') {
+    if(mode==='rink'||mode==='laundry'){
+      sideProps(ctx,x,side,mode);
+    }else if(mode==='baths') {
       // A paper lantern and a cedar wash stool flank the three tiled baths.
       box(ctx,x-3,0,6,78,0,INK);
       box(ctx,x-21,50,42,19,5,'#823d42',INK,3);
@@ -213,6 +255,7 @@ function nightPath(v,g){
 }
 function drawVenue(v,g) {
   const ctx=v.ctx;
+  fieldFloor(v,g);
   if(g.mode==='baths') {
     POOLS.forEach((p,i)=>{
       const x=v.x(p.x),y=v.y(p.y),n=g.count(p),c=n>=5?'#ffe262':'#81d4fa';
@@ -327,6 +370,7 @@ function drawVenue(v,g) {
   }
 }
 function drawAir(v,g) {
+  if(g.puck)drawPuck(v,g);
   if (g.parcel&&!g.rollActor&&g.parcel.ready<=g.t) {
     const x=v.x(g.parcel.x),y=v.y(g.parcel.y)-16+Math.sin(g.t*6)*6;
     graphic(v.ctx,'roll',x,y,78,-.2+Math.sin(g.t*2)*.18);

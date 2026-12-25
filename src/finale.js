@@ -24,6 +24,15 @@ function updatePay(){
     '<span class="full-awards">'+awards.join('、')+'</span><span class="brief-awards">'+awards[0]+' 等 '+awards.length+' 枚</span>':awards.join('、');
   byId('salary').innerHTML='<canvas width="72" height="72" data-art="roll"></canvas><div><strong>卷纸章 +'+r.reward+'　·　现有 '+profile.rolls+'</strong>'+
     '<small>'+(awards.length?'新贴纸　'+earned:(r.newMap?'首次打卡 · ':'')+(profile.rolls>=3?'可以去衣柜换装了':'再攒 '+(3-profile.rolls)+' 枚就能换装'))+'</small></div>';
+  const b=profile.training,lv=levelOf(b),pts=pointsIn(b),g=r.growth;
+  byId('end-train').textContent='训练馆'+(pts?' +'+pts:'');
+  if(g){
+    const row=document.createElement('small');
+    row.className='xp-pay';
+    row.textContent=(g.level>g.old?'升级！':'')+'Lv.'+lv+'　'+(g.xp?'经验 +'+g.xp:'满级')+(g.treats?'  布丁 +1':'')+(g.job?'　挑战达成':'');
+    if(r.unlockedDuo)row.textContent='★ 解锁双人限定配色，去衣柜试穿！';
+    byId('salary').querySelector('div').appendChild(row);
+  }
   fillIcons(byId('salary'));
 }
 function renderResult(){
@@ -32,11 +41,11 @@ function renderResult(){
   const otter=r.winner===OTTER;
   ui['result-kicker'].textContent=venueOf(r.mode).name+' · '+(r.side===r.winner?'我方获胜':'对方获胜');
   ui['result-title'].textContent=otter?'阿拖赢了！':'奶蛙赢了！';
-  ui['result-score'].textContent='奶蛙 '+r.score.frog+' : '+r.score.otter+' 阿拖'+(r.tiebreak?' · 彩砖决胜 '+r.finalPaint+' 格':'');
+  ui['result-score'].textContent='奶蛙 '+r.score.frog+' : '+r.score.otter+' 阿拖'+(r.tiebreak?(r.mode==='rink'?' · 加判胜负':' · 彩砖决胜 '+r.finalPaint+' 格'):'');
   ui['check-list'].replaceChildren(...r.marks.map(mark=>{
     const li=document.createElement('li');
     li.textContent=scoreText(r.mode,mark);
-    if(r.mode==='express'){
+    if(['express','rink','laundry'].includes(r.mode)){
       li.setAttribute('aria-label',li.textContent);
       li.dataset.short=Math.floor(mark.at)+'″ '+(mark.team===FROG?'黄':'蓝');
     }
@@ -85,10 +94,13 @@ function photo(record) {
   label(ctx,caption(record),784,975,35,'#fff9e6');
   const name=record.winner===FROG?'奶蛙赢了':'阿拖赢了';
   label(ctx,name+'   奶蛙 '+record.score.frog+' : '+record.score.otter+' 阿拖',74,1069,43,INK,'left');
-  const marks=record.mode==='express'?'我方送达 '+record.score[record.side]+' 卷 · 终场彩砖 '+record.finalPaint+' 格'+(record.tiebreak?' · 平分决胜':''):
+  const marks=record.mode==='rink'?'我射门 '+record.stats.slaps+' 次 · 进球 '+record.stats.goals+' 次'+(record.tiebreak?' · 平分决胜':''):
+    record.mode==='laundry'?'出口彩砖　'+record.marks.map(m=>m.metric+' 格').join(' / '):
+    record.mode==='express'?'我方送达 '+record.score[record.side]+' 卷 · 终场彩砖 '+record.finalPaint+' 格'+(record.tiebreak?' · 平分决胜':''):
     record.marks.map(m=>scoreText(record.mode,m)).join('   /   ');
   label(ctx,marks,74,1130,29,INK,'left');
-  const personal=record.side===FROG?'我喷了 '+record.stats.paint+' 格 · 大喷 '+record.stats.charged+' 次'
+  const personal=record.mode==='beat'&&record.stats.grooves?'我踩中了 '+record.stats.grooves+' 拍 · 四拍全中 '+record.stats.combos+' 次':
+    record.side===FROG?'我喷了 '+record.stats.paint+' 格 · 大喷 '+record.stats.charged+' 次'
     :'我拦截 '+record.stats.interrupts+' 次 · 洗净 '+(record.stats.erased||0)+' 格';
   label(ctx,personal,74,1184,28,INK,'left');
   const badge=findBadge(record.badge);

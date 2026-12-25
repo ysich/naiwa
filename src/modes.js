@@ -1,25 +1,39 @@
 // Each venue keeps the same gestures, but samples a different objective.
 const VENUES = {
+  rink: {
+    name:'极光溜冰场',tag:'打冰球',icon:'skate',color:'#7ddcff',paper:'#d5f6ff',
+    walls:['#85bff8','#b1fcfb','#6694db'],tile:['#dcf7ff','#edfbff'],
+    intro:'靠近冰球，点按出招射门。穿上冰鞋更好转弯，先入 3 球赢。',
+    tips:['把球打进右边蓝门。按冰鞋键换鞋。','把球打进左边黄门。按冰鞋键换鞋。'],
+    guide:'靠近冰球，点按出招射向对方球门，蓄力可以打得更远。空手滑行有惯性，穿冰鞋后更快、更容易刹住。先入 3 球获胜。75 秒时比分相同，球在谁的半场谁输，正中按 51 格彩砖判断。'
+  },
   baths: {
     name:'三池温泉', tag:'抢地盘', icon:'baths', color:'#ffad83', paper:'#ffe6c0',
     walls:['#ffa888','#ffdcac','#efa289'], tile:['#fff5d9','#ffefd1'],
-    intro:'每池喷满 5 格就占领。每 30 秒，拿下两池的一方得分。',
+    intro:'每池喷满 5 格就占领。踩中冒泡泉眼，会被弹到隔壁池！',
     tips:['占领两座汤池，每池喷满 5 格。','把两座汤池洗到 4 格以下。'],
-    guide:'三座汤池各有 9 格，彩砖至少 5 格就归奶蛙。每 30 秒检查，控制至少两池的一方得 1 分，先拿 2 分获胜。'
+    guide:'三座汤池各有 9 格，彩砖至少 5 格就归奶蛙。每 30 秒检查，控制至少两池的一方得 1 分，先拿 2 分获胜。泉眼喷发时，会把池里的人弹到箭头指向的汤池。'
   },
   beat: {
     name:'泡泡舞厅', tag:'踩节拍', icon:'beat', color:'#d6adff', paper:'#eee2ff',
     walls:['#7f76ce','#c6a1ef','#878ddf'],tile:['#f4eeff','#e4e3ff'],
-    intro:'光圈里喷满 8 格，每秒攒 1 拍。30 秒攒够 13 拍，奶蛙得分。',
+    intro:'灯下喷满 8 格攒拍。音乐灯一亮，全员停手摇摆，跟着踩拍！',
     tips:['灯下喷满 8 格，攒够 13 拍。','让灯下少于 8 格，阻止奶蛙攒拍。'],
-    guide:'光圈每 10 秒换位。圈内彩砖达到 8 格，每秒给奶蛙积 1 拍。每 30 秒结算，攒到 13 拍奶蛙得分，否则阿拖得分，先拿 2 分获胜。'
+    guide:'光圈每 10 秒换位。全员摇摆时战斗计时冻结，跟着四次亮灯轻点出招就能给绝招充能。圈内彩砖达到 8 格，每秒给奶蛙积 1 拍。每 30 秒结算，攒到 13 拍奶蛙得分，否则阿拖得分，先拿 2 分获胜。'
   },
   express: {
     name:'卷纸快递站', tag:'抢卷纸', icon:'roll', color:'#7be1df', paper:'#dcf8ef',
     walls:['#78cfec','#a6e3ed','#66bcd2'],tile:['#fffae2','#e3f4f5'],
-    intro:'抢卷纸送回自家筐，先送 3 卷赢。喷中或拦住对手能打落卷纸。',
+    intro:'抢卷纸送回自家筐，先送 3 卷赢。看传送带方向，搭个顺风车。',
     tips:['抢卷纸送到左边黄筐，喷中蓝队能抢回。','抢卷纸送到右边蓝筐，拦截黄队能抢回。'],
-    guide:'靠近卷纸自动捡起。奶蛙送到左边黄筐，阿拖送到右边蓝筐。持卷时不能钻马桶，踩己方地面跑得快。命中送货员能打落卷纸。先送 3 卷获胜，75 秒时领先者胜。平局按 51 格判给奶蛙，否则阿拖胜。'
+    guide:'靠近卷纸自动捡起。奶蛙送到左边黄筐，阿拖送到右边蓝筐。场上两条传送带每 8 秒换向。持卷时不能钻马桶，踩己方地面跑得快。命中送货员能打落卷纸。先送 3 卷获胜，75 秒时领先者胜。平局按 51 格判给奶蛙，否则阿拖胜。'
+  },
+  laundry: {
+    name:'滚筒洗衣房',tag:'转转洗',icon:'washer',color:'#fe9abe',paper:'#ffe1f0',
+    walls:['#ffadbf','#ffe5c3','#d390b1'],tile:['#fff3f9','#fffcef'],
+    intro:'滚筒每 6 秒转 90°。每 12 秒，出口有 7 格彩砖就归奶蛙。',
+    tips:['看虚线框，提前喷满 7 格。','盯紧虚线区，别让 7 格彩砖转出去。'],
+    guide:'中间滚筒每 6 秒顺时针转 90°，连人和砖一起转。每 12 秒转完检查顶部出口的 12 格。至少 7 格彩砖归奶蛙，否则阿拖得分。先得 3 分获胜。'
   },
   classic: {
     name:'最后一班岗', tag:'经典', icon:'mop', color:'#ffe272', paper:'#fff7cc',
@@ -29,7 +43,7 @@ const VENUES = {
     guide:'每 30 秒检查一次，彩砖满 51 格奶蛙得分，否则阿拖得分。先得 2 分获胜。经典场保留原版规则，没有绝招和突发事件。'
   }
 };
-const VENUE_IDS=Object.keys(VENUES);
+const VENUE_IDS=['rink','beat','laundry','baths','express','classic'];
 const venueOf=id=>VENUES[id]||VENUES.classic;
 const RACKS={
   battery:['电池','回一格气','洗地机加速'],
@@ -91,6 +105,7 @@ class NightArena extends Arena {
   constructor(side,mode,random=Math.random) {
     super(side,random);
     this.mode=mode;
+    initField(this);
     this.route=createRoute(mode);
     this.order=[];
     this.route.forEach((step,i)=>step.indices.forEach(tile=>this.order[tile]=i+1));
@@ -124,7 +139,10 @@ class NightArena extends Arena {
     }
   }
 
-  get nextMark(){return this.mode==='express'?75:super.nextMark;}
+  get nextMark(){
+    if(this.mode==='express'||this.mode==='rink')return 75;
+    return this.mode==='laundry'?(this.marks.length+1)*12:super.nextMark;
+  }
   get lightIndex(){return Math.floor(Math.max(this.tick-1,0)/(10*RATE));}
   spot(ahead=0){return LIGHTS[this.lightOrder[(this.lightIndex+ahead)%this.lightOrder.length]];}
   count(zone){return zone.cells.reduce((sum,i)=>sum+Number(!!this.board[i].color),0);}
@@ -153,10 +171,10 @@ class NightArena extends Arena {
   moveFactor(a) {
     const carry=this.rollActor===a;
     const friendly=!!this.board[actorCell(a)].color===(a.team===FROG);
-    const boost=(this.activeEffect==='rush'?1.36:1)*(a.fastUntil>this.t?1.25:1);
+    const boost=(this.activeEffect==='rush'?1.36:1)*(a.fastUntil>this.t?1.25:1)*(a.diving?1.87:1);
     if(this.parcel){
       const normalized=3.7/(a.team===FROG?3.28:3.67);
-      return normalized*boost*(carry?(friendly?.58:.43):1)*(a.team===OTTER?1.025:1);
+      return normalized*boost*(carry?(friendly?.58:.43):1);
     }
     return boost;
   }
@@ -185,15 +203,26 @@ class NightArena extends Arena {
     return changed;
   }
 
+  canCharge(a) {
+    if(this.dance||this.turning||a.dashUntil>this.t)return false;
+    if(this.mode==='rink'&&stickReady(this,a))return !a.charge&&!a.warp&&!a.jump&&a.ban<=this.t;
+    return super.canCharge(a);
+  }
   startCharge(a) {
+    if(a.diving)surface(this,a);
     if(a.dashUntil>this.t)return false;
     return super.startCharge(a);
+  }
+  strongReady(a){
+    if(this.mode==='rink'&&stickReady(this,a))return this.chargeLevel(a)===1;
+    return super.strongReady(a);
   }
   isPerfect(a){
     if(!a.charge || !this.strongReady(a))return false;
     return this.t-a.charge.start<=1.12+1e-7;
   }
   release(a,dir){
+    if(this.mode==='rink'&&a.charge&&stickReady(this,a))return slapShot(this,a,dir);
     const perfect=this.isPerfect(a);
     const released=super.release(a,dir);
     if(!released)return false;
@@ -211,7 +240,7 @@ class NightArena extends Arena {
     this.hitCourier(a,cells);
   }
   interrupt(frog) {
-    if(frog.dashUntil>this.t || (frog===this.rollActor&&this.parcel.shield>this.t))return false;
+    if(frog.diving||frog.dashUntil>this.t || (frog===this.rollActor&&this.parcel.shield>this.t))return false;
     const landed=super.interrupt(frog);
     if(landed && frog===this.rollActor)this.dropRoll(frog);
     return landed;
@@ -228,6 +257,7 @@ class NightArena extends Arena {
     return true;
   }
   smartAim(a,big=false) {
+    if(this.mode==='rink'&&nearPuck(this,a))return a.team===FROG?0:2;
     if(a.team===FROG){
       const target=this.rollActor;
       if(target?.team===OTTER){
@@ -251,7 +281,7 @@ class NightArena extends Arena {
       return {dir,value:clean+hits.slice(0,big?2:1).reduce((v,h)=>v+(h.charge?10:4),0)+(dir===a.dir?.15:0)};
     }).sort((a,b)=>b.value-a.value)[0].dir;
   }
-  canPower(a){return a.power>=100&&!a.warp&&!a.jump&&!a.charge&&!this.winner&&a.ban<=this.t&&a.dashUntil<=this.t;}
+  canPower(a){return !this.dance&&!this.turning&&!a.diving&&a.power>=100&&!a.warp&&!a.jump&&!a.charge&&!this.winner&&a.ban<=this.t&&a.dashUntil<=this.t;}
   superMove(a) {
     if(!this.canPower(a))return false;
     a.power=0;
@@ -264,7 +294,7 @@ class NightArena extends Arena {
     return true;
   }
   useItem(a) {
-    if(!a.item || a.warp)return false;
+    if(this.dance||this.turning||a.diving||!a.item || a.warp)return false;
     if(a.item==='boots') {
       if(a.jump)return false;
       this.cancel(a);
@@ -315,12 +345,13 @@ class NightArena extends Arena {
   }
   hitCourier(source,cells){
     const a=this.rollActor;
-    if(!a||a.team===source.team||a.warp||a.dashUntil>this.t||this.parcel.shield>this.t)return;
+    if(!a||a.diving||a.team===source.team||a.warp||a.dashUntil>this.t||this.parcel.shield>this.t)return;
     if(!cells.includes(actorCell(a))||a.immune>this.t)return;
     if(a.team===FROG)return; // The otter's interrupt resolves the shield exactly once.
     if(a.guard>this.t) {a.guard=0;a.stats.blocks++;a.immune=this.t+.6;this.emit('挡住啦！',a.x,a.y);return;}
     this.dropRoll(a);
-    a.immune=this.t+3;
+    // Leave a short interception window before the next delivery.
+    a.immune=this.t+2.8;
     source.stats.steals++;
   }
   dropRoll(a){
@@ -335,7 +366,7 @@ class NightArena extends Arena {
     if(this.t<roll.ready)return;
     const a=this.rollActor;
     if(!a){
-      const candidates=this.actors.filter(p=>!p.warp && !p.jump && !(roll.lock===p.id&&this.t<roll.lockUntil)
+      const candidates=this.actors.filter(p=>!p.warp && !p.diving && !p.jump && !(roll.lock===p.id&&this.t<roll.lockUntil)
         && distance(p,roll)<.72);
       const next=candidates.sort((u,v)=>distance(u,roll)-distance(v,roll))[0];
       if(!next)return;
@@ -354,7 +385,18 @@ class NightArena extends Arena {
   }
 
 
+  step(){
+    if(this.winner)return;
+    if(stepBreak(this))return;
+    super.step();
+    finishFieldStep(this);
+  }
+  move(a,x,y){
+    if(this.mode==='rink')return iceMove(this,a,x,y);
+    return super.move(a,x,y);
+  }
   beforeMoves(){
+    prepareFieldStep(this);
     this.waves=this.waves.filter(w=>this.t-w.t<.62);
     const k=this.tick;
     // Each check has two time slots. The deck has no repeats for a whole match.
@@ -382,6 +424,7 @@ class NightArena extends Arena {
         for(const a of this.actors) {
           if(a.warp||!ev.cells.includes(actorCell(a)))continue;
           if(a.dashUntil>this.t)continue;
+          if(a.diving)surface(this,a);
           if(a.guard>this.t){a.guard=0;a.stats.blocks++;continue;}
           if(a===this.rollActor)this.dropRoll(a);
           this.cancel(a);
@@ -408,6 +451,8 @@ class NightArena extends Arena {
     }
   }
   terrain(a){
+    if(this.mode==='express')rideBelt(this,a);
+    if(a.diving)return;
     const ownTrap=this.traps.length;
     super.terrain(a);
     if(a.warp)return;
@@ -426,6 +471,8 @@ class NightArena extends Arena {
     if(!this.drops.length)this.episode=null;
   }
   evaluateGoal(){
+    if(this.mode==='rink'){stepPuck(this);return;}
+    if(this.mode==='laundry'){laundryGoal(this);return;}
     if(this.mode==='express'){
       this.takeOrDeliver();
       if(this.tick>=75*RATE && !this.winner) {
@@ -449,6 +496,7 @@ class NightArena extends Arena {
 
 
   priority(index,delay=0){
+    if(this.mode==='laundry')return laundryTarget(this,delay).cells.includes(index)?4.8:.24;
     if(this.mode==='beat') {
       const ahead=(this.tick+delay*RATE)>(this.lightIndex+1)*10*RATE?1:0;
       return this.spot(ahead).cells.includes(index)?5:.2;
@@ -524,11 +572,13 @@ class NightArena extends Arena {
     this.approach(a,dest);
   }
   frogAI(a){
+    if(this.mode==='rink'){hockeyAI(this,a);return;}
     if(this.parcel){this.courierAI(a);return;}
     this.aiTools(a);
     super.frogAI(a);
   }
   otterAI(a){
+    if(this.mode==='rink'){hockeyAI(this,a);return;}
     if(this.parcel){this.courierAI(a);return;}
     if(a.warp||a.jump){this.move(a,0,0);return;}
     if(a.charge) {
@@ -545,7 +595,8 @@ class NightArena extends Arena {
         return {z,v:(n>=5?8:n*.85)-distToBox(a,z)*.42-(distToBox(peer,z)<2?5:0)+(i===a.id-2?.5:0)};
       });
       zone=poolOrder.sort((a,b)=>b.v-a.v)[0].z;
-    }else zone=this.spot(this.t>((this.lightIndex+1)*10-.42)?1:0);
+    }else if(this.mode==='laundry')zone=laundryTarget(this);
+    else zone=this.spot(this.t>((this.lightIndex+1)*10-.42)?1:0);
     const frog=this.actors.slice(0,2).filter(f=>!f.warp).sort((l,r)=>distance(a,l)-distance(a,r))[0];
     const threat=frog?.charge && this.t-frog.charge.start>.738&&distance(a,frog)<2.37;
     const near=distToBox(a,zone)<1.85;

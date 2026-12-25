@@ -6,13 +6,17 @@ function fillIcons(root=document) {
   }
 }
 function refreshLobby() {
+  refreshTraining();
   byId('balance').textContent=profile.rolls;
   byId('medals').textContent=profile.badges.length+'/'+BADGES.length;
   byId('venue-intro').textContent=venueOf(selectedVenue).intro;
-  for(const btn of document.querySelectorAll('[data-map]')){
+  for(const btn of document.querySelectorAll('#map-list [data-map]')){
     const id=btn.dataset.map;
     btn.setAttribute('aria-pressed',id===selectedVenue);
-    btn.querySelector('i').textContent=profile.plays[id]?'✓':id===selectedVenue?'●':'';
+    const done=profile.training.jobs[id]>0;
+    btn.querySelector('i').textContent=done?'★':profile.plays[id]?'✓':id===selectedVenue?'●':'';
+    btn.setAttribute('aria-label',venueOf(id).name+'，'+venueOf(id).tag+(done?'，已完成挑战':''));
+    btn.classList.toggle('job-done',done);
   }
   ui.home.style.setProperty('--stamp-color',venueOf(selectedVenue).color);
 }
@@ -23,23 +27,29 @@ function selectVenue(id) {
   refreshLobby();
 }
 function makeLobby() {
+  const online=location.protocol==='https:'||location.protocol==='http:';
+  byId('take-offline').hidden=!online;
+  byId('local-release').hidden=online;
   byId('map-list').innerHTML=VENUE_IDS.map((id,index)=>{
     const v=VENUES[id];
     return '<button data-map="'+id+'" style="--paper:'+v.paper+';--tint:'+v.color+'" aria-label="'+v.name+'，'+v.tag+'">'+
       '<canvas width="150" height="150" data-art="'+v.icon+'"></canvas><span class="map-copy"><small>0'+(index+1)+'　'+v.tag+'</small><strong>'+v.name+'</strong></span><i aria-hidden="true"></i></button>';
   }).join('');
-  for(const button of document.querySelectorAll('[data-map]'))button.addEventListener('click',()=>selectVenue(button.dataset.map));
+  for(const button of document.querySelectorAll('#map-list [data-map]'))button.addEventListener('click',()=>selectVenue(button.dataset.map));
   for(const button of document.querySelectorAll('.closet-open'))button.addEventListener('click',()=>closet(result?.side||FROG));
+  for(const button of document.querySelectorAll('.train-open'))button.addEventListener('click',()=>trainingRoom());
   for(const button of document.querySelectorAll('.badge-open'))button.addEventListener('click',badges);
   byId('shuffle').addEventListener('click',()=>{
     const list=VENUE_IDS.filter(id=>id!==selectedVenue);
     selectVenue(list[Math.floor(Math.random()*list.length)]);
   });
-  fillIcons(ui.home);refreshLobby();
+  fillIcons(ui.home);fillIcons(byId('field-tools'));fillIcons(byId('field-task'));refreshLobby();
 }
 
 function scoreText(mode,m){
   const n=Math.floor(m.at)+' 秒';
+  if(mode==='rink')return n+' · '+(m.team===FROG?'黄队':'蓝队')+'进球';
+  if(mode==='laundry')return n+' · 出口 '+m.metric+' 格';
   if(mode==='express')return n+' · '+(m.team===FROG?'黄筐':'蓝筐')+' +1';
   if(mode==='beat')return n+' · '+m.metric+' 拍';
   if(mode==='baths')return n+' · 奶蛙 '+m.metric+' 池';
@@ -51,7 +61,15 @@ function prepareStage(g) {
   ui.game.style.setProperty('--venue',v.color);
   ui.game.querySelector('.stage').setAttribute('aria-label',v.name+'竞技场');
   ui.field.setAttribute('aria-label',v.name+'，'+v.guide);
-  byId('timer-title').textContent=g.mode==='express'?'剩余时间':'下次检查';
+  byId('field-tools').hidden=!g.route;
+  byId('skates').hidden=g.mode!=='rink';
+  ui.action.textContent='出招';
+  ui.game.classList.remove('dance-time');
+  byId('field-task').classList.remove('job-won');
+  byId('job-progress').textContent='本场挑战 · 已完成 '+jobCount(profile)+' / 6 图';
+  byId('job-name').textContent=TRAIN_JOBS[g.mode][teamNumber(g.side)];
+  byId('job-reward').textContent=levelOf(profile.training)===LEVEL_GATES.length?'★':' +2 经验';
+  byId('timer-title').textContent=['express','rink'].includes(g.mode)?'剩余时间':'下次检查';
   byId('bulletin').hidden=!g.route;
   byId('power').hidden=!g.route;
   ui['quick-guide'].querySelector('p').textContent=v.tips[teamNumber(g.side)]+' 轻点出招，按住蓄力。';
@@ -61,6 +79,16 @@ function prepareStage(g) {
 }
 function objectiveHUD(g,classicTarget) {
   const f=g.side===FROG;
+  if(g.mode==='rink'){
+    const aim=f?'右侧蓝门':'左侧黄门';
+    const target=g.puck.ready>g.t?'开球倒计时 '+(g.puck.ready-g.t).toFixed(1):
+      stickReady(g,g.player)?'点出招射向'+aim:'沿冰面滑向球 · '+aim;
+    return {value:g.score[g.side],suffix:' / 3 进球',max:3,goal:3,target};
+  }
+  if(g.mode==='laundry'){
+    const n=g.count(laundryTarget(g)),need=LAUNDRY_GOAL-n;
+    return {value:n,suffix:' / 12 待转出',max:12,goal:LAUNDRY_GOAL,target:need>0?(f?'再喷 '+need+' 格':'阿拖占优'):(f?'守住虚线区':'再洗 '+(1-need)+' 格')};
+  }
   if(g.mode==='baths'){
     const n=g.bathCount,me=f?n:3-n;
     return {value:me,suffix:' / 3 我方汤池',max:3,goal:2,
@@ -83,7 +111,8 @@ function objectiveHUD(g,classicTarget) {
 }
 function moreHelp(g) {
   if(!g.route)return '';
-  return '<li>蓄满 0.8 秒后，趁绿条亮起时松手，回气或冷却更快。阿拖挥动皮搋子也会洗地。</li>'+
+  return '<li>F 或特训键使用「'+techniqueName(g.player)+'」。'+MOVES[g.player.technique].explain+(g.mode==='rink'?' 按 C 或点冰鞋随时穿脱。':'')+'</li>'+
+    '<li>蓄满 0.8 秒后，趁绿条亮起时松手，回气或冷却更快。阿拖挥动皮搋子也会洗地。</li>'+
     '<li>按 R 或点绝招。'+(g.side===FROG?'彩虹喷泉会跟着你喷三次，注意躲开拦截。':'龙卷拖把连续洗三片地，靠近奶蛙能打断。')+'</li>'+
     '<li>右上角的弹簧鞋朝前冲刺，能解除禁喷。左下的翻色桶在前方泼出 3×3 格，地面预警时能躲开。走近自动拿，按 E 或道具键使用。</li>'+
     '<li>每场有突发事件。看上方预告，躲水管，抢泡泡和星星！</li>';
@@ -96,6 +125,7 @@ function updateNightHUD(g) {
   power.classList.toggle('loaded',n===100);
   byId('power-count').textContent=n===100?(touchMode.matches?'放！':'R'):n+'%';
   power.setAttribute('aria-label',(g.side===FROG?'彩虹喷泉':'龙卷拖把')+'，绝招 '+n+'%');
+  updateTools(g);
   const message=g.episode;
   byId('bulletin').dataset.kind=message?(message.started?'live':'warning'):'normal';
   let topic=venueOf(g.mode).tag;
@@ -115,6 +145,11 @@ function updateNightHUD(g) {
   if(!message&&n===100&&Math.floor(g.t)%6<2){
     topic='绝招就绪';body=(g.side===FROG?'彩虹喷泉':'龙卷拖把')+' · '+(touchMode.matches?'点绝招，跟着你移动！':'按 R 连续发动三次');
   }
+  const feature=fieldTip(g,message);
+  if(feature){
+    [topic,body]=feature;
+    byId('bulletin').dataset.kind=feature[2]||'normal';
+  }
   byId('arena-name').textContent=topic;
   byId('live-goal').textContent=body;
 }
@@ -123,19 +158,21 @@ function closet(team,preview=profile.wearing[team],notice='') {
   const s=SKINS[preview];
   const owned=profile.owned.includes(preview);
   const worn=profile.wearing[team]===preview;
-  const need=Math.max(0,s.cost-profile.rolls);
+  const need=Math.max(0,(s.cost||0)-profile.rolls);
+  const locked=s.challenge&&!owned;
+  const progress=jobCount(profile);
   const fromResult=screen==='ending';
   const choices=Object.entries(SKINS).filter(([,data])=>data.team===team).map(([id,data])=>
     '<button data-do="try" data-skin="'+id+'" aria-pressed="'+(preview===id)+'" class="swatch" style="--swatch:'+data.ink+'">'+
-    '<i></i><span>'+data.name+'</span><small>'+(id===profile.wearing[team]?'穿着中':profile.owned.includes(id)?'已收集':data.cost+' 章')+'</small></button>').join('');
-  const info=worn?'穿着中':owned?'穿上这套':need?'还差 '+need+' 枚章':'花 3 枚章换装';
+    '<i></i><span>'+data.name+'</span><small>'+(id===profile.wearing[team]?'穿着中':profile.owned.includes(id)?'已收集':data.challenge?progress+'/3 图':data.cost+' 章')+'</small></button>').join('');
+  const info=locked?'还差 '+(s.challenge-progress)+' 张图':worn?'穿着中':owned?'穿上这套':need?'还差 '+need+' 枚章':'花 3 枚章换装';
   showDialog('closet','夜班衣柜',
     '<div class="slim-bar"><div class="choice-pair"><button data-do="wear-frog" aria-pressed="'+(team===FROG)+'">奶蛙</button>'+
     '<button data-do="wear-otter" aria-pressed="'+(team===OTTER)+'">阿拖</button></div><b>卷纸章 × '+profile.rolls+'</b></div>'+
     '<div class="try-grid"><button class="fitting" data-do="poke" data-skin="'+preview+'" style="--paper:'+s.accent+'" aria-label="戳一下，预览动作"><canvas id="try-model" width="330" height="320"></canvas><span>戳一下试试</span></button>'+
     '<div class="swatches">'+choices+'</div></div>'+
-    '<p class="closet-rule">'+(notice||'打完 +1 章，首次玩这张图、赢下一局各再 +1 章。配色不影响强度。')+'</p>'+
-    '<div class="dialog-actions"><button class="primary" data-do="wear" data-skin="'+preview+'" '+(worn||(!owned&&need)?'disabled':'')+'>'+info+'</button>'+
+    '<p class="closet-rule">'+(notice||(s.challenge?(locked?'完成任意 3 张不同地图的星星挑战，同时解锁「蜜桃流星」和「极光冰沙」。':'三场特训纪念款！走起来会有星星跟着你。'):'3 枚卷纸章换一套配色。完成 3 张图的挑战，双方各得一套限定配色。'))+'</p>'+
+    '<div class="dialog-actions"><button class="primary" data-do="wear" data-skin="'+preview+'" '+(worn||locked||(!owned&&need)?'disabled':'')+'>'+info+'</button>'+
     '<button class="small" data-do="close">'+(fromResult?'回到结算':'返回')+'</button></div>');
   drawModel(preview,false);
 }
@@ -151,6 +188,7 @@ function drawModel(id,poke) {
   const frame=poke?(frog?7:2):0;
   if(poke)for(let i=0;i<10;i++)splat(ctx,10+(i*719)%320,26+(i*49)%235,8+(i%3)*4,s.ink,2,i);
   sprite(ctx,s.team,frame,165,285,frog?.645:.61,frog?1:-1,0,1,id);
+  if(s.challenge)for(let i=0;i<5;i++)spark(ctx,35+61*i,64+(i*127)%195,13+i%3*3,'#fff186',5,i,2);
   if(poke){
     box(ctx,25,9,126,41,10,'#fffdf0',INK,4);
     label(ctx,frog?'噗哈哈！':'别踩！',88,30,26);
@@ -203,6 +241,7 @@ function gallery(index=0) {
       '<span>'+(current+1)+' / '+list.length+(current===0?' · 置顶':'')+'</span><button class="small" data-do="photo-next" '+(current+1===list.length?'disabled':'')+'>下一张</button></div>':
       '<p class="empty-photos">相框还是空的。打一局，把最想笑的那一刻钉在这里。</p>')+
     '<p class="save-foot">本机保留最近 6 张留影。'+(profilePersistent?'':'浏览器限制存储，关闭页面后可能丢失。')+'</p>'+
+    (screen==='home'?'<button id="transfer-link" data-do="progress">Lv.'+levelOf(profile.training)+' · '+LEVEL_TITLES[levelOf(profile.training)-1]+'<span>导出 / 导入进度　›</span></button>':'')+
     '<div class="dialog-actions"><button class="primary" data-do="close">返回</button>'+
     (record?'<button class="small" data-do="download-pin">下载留影</button><button class="small" data-do="remove-pin">移除留影</button>':'')+'</div>');
   ui.dialog.dataset.photo=String(current);

@@ -53,6 +53,7 @@ function openScreen(which) {
   for(const id of ['home','game','ending','encore']) byId(id).hidden=id!==which;
   byId(which).scrollTop=0;
   if(which==='home') refreshLobby();
+  if(which!=='game')stopDisco();
 }
 
 function resetInput() {
@@ -71,17 +72,21 @@ function resetInput() {
     game.input={x:0,y:0};
     game.actions.length=0;
     game.cancel(game.player);
+    game.player.queueDive=null;
   }
 }
 
 function start(side,mode=selectedVenue) {
   closeDialog();
   resetInput();
+  stopDisco();
+  if(mode==='beat')warmSound();
   if(mode==='classic') {
     game=new Arena(side);
     game.mode='classic';
   } else game=new NightArena(side,mode);
   applyOutfits(game);
+  if(mode==='rink')game.player.skates=readSkates();
   view.mode=mode;
   prepareStage(game);
   result=null;
@@ -118,6 +123,7 @@ function showDialog(kind,title,markup) {
 function closeDialog() {
   if (!dialog) return;
   dialog='';
+  candidateSave=null;
   ui.scrim.hidden=true;
   ui[screen].inert=false;
   ui.dialog.replaceChildren();
@@ -128,16 +134,21 @@ function closeDialog() {
 function pause(background=false) {
   if (!active()) return;
   paused=true;
+  stopDisco();
   resetInput();
   showDialog('pause','中场歇一下',
     '<p>'+(background?'切回游戏后，点击继续。':'洗地机与检查计时已暂停。')+'</p>'+
     '<div class="dialog-actions"><button class="primary" data-do="resume">继续</button>'+
     '<button class="small" data-do="restart">重开</button><button class="small" data-do="switch">换边</button>'+
-    '<button class="small" data-do="help">操作提示</button><button class="small" data-do="home">回到开场</button></div><p>'+venueOf(game.mode).guide+'</p>');
+    '<button class="small" data-do="help">操作提示</button><button class="small" data-do="home">回到开场</button></div><p>'+venueOf(game.mode).guide+'</p>'+
+    (game.route?'<p>F · '+techniqueName(game.player)+'　'+MOVES[game.player.technique].explain+'</p>':'')+
+    '<p>本场挑战　'+TRAIN_JOBS[game.mode][teamNumber(game.side)]+'，完成加 2 经验。</p>'+
+    (game.mode==='beat'?'<button class="small sound-toggle" data-do="audio">'+soundText()+'</button>':''));
 }
 
 function resume() {
   closeDialog();
+  if(game.dance)warmSound();
   resetInput();
   paused=false;
   backlog=0;
@@ -166,13 +177,15 @@ function aimAt(point) {
 function getAim(big=false, gesture=attack) {
   const explicit=gesture?.kind==='mouse' ? aimAt(gesture.point) : gesture?.dir;
   if (explicit!=null) return explicit;
+  if(game.mode==='rink'&&nearPuck(game,game.player)&&!gesture?.point)return game.side===FROG?0:2;
   if ((gesture?.kind==='key' || gesture?.kind==='pad') && lastAim!==null) return lastAim;
   if (!gesture) return aimAt(mousePoint)??game.smartAim(game.player,big);
   return game.smartAim(game.player,big);
 }
 
 function beginAttack(kind,id,x=0,y=0,node=null) {
-  if (!active() || attack || !game.canCharge(game.player)) return false;
+  if(active()&&game.dance){takeBeat(game);lastHud='';return false;}
+  if (!active() || game.turning || attack || !game.canCharge(game.player)) return false;
   const actor=game.player;
   const current={kind,id,node,x,y,dir:null,point:null,cancel:false,started:false};
   attack=current;
@@ -234,6 +247,7 @@ function powerMove(){
 byId('power').addEventListener('click',powerMove);
 
 function playerInput() {
+  if(game.dance||game.turning){game.input={x:0,y:0};return;}
   let x=stick?.dx??0, y=stick?.dy??0;
   for(const key of held) {
     x+=movements[key][0];
@@ -255,7 +269,7 @@ function updateStick(event) {
 }
 
 ui.joystick.addEventListener('pointerdown',event=>{
-  if (!active() || stick) return;
+  if (!active() || game.dance || game.turning || stick) return;
   event.preventDefault();
   stick={id:event.pointerId,node:ui.joystick,dx:0,dy:0};
   ui.joystick.setPointerCapture(event.pointerId);
@@ -279,7 +293,7 @@ for(const node of [ui.field,ui.action]) {
     }
     if (event.button!==0) return;
     const touch=event.pointerType==='touch';
-    if (touch && node===ui.field && event.clientX<innerWidth*.47) return;
+    if (touch && node===ui.field && !game.dance&&event.clientX<innerWidth*.47) return;
     event.preventDefault();
     if (beginAttack(touch?'touch':node===ui.field?'mouse':'pad',event.pointerId,event.clientX,event.clientY,node)) {
       node.setPointerCapture(event.pointerId);
@@ -345,7 +359,10 @@ window.addEventListener('keydown',event=>{
   }
   if (event.code==='KeyE' && !event.repeat) useItem();
   if (event.code==='KeyR' && !event.repeat) powerMove();
-  if (event.code==='KeyQ') finishAttack(true);
+  if (event.code==='KeyF' && !event.repeat) skillKey();
+  if (event.code==='KeyC' && !event.repeat) skateKey();
+  if (event.code==='KeyM' && !event.repeat) soundKey();
+  if (event.code==='KeyQ') {game.player.queueDive=null;finishAttack(true);}
 });
 window.addEventListener('keyup',event=>{
   held.delete(event.code);
@@ -367,14 +384,14 @@ function updateHud() {
   const cancel=!!attack?.cancel;
   const countdown=Math.max(0,g.nextMark-g.t);
   const check=g.marks.at(-1);
-  const ability=g.side===FROG
+  const ability=g.dance?'摇摆 '+g.dance.taps.length+' / 4':actor.diving?'潜行 '+(actor.skillEnd-g.t).toFixed(1)+' 秒':g.mode==='rink'&&stickReady(g,actor)?'可以射门':g.side===FROG
     ? (actor.ban>g.t ? '禁喷 '+(actor.ban-g.t).toFixed(1)+' 秒'
       : '<i class="fuel '+(actor.gas>=1?'on':'')+'"></i><i class="fuel '+(actor.gas>=2?'on':'')+'"></i>'+
         (actor.gas===2?'满气':(actor.refill-g.t).toFixed(1)+' 秒')+(actor.guard>g.t?' · 护身':''))
     : (actor.cooldown>g.t?'皮搋子 '+(actor.cooldown-g.t).toFixed(1)+' 秒':'皮搋子就绪');
   const onTouch=touchMode.matches;
-  const instructions=onTouch?'左摇杆移动 · 右手瞄准':'WASD 移动 · 左键或空格出招\nQ 取消 · E 道具'+(g.mode!=='classic'?' · R 绝招':'');
-  const chargeText=cancel?'松手取消':g.isPerfect?.(actor)?'完美窗口 · 快松手':charged?'蓄满 · 松手出强招':charge===1?'气量不足 · 松手出短招':charge>0?'蓄力中':'轻点短招 · 长按蓄力';
+  const instructions=onTouch?'左摇杆移动 · 右手瞄准':'WASD 移动 · 左键或空格出招\nQ 取消 · E 道具'+(g.mode!=='classic'?' · R 绝招 · F 技能':'');
+  const chargeText=g.dance?'跟着闪光轻点出招':actor.diving?'再按一次现身':cancel?'松手取消':g.isPerfect?.(actor)?'完美窗口 · 快松手':charged?'蓄满 · 松手出强招':charge===1?'气量不足 · 松手出短招':charge>0?'蓄力中':'轻点短招 · 长按蓄力';
   const itemLabel=RACKS[actor.item]?.[0]||'道具';
   const itemHint=RACKS[actor.item]?.[1+teamNumber(g.side)]||'经过道具架拾取';
   ui['charge-fill'].style.width=(charge*100)+'%';
@@ -390,7 +407,8 @@ function updateHud() {
     : (g.painted>=51?'再洗 '+(g.painted-50)+' 格':'再丢 '+(51-g.painted)+' 格就失分');
   const {target,value,suffix,max,goal}=objectiveHUD(g,classicTarget);
   const time=countdown.toFixed(1);
-  const state=[time,g.painted,g.score.frog,g.score.otter,ability,instructions,!!note,!!(guideUntil>g.t),actor.item,target,value,suffix,g.episode?.id,Math.floor(actor.power),g.canPower?.(actor)].join('|');
+  const jobDone=!!TRAIN_JOBS[g.mode||'classic'][2](actor.stats,g.side);
+  const state=[time,jobDone,g.dance?.taps.length,g.turning?.frames,actor.skates,actor.diving,Math.ceil(actor.techReady-g.t),g.painted,g.score.frog,g.score.otter,ability,instructions,!!note,!!(guideUntil>g.t),actor.item,target,value,suffix,g.episode?.id,Math.floor(actor.power),g.canPower?.(actor)].join('|');
   if (state===lastHud) return;
   lastHud=state;
   ui.clock.textContent=time;
@@ -402,14 +420,15 @@ function updateHud() {
   ui['paint-meter'].style.width=Math.min(100,value/max*100)+'%';
   ui['paint-meter'].nextElementSibling.style.left=(goal/max*100)+'%';
   if(g.route) updateNightHUD(g);
+  updateChallenge(g,jobDone);
   ui.target.textContent=target;
   ui.ability.innerHTML=ability;
   ui.instruction.textContent=instructions;
-  ui.item.disabled=!actor.item;
+  ui.item.disabled=!actor.item||!!g.dance||!!g.turning||!!actor.diving;
   ui.item.textContent=itemLabel;
   ui.item.title=itemHint;
   ui.item.setAttribute('aria-label',itemLabel+' · '+itemHint+' · E');
-  ui['quick-guide'].hidden=guideUntil<=g.t;
+  ui['quick-guide'].hidden=guideUntil<=g.t||!!g.dance||!!g.turning;
   ui['check-note'].hidden=!note;
   if (note) {
     ui['check-note'].className='check-note '+check.team;
@@ -426,10 +445,17 @@ function animate(timestamp) {
       backlog+=delta;
       while (backlog>=1/RATE && !game.winner) {
         playerInput();
+        const wasBreak=!!(game.dance||game.turning);
         game.step();
+        if(!wasBreak&&(game.dance||game.turning)){
+          resetInput();lastHud='';
+        }else if(wasBreak&&!game.dance&&!game.turning){
+          stopDisco();lastHud='';
+        }
         if (attack?.started && !game.player.charge) finishAttack(true);
         backlog-=1/RATE;
       }
+      if(game.dance)playDisco(game.dance);
       updateHud();
     }
     if (!paused) view.render(game,getAim,attack?.cancel);
@@ -491,12 +517,14 @@ function downloadPhoto(record) {
 ui.dialog.addEventListener('click',event=>{
   const action=event.target.closest('button')?.dataset.do;
   if (action==='resume') resume();
-  if (action==='restart') start(game.side);
-  if (action==='switch') start(game.side===FROG?OTTER:FROG);
+  if (action==='restart') start(game.side,game.mode);
+  if (action==='switch') start(game.side===FROG?OTTER:FROG,game.mode);
   if (action==='home') { closeDialog(); openScreen('home'); }
   if (action==='help') showHelp();
   if (action==='close') closeDialog();
   handleLobby(event,action);
+  handleTraining(event,action);
+  handleProgress(action);
 });
 for(const button of document.querySelectorAll('.start')) button.addEventListener('click',()=>start(button.dataset.side));
 for(const button of document.querySelectorAll('.gallery-open')) button.addEventListener('click',gallery);

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！V0.3 · 深夜加场</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>我刚拖的！V0.4 · 夜班特训</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
@@ -13,32 +13,36 @@
 <main id="home" class="screen">
   <header class="home-bar">
     <span class="wordmark brand"><i></i> 深夜保洁社</span>
-    <nav class="toolbox" aria-label="收藏">
+    <nav class="toolbox" aria-label="收藏与养成">
+      <button class="small train-open"><canvas data-art="pudding" width="64" height="64" aria-hidden="true"></canvas>训练馆 <b id="level-tag">Lv.1</b></button>
       <button class="small closet-open"><canvas data-art="roll" width="64" height="64" aria-hidden="true"></canvas>衣柜 <b id="balance">0</b></button>
-      <button class="small badge-open"><canvas data-art="star" width="64" height="64" aria-hidden="true"></canvas>贴纸册 <b id="medals">0/12</b></button>
+      <button class="small badge-open"><canvas data-art="star" width="64" height="64" aria-hidden="true"></canvas>贴纸册 <b id="medals">0/16</b></button>
       <button class="small gallery-open"><canvas data-art="camera" width="64" height="64" aria-hidden="true"></canvas>个人主页</button>
     </nav>
   </header>
   <section class="cover" aria-labelledby="game-title">
+    <div class="poster">
     <div class="title-row">
       <div class="title-kicker"><span></span> 奶蛙 × 阿拖</div>
       <h1 id="game-title" data-title="我刚拖的！">我刚拖的！</h1>
-      <div class="cover-note"><b>深夜加场</b><span>单人街机 · 2 对 2</span></div>
+      <div class="cover-note"><b>夜班特训</b><span>单人街机 · 2 对 2</span></div>
     </div>
     <div class="hero"><img id="cover-art" alt="金黄的奶蛙捧着肚子，蓝工装阿拖举着皮搋子，洗地机在两人中间擦地。"></div>
+    </div>
+    <button class="academy-link train-open" id="academy-strip"><canvas data-art="pudding" width="90" height="90"></canvas><span><strong id="shift-name"></strong><span class="xp-rail"><i id="xp-lobby"></i></span></span><b id="bank"></b><em>去训练 ›</em></button>
     <section class="dispatch" aria-label="选择场地">
       <div class="map-head"><h2>今晚去哪儿？</h2><button id="shuffle">随机换场</button></div>
-      <div id="map-list" role="group" aria-label="四张地图"></div>
+      <div id="map-list" role="group" aria-label="六张地图"></div>
     </section>
     <div class="cover-start">
-      <p id="venue-intro" aria-live="polite"></p>
+      <div class="venue-details"><p id="venue-intro" aria-live="polite"></p><span id="map-job"></span></div>
       <div class="cover-choices">
         <button class="primary start" data-side="frog">奶蛙开喷 <span aria-hidden="true">▶</span></button>
         <button class="secondary start" data-side="otter">阿拖清扫 <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 奶蛙原设计 李想</span><span>V0.3 · 深夜加场</span></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.4 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.4 夜班特训.html" hidden>下载离线版</a></footer>
 </main>
 
 <main id="game" class="screen" hidden>
@@ -50,7 +54,11 @@
   </header>
   <section class="stage" aria-label="最后一班岗竞技场">
     <div id="bulletin" class="bulletin" hidden><b id="arena-name"></b><span id="live-goal"></span></div>
-    <div class="canvas-wrap"><canvas id="field" aria-label="100 格地砖，奶蛙与阿拖争夺彩砖">最后一班岗竞技场</canvas></div>
+    <div class="canvas-wrap">
+      <div id="field-task" class="sideline"><canvas data-art="star" width="68" height="68"></canvas><span><small id="job-progress"></small><b id="job-name"></b></span><strong id="job-reward">+2 经验</strong></div>
+      <canvas id="field" aria-label="100 格地砖，奶蛙与阿拖争夺彩砖">最后一班岗竞技场</canvas>
+      <div id="field-hint" class="sideline"><b id="move-title"></b><span id="move-tip"></span></div>
+    </div>
     <div id="check-note" class="check-note" hidden></div>
     <aside id="quick-guide" hidden><p>两边键位一样。点按出短招，蓄满再松手出强招，经过道具架拾取道具。</p><button id="hide-guide" class="small">跳过</button></aside>
     <div class="floor-hud">
@@ -70,6 +78,10 @@
       </div>
       <div class="instruction" id="instruction"></div>
     </div>
+    <div class="field-tools" id="field-tools" hidden>
+      <button id="tech" aria-label="特训招式"><strong id="tech-name">屎遁</strong><small id="tech-count">F</small></button>
+      <button id="skates" aria-pressed="false" aria-label="穿脱冰鞋" hidden><canvas data-art="skate" width="64" height="64"></canvas><small>穿冰鞋</small></button>
+    </div>
     <div class="action-pad">
       <button id="power" class="power-button" hidden aria-label="绝招 R"><span>绝招</span><b id="power-count">50%</b></button>
       <button id="item" class="item-button" aria-label="使用道具">道具</button>
@@ -78,6 +90,7 @@
   </div>
 </main>
 
+<input type="file" id="progress-file" accept=".json,application/json" hidden>
 <div id="scrim" hidden>
   <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section>
 </div>
@@ -86,7 +99,7 @@
   <header class="home-bar end-bar">
     <button class="small" id="end-home">‹ 开场</button>
     <span class="wordmark">闭店检查 · 事故现场</span>
-    <div class="toolbox"><button class="small closet-open">衣柜</button><button class="small gallery-open">个人主页</button></div>
+    <div class="toolbox"><button class="small train-open" id="end-train">训练馆</button><button class="small closet-open">衣柜</button><button class="small gallery-open">个人主页</button></div>
   </header>
   <section class="end-layout">
     <figure class="result-frame"><canvas id="ending-art" width="950" height="887" aria-label="本局结算插画"></canvas><figcaption id="stamp"></figcaption></figure>
@@ -120,6 +133,7 @@
   </section>
   <footer><button class="primary" id="perform">按住出招</button><span>按住画面或空格 · 三连拍自动留影</span></footer>
 </main>
+<audio id="disco-audio" preload="auto" src="/* DANCE TRACK */"></audio>
 <script>/* INLINE ASSETS */</script>
 <script>/* INLINE GAME */</script>
 </body>

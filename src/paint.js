@@ -112,6 +112,10 @@ class ArenaView {
     this.left=(width-700)/2;
     const cssScale=Math.min(outer.width/width,outer.height/this.height);
     const deviceScale=Math.min(window.devicePixelRatio || 1,2.5);
+    const margin=Math.max(0,(outer.height-this.height*cssScale)/2);
+    const frame=this.canvas.parentElement;
+    frame.classList.toggle('room-for-tips',margin>=69);
+    frame.style.setProperty('--spare',Math.round(margin)+'px');
     this.canvas.style.width=Math.floor(width*cssScale)+'px';
     this.canvas.style.height=Math.floor(this.height*cssScale)+'px';
     this.canvas.width=Math.ceil(width*cssScale*deviceScale);
@@ -217,7 +221,7 @@ class ArenaView {
   drawPaint(g) {
     const ctx=this.ctx;
     for (const [index,tile] of g.board.entries()) {
-      const pos=point(index), x=this.x(pos.x), y=this.y(pos.y);
+      const pos=rotationPose(g,point(index)),x=this.x(pos.x),y=this.y(pos.y);
       if (tile.color) {
         const wobble=(index*17%13)-6;
         ctx.beginPath();
@@ -236,6 +240,7 @@ class ArenaView {
         if (style==='pearls') {
           for(const [dx,dy] of [[0,5],[8,-2],[-7,-4]])oval(ctx,x+dx,y+dy,4,4,'#614374ab');
         }
+        if (style==='stars') spark(ctx,x,y,12,'#fff5c1',5,.12,1.2);
         if (style==='shine') spark(ctx,x,y,10,'#f1fff2',4,.15,0);
         const age=g.t-tile.ink;
         if (age<.42) {
@@ -360,13 +365,14 @@ class ArenaView {
 
   preview(g, aim, cancel) {
     const actor=g.player;
-    if (actor.warp) return;
+    if (actor.warp||actor.diving||g.dance||g.turning) return;
     const charging=!!actor.charge;
     const big=g.strongReady(actor);
     const dir=aim(big);
     const [dx,dy]=DIRECTIONS[dir];
     const ctx=this.ctx;
     if (cancel) return;
+    if(g.puck&&stickReady(g,actor)){aimShot(this,g,dir);return;}
     if (charging && actor.team===OTTER) {
       this.swingArea(actor,dir,big);
     } else if (charging) {
@@ -391,14 +397,15 @@ class ArenaView {
     if (actor.warp) return;
     const ctx=this.ctx;
     const {team}=actor;
-    const x=this.x(actor.x), y=this.y(actor.y);
+    const pos=rotationPose(g,actor),x=this.x(pos.x),y=this.y(pos.y);
+    if(actor.diving){drawDive(this,g,actor,x,y);return;}
     let height=0, angle=0, frame=0, jitter=0;
     if (team===FROG) {
       if (actor.moving) frame=(Math.floor(actor.walk*3)%2)+1;
       if (actor.charge) { frame=4; jitter=Math.sin(g.t*73)*2.6; }
       if (actor.jump) {
         const phase=clamp((g.t-actor.jump.start)/actor.jump.duration,0,1);
-        height=4*phase*(1-phase)*(actor.jump.duration>.3?39:21);
+        height=4*phase*(1-phase)*(actor.jump.fountain?122:actor.jump.dash?9:actor.jump.duration>.3?39:21);
         frame=phase<.46?5:3;
         angle=actor.face*.15*Math.sin(phase*Math.PI);
       }
@@ -410,7 +417,12 @@ class ArenaView {
         height=Math.abs(Math.sin(actor.walk*10))*5;
         angle=Math.sin(actor.walk*10)*.034;
       }
-      if (actor.strike>g.t) {
+      if(actor.jump){
+        const phase=clamp((g.t-actor.jump.start)/actor.jump.duration,0,1);
+        height=4*phase*(1-phase)*(actor.jump.fountain?113:19);
+        frame=actor.jump.fountain?3:1;
+        angle=actor.face*.18*Math.sin(phase*Math.PI);
+      }else if (actor.strike>g.t) {
         frame=2;
         if (actor.strongStrike) this.swingArea(actor.swingOrigin,actor.swingOrigin.dir,true,true,(actor.strike-g.t)/.42);
       }
@@ -435,7 +447,17 @@ class ArenaView {
       oval(ctx,x,y,radius,radius*.65,ring+'50',INK,2);
       for(let i=0;i<5;i++)spark(ctx,x+Math.cos(g.t*7+i*1.257)*radius,y+Math.sin(g.t*7+i*1.257)*radius*.65,8,ring,4,g.t);
     }
+    if(SKINS[actor.skin]?.challenge&&actor.moving&&!g.turning){
+      for(let j=0;j<4;j++){
+        const t=(g.t*1.95+j/4)%1;
+        spark(ctx,x-actor.face*(21+t*36),y-19-height+Math.sin(j*4)*17-9*t,
+          10-t*8,j%2?'#fffcdd':'#ffe353',5,t*3,1.7);
+      }
+    }
+    if(g.puck&&actor.skates)angle+=clamp(actor.vx*.032,-.18,.18);
     sprite(ctx,team,frame,x+jitter,y+1-height,team===FROG?.216:.207,flip,angle,1,actor.skin);
+    if(g.puck&&actor.skates)drawBlades(ctx,x,y-height,actor.face);
+    if(g.puck&&actor.strike>g.t)hockeyStick(ctx,x,y,actor.face);
     if (actor.id===1 || actor.id===3) {
       box(ctx,x+14,y-19-height,15,14,4,ring,INK,1.4);
       label(ctx,actor.id===1?'★':'Ⅱ',x+21.5,y-11.5-height,10);
@@ -536,6 +558,7 @@ class ArenaView {
     if (!this.room.width || !this.canvas.width) return;
     const ctx=this.ctx;
     ctx.clearRect(0,0,this.width,this.height);
+    if(g.dance){drawDance(this,g);return;}
     ctx.drawImage(this.room,0,0);
     this.drawPaint(g);
     this.route(g);
@@ -561,7 +584,8 @@ class ArenaView {
     this.labels.sort((a,b)=>Number(a.actor===g.player)-Number(b.actor===g.player));
     for(const tag of this.labels)this.actorTag(g,tag);
     this.speech(g);
-    if (g.marks.length) {
+    if(g.turning)drawSpin(this,g);
+    if (g.marks.length&&!g.turning&&!g.dance) {
       const age=g.t-g.marks.at(-1).at;
       if (age<.35) {
         ctx.save();ctx.globalAlpha=(.35-age)*1.12;

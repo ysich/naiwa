@@ -185,7 +185,7 @@ class Arena {
     const recoil = big?2:1;
     actor.jump = {
       x:actor.x,y:actor.y,endX:clamp(actor.x-dx*recoil,.04,9.96),
-      endY:clamp(actor.y-dy*recoil,.04,9.96),start:this.t,duration:big?.39:.26
+      endY:clamp(actor.y-dy*recoil,.04,9.96),start:this.t,duration:big?.39:.26,recoil:true
     };
     actor.stats.shots++;
     actor.stats.charged += Number(big);
@@ -213,7 +213,7 @@ class Arena {
   }
 
   swingTargets(actor, dir, strong) {
-    return this.actors.filter(other=>other.team===FROG && !other.warp && this.t>=other.immune
+    return this.actors.filter(other=>other.team===FROG && !other.diving && !other.warp && this.t>=other.immune
       && withinSwing(actor,other,dir,strong))
       .sort((a,b)=>Number(!!b.charge)-Number(!!a.charge)||distance(actor,a)-distance(actor,b));
   }
@@ -304,7 +304,7 @@ class Arena {
     actor.walk+=speed/RATE;
     if (!actor.charge && this.t>=actor.strike) this.aim(actor,direction(x,y));
     const entry=PORTALS.findIndex(portal=>distance(actor,portal)<.43);
-    if (actor.warpReady<=this.t && entry>=0 && this.parcel?.holder!==actor.id) {
+    if (actor.warpReady<=this.t && entry>=0 && !actor.diving && this.parcel?.holder!==actor.id) {
       this.cancel(actor);
       actor.warp={exit:1-entry,until:this.t+.8};
       actor.warpReady=this.t+8;

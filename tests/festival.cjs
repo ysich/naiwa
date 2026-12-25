@@ -28,7 +28,7 @@ module.exports=async function testFestival(h){
     for(const [w,h,m] of [[320,568,true],[568,320,true],[390,844,true],[844,390,true],[841,779,false],[1280,720,false]]){
       await homeShow();await dimensions(w,h,m);
       const check={w,h,issues:[],report:{}};
-      for(const mode of ['baths','beat','express','classic'])for(const side of ['frog','otter']){
+      for(const mode of ['rink','beat','laundry','baths','express','classic'])for(const side of ['frog','otter']){
         await ev('start("'+side+'","'+mode+'"); guideUntil=0;true');
         await sleep(65);
         for(const event of mode==='classic'?['none']:['pipe','twins','rush','star','bubbles','encore']){
@@ -50,7 +50,7 @@ module.exports=async function testFestival(h){
             lastHud='';updateHud();view.render(g,getAim,false);
             const issues=[];
             const rect=selector=>document.querySelector(selector).getBoundingClientRect();
-            for(const selector of ['#game','.team','#field','.floor-hud','#action','#power','#item','#target','#live-goal','.bulletin','.charge-status','.control-status','#joystick']){
+            for(const selector of ['#game','.team','#field-tools','#tech','#skates','#field','.floor-hud','#action','#power','#item','#target','#live-goal','.bulletin','.charge-status','.control-status','#joystick']){
               const node=document.querySelector(selector);
               if(!node.offsetWidth)continue;
               const r=rect(selector);
@@ -83,10 +83,10 @@ module.exports=async function testFestival(h){
     const report=[];
     for(const [w,h,m] of sets){
       await homeShow();await dimensions(w,h,m);
-      const home=await metrics(['#home','.hero','.home-bar','.cover-start','[data-side=frog]','.home-foot']);
+      const home=await metrics(['#home','.hero','.home-bar','#map-list','#home .toolbox','#map-job','.cover-start','[data-side=frog]','.home-foot']);
       if([390,320,844,568,1280,841].includes(w))await screenshot('home-'+w);
-      await ev('start("frog","express");true');await sleep(220);
-      const game=await metrics(['#game','#field','#joystick','.action-pad','#power','#item','#action','.floor-hud','.control-status','.bulletin','#quick-guide']);
+      await ev('start("frog","rink");true');await sleep(220);
+      const game=await metrics(['#game','#field','#field-tools','#tech','#joystick','.action-pad','#power','#item','#action','.floor-hud','.control-status','.bulletin','#quick-guide']);
       if([390,320,844,568,1280,841,667].includes(w))await screenshot('match-'+w);
       await endFixture('frog','baths');
       await ev('beginShow("paint");showPress("sim");for(let i=0;i<52;i++)runShow(.16);true');
@@ -107,11 +107,11 @@ module.exports=async function testFestival(h){
     return;
   }
   const mapResults={};
-  for(const id of ['baths','beat','express','classic']){
+  for(const id of ['rink','beat','laundry','baths','express','classic']){
     for(const side of ['frog','otter']){
       const mobile=side==='otter';
       await homeShow();await dimensions(...(mobile?[390,844,true]:[1366,768,false]));
-      await click('[data-map='+id+']',mobile);await until('selectedVenue==="'+id+'"');
+      await click('#map-list [data-map='+id+']',mobile);await until('selectedVenue==="'+id+'"');
       await click('[data-side='+side+']',mobile);
       await until('screen==="game" && game.mode==="'+id+'" && game.side==="'+side+'" && game.t>.12');
       await ev('guideUntil=0;true');
@@ -142,7 +142,7 @@ module.exports=async function testFestival(h){
     }
   }
   checks.maps=mapResults;
-  console.log('Both sides launched; ability, controls and switch verified in four venues.');
+  console.log('Both sides launched; ability, controls and switch verified in all six venues.');
   await dimensions(390,844,true);
   await endFixture('frog','baths');
   assert.equal(await ev('profile.rolls'),3);

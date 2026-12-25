@@ -1,0 +1,171 @@
+// Runs in browser.cjs's disposable profile, using trusted keyboard, pointer and touch input.
+module.exports=async({assert,ev,cdp,mouse,click,press,key,viewport,sleep,errors,checks,until,screenshot,touch,center})=>{
+  const size=async (w,h,m=true)=>{await viewport(w,h,m);await sleep(120);};
+  const home=async m=>{
+    if(await ev('screen==="game"')){
+      if(!await ev('paused'))await click('#pause',m);
+      await until('dialog==="pause"');await click('[data-do=home]',m);
+    }else if(await ev('screen==="ending"'))await click('#end-home',m);
+    await until('!dialog&&screen==="home"');
+  };
+  const start=async(mode,side,m=false)=>{
+    await home(m);
+    await click('#map-list [data-map='+mode+']',m);await until('selectedVenue==="'+mode+'"');
+    await click('[data-side='+side+']',m);await until('active()&&game.mode==="'+mode+'"&&game.side==="'+side+'"&&game.t>.07');
+  };
+  const reload=async()=>{
+    const nav=await ev('performance.timeOrigin');
+    await cdp('Page.reload',{ignoreCache:true});
+    await until('performance.timeOrigin!=='+nav+'&&typeof ART!=="undefined"&&Object.values(ART).length===4&&Object.values(ART).every(img=>img.naturalWidth===1774)');
+  };
+  assert.equal(await ev('profile.training.xp'),0);
+  await size(1280,800,false);
+  await screenshot('lobby-day1');
+  await click('#academy-strip',false);await until('dialog==="training"');
+  await click('[data-do=model-otter]',false);await until('modelSide===OTTER');
+  await click('[data-do=see-move][data-move=ward]',false);await sleep(245);
+  await screenshot('club-otter');
+  assert.ok(await ev('byId("dialog").innerText.includes("泡沫盾")&&profile.training.active==="dive"'));
+  checks.sizes=[];
+  for(const [w,h] of [[1024,768],[844,390],[740,360],[667,375],[568,320],[768,1024],[430,932],[390,844],[360,640],[320,568]]){
+    await size(w,h);await click('#tech-stage',true);await sleep(140);
+    if([844,568,390,320].includes(w))await screenshot('club-'+w);
+    const issues=await ev('('+function(){
+      const bad=[];
+      for(const el of document.querySelectorAll('#dialog,#dialog button,.move-info,.club-grid,.move-list,.club-rank')){
+        const r=el.getBoundingClientRect();
+        if(r.left<0||r.right>innerWidth+.5||r.top<0||r.bottom>innerHeight+.5||el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)
+          bad.push([el.id||el.dataset.do||el.className,r.x,r.y,r.right,r.bottom,el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight].map(x=>typeof x==="number"?Math.round(x):x));
+      }
+      return bad;
+    }.toString()+')()');
+    checks.sizes.push({w,h,issues});
+    if(issues.length)console.log(w,h,JSON.stringify(issues));
+  }
+  await size(390,844);
+  await click('[data-do=model-frog]',true);await until('modelSide===FROG');
+  await click('#dialog [data-move=dive]',true);await until('selectedMove==="dive"');
+  await click('#snack',true);
+  await until('profile.training.xp===4&&profile.training.puddings===0');await sleep(790);
+  await screenshot('feed');await click('[data-do=close]',true);
+  await start('rink','frog',true);
+  await click('#skates',true);await until('game.player.skates&&localStorage.getItem(FIELD_SKATE)==="on"');
+  await ev('game.frogAI=game.otterAI=()=>{};guideUntil=0;true');
+  const joy=await center('#joystick');
+  await touch('touchStart',[{...joy,id:1}]);await touch('touchMove',[{x:joy.x+32,y:joy.y+7,id:1}]);
+  await until('game.player.x>3.6');await touch('touchEnd');
+  await until('stickReady(game,game.player)&&ui.action.textContent==="射门"');
+  await screenshot('ice-phone');
+  await click('#action',true);
+  await until('game.player.stats.slaps===1&&game.puck.vx>0');
+  await until('game.score.frog===1');
+  await click('#pause',true);await click('[data-do=switch]',true);
+  await until('active()&&game.side===OTTER&&game.mode==="rink"&&game.player.skates');
+  await click('#tech',true);await until('game.player.diving');
+  await screenshot('otter-dives');await click('#tech',true);
+  await until('!game.player.diving&&game.player.stats.tech===1');
+  await home(true);await size(1280,800,false);
+  await start('rink','frog');
+  await press('KeyC');await until('!game.player.skates');
+  await press('KeyC');await until('game.player.skates');
+  await press('Space');await until('game.painted>0');
+  await press('KeyF');await until('game.player.diving');
+  await press('KeyF');await until('!game.player.diving');
+  await ev('game.frogAI=game.otterAI=()=>{};game.score.otter=2;Object.assign(game.puck,{x:.16,y:5,vx:-7,vy:0,ready:0});true');
+  await until('screen==="ending"');
+  assert.equal(await ev('result.growth.xp'),6);
+  assert.equal(await ev('profile.matches'),1);
+  await click('#end-train',false);await until('dialog==="training"');
+  await click('#dialog [data-move=dash]',false);await click('[data-do=upgrade]',false);
+  await until('profile.training.active==="dash"&&pointsIn(profile.training)===0');
+  await screenshot('train-upgrade');
+  await click('#dialog [data-move=dive]',false);await click('[data-do=equip]',false);
+  await until('profile.training.active==="dive"');
+  await click('#dialog [data-move=dash]',false);await click('[data-do=equip]',false);
+  await until('profile.training.active==="dash"');
+  await click('[data-do=close]',false);await click('#switch-side',false);
+  await until('game.side===OTTER&&game.player.technique==="dash"&&active()');
+  await press('KeyF');await until('game.player.jump?.dash');
+  await until('game.player.x<5.5');await home(false);
+  await reload();assert.equal(await ev('profile.training.active'),"dash");
+  await click('#academy-strip',false);await click('[data-do=reset-tech]',false);
+  assert.equal(await ev('profile.training.active'),"dash");
+  await click('[data-do=confirm-reset]',false);
+  await until('profile.training.active==="dive"&&pointsIn(profile.training)===1');
+  await click('#dialog [data-move=ward]',false);await click('[data-do=upgrade]',false);
+  await until('profile.training.active==="ward"');
+  await click('[data-do=close]',false);
+  await start('baths','frog');
+  await press('KeyF');await until('game.player.guard>game.t');
+  checks.training=await ev('({...profile.training,lv:levelOf(profile.training),matches:profile.matches,guard:game.player.guard})');
+  console.log('Training, food, refund, equipment, keyboard/touch diving, skates, shot and profile reload passed.');
+  await home(false);
+  if(process.argv.includes('--brief')){assert.deepEqual(checks.sizes.flatMap(s=>s.issues),[]);return;}
+  await start('beat','frog');
+  await until('game.t>5.6',9500);
+  await screenshot('rhythm-warning');
+  await until('game.dance&&game.dance.clock>.06');
+  const frozen='JSON.stringify([game.t,game.tick,game.score,game.beat,game.actors.map(a=>[a.x,a.y,a.power,a.stats]),game.board,game.casts,game.splatters])';
+  const frozenAt=await ev(frozen);
+  const base=await ev('game.player.power');
+  await key('rawKeyDown','KeyD');await press('KeyF');await press('KeyE');await press('KeyR');
+  await until('game.dance?.clock>.53');await press('Space');
+  await until('game.dance?.taps.length===1');
+  await until('!audioTrack.paused&&audioTrack.currentTime>0',340);
+  await press('Escape');
+  const pausedAt=await ev('({clock:game.dance.clock,current:audioTrack.currentTime,playing:!audioTrack.paused,duration:audioTrack.duration})');
+  assert.equal(pausedAt.playing,false);
+  await sleep(235);
+  assert.equal(await ev('game.dance.clock'),pausedAt.clock);
+  await press('Escape');
+  await until('active()&&!audioTrack.paused');
+  await key('keyUp','KeyD');
+  for(const time of [1.00,1.45,1.9]){
+    await until('game.dance?.clock>='+time);
+    await press('Space');
+    if(time===1)await screenshot('rhythm-duo');
+  }
+  await until('game.dance?.taps.length===4');
+  checks.dance=await ev('({t:game.t,taps:game.dance.taps,attempt:game.dance.attempt,audio:audioTrack.currentTime,playing:!audioTrack.paused})');
+  checks.dance.pausedAt=pausedAt;
+  assert.equal(await ev(frozen),frozenAt);
+  await screenshot('rhythm-full');
+  await until('!game.dance&&game.player.stats.combos===1');
+  assert.equal(await ev('game.player.stats.grooves'),4);
+  assert.ok(await ev('game.player.power>=Math.min(100,'+base+'+20)'));
+  await until('game.t>7.26&&audioTrack.paused');
+  await press('KeyM');assert.equal(await ev('soundOn'),false);
+  await home(false);await reload();assert.equal(await ev('soundOn'),false);
+  console.log('Live dance clock, four taps, freeze, music pause/resume, combo and mute passed.');
+  await size(390,844);await start('beat','otter',true);
+  await until('game.dance&&game.dance.clock>.50',11000);
+  await click('#action',true);
+  await until('game.dance?.taps.length===1');
+  await until('game.dance?.clock>=.98');await click('#field',true);
+  await until('game.dance?.taps.length===2');await screenshot('disco-phone');
+  assert.equal(await ev('audioTrack.paused'),true);
+  await until('game.t>7.1');assert.equal(await ev('game.player.stats.grooves'),2);
+  await home(true);await click('#home-audio',true);
+  await until('soundOn');
+  await size(844,390);await start('rink','otter',true);
+  assert.equal(await ev('game.player.skates'),true);
+  await click('#skates',true);await until('!game.player.skates');
+  await screenshot('ice-landscape');
+  await home(true);await size(1280,800,false);await start('laundry','frog');
+  await until('game.t>4.3');await screenshot('drum-preview');
+  await until('game.turning&&game.turning.clock>=.15');
+  await screenshot('drum-motion');
+  await until('game.marks.length===1',9200);
+  assert.equal(await ev('game.marks[0].at'),12);
+  checks.firstSpin=await ev('game.marks[0]');
+  await home(false);
+  // Simulate a saved V0.3 user and an existing pinned picture on the same origin.
+  await ev('localStorage.setItem(PROFILE_KEY,JSON.stringify({matches:4,wins:3,rolls:15,owned:["milk","berry","blue"],wearing:{frog:"berry",otter:"blue"},map:"beat",badges:["newbie","dance"],plays:{beat:4},sides:{frog:3,otter:1}}));localStorage.setItem(ALBUM_KEY,JSON.stringify([{created:1,mode:"beat",marks:[],score:{frog:2,otter:1},side:"frog",winner:"frog",stats:{}}]));true');
+  await reload();
+  assert.deepEqual(await ev('[profile.matches,profile.rolls,profile.training.xp,profile.training.puddings,profile.wearing.frog,selectedVenue,profile.badges.join(),getAlbum()[0]?.created]'),[4,15,30,5,'berry','beat','newbie,dance',1]);
+  await click('#academy-strip',false);await click('#snack',false);await click('[data-do=close]',false);
+  await reload();assert.deepEqual(await ev('[profile.training.xp,profile.training.puddings,profile.wearing.frog,profile.matches]'),[34,4,'berry',4]);
+  assert.deepEqual(checks.sizes.flatMap(s=>s.issues),[]);
+  assert.deepEqual(errors,[]);
+  console.log('Touch dance, silent play, skates persistence, rotating drum, V0.3 profile, album and ten training layouts passed.');
+};

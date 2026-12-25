@@ -1,0 +1,46 @@
+// Serve the real V0.3 and V0.4 files in succession on exactly the same local URL.
+module.exports=async({assert,ev,cdp,click,viewport,sleep,errors,checks,until,screenshot,serveLatest})=>{
+  await viewport(1280,800,false);
+  const address=await ev('location.href');
+  assert.ok(await ev('document.title.includes("V0.3")'));
+  await ev('('+function(){
+    selectVenue('beat');
+    for(const team of [FROG,OTTER]){
+      start(team,'beat');
+      game.winner=FROG;game.score.frog=2;
+      game.marks=[{team:FROG,at:30,metric:18,painted:47},{team:FROG,at:60,metric:22,painted:57}];
+      finishMatch();
+      pinPhoto(result);
+      openScreen('home');
+    }
+    chooseSkin('berry');profile.equipped='dance';saveProfile();
+    return true;
+  }.toString()+')()');
+  const read='JSON.stringify([profile.matches,profile.wins,profile.rolls,profile.sides,profile.owned.slice().sort(),profile.wearing,profile.badges,profile.equipped,profile.map,getAlbum()])';
+  const before=await ev(read);
+  assert.equal(await ev('profile.matches'),2);assert.equal(await ev('getAlbum().length'),2);
+  assert.equal(await ev('profile.wearing.frog'),'berry');
+  await click('#home .gallery-open',false);await until('dialog==="gallery"');
+  await screenshot('v03-album');
+  serveLatest();
+  await cdp('Page.reload',{ignoreCache:true});
+  await until('document.title.includes("V0.4")&&typeof ART!=="undefined"&&Object.values(ART).length===4&&Object.values(ART).every(img=>img.naturalWidth===1774)');
+  assert.equal(await ev('location.href'),address);
+  assert.equal(await ev(read),before);
+  assert.equal(await ev('profile.training.xp'),14);
+  assert.equal(await ev('profile.training.puddings'),3);
+  await click('#home .gallery-open',false);await until('dialog==="gallery"');
+  await click('[data-do=photo-next]',false);
+  await until('ui.dialog.dataset.photo==="1"');
+  await screenshot('v04-album');
+  await click('[data-do=close]',false);await click('#home .toolbox .train-open',false);
+  await click('#snack',false);await until('profile.training.xp===18');
+  await cdp('Page.reload',{ignoreCache:true});
+  await until('typeof profile!=="undefined"&&profile.training?.xp===18&&!dialog');
+  await sleep(150);
+  assert.equal(await ev(read),before);
+  assert.equal(await ev('profile.training.puddings'),2);
+  checks.migration=await ev('({version:document.title,previousMatches:profile.matches,previousWins:profile.wins,photos:getAlbum().length,skin:profile.wearing.frog,xpAfterSnack:profile.training.xp,level:levelOf(profile.training)})');
+  assert.deepEqual(errors,[]);
+  console.log('Same URL V0.3 → V0.4 passed. Two pictures, currency, palette, stickers, team counts, selected venue and XP after a second reload verified.');
+};
