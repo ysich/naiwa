@@ -37,7 +37,9 @@ const BADGES=[
   ['goal','一杆入网','亲手打进一球','skate','#79d4ff',r=>r.mode==='rink'&&r.stats.goals>0],
   ['washer','转晕了','一局搭三次滚筒','washer','#ffafd8',r=>r.mode==='laundry'&&r.stats.spins>=3],
   ['combo','舞池王者','摇摆四拍全中','heart','#ab97fe',r=>r.mode==='beat'&&r.stats.combos>0],
-  ['diploma','夜班毕业','完成六张图的挑战','pudding','#a0e7c9',(_,p)=>jobCount(p)===VENUE_IDS.length]
+  ['diploma','夜班毕业','完成六张图的挑战','pudding','#a0e7c9',(_,p)=>jobCount(p)===VENUE_IDS.length],
+  ['lotus','怦然心动','撑过 45 秒约会','heart','#ff94b1',()=>false],
+  ['secret','神不知鬼不觉','背着女神喷射一次','splash','#c0f7ca',()=>false]
 ];
 const PROFILE_KEY='just-mopped-v03/shift';
 const ALBUM_KEY='just-mopped-v03/album';
@@ -45,7 +47,7 @@ const findBadge=id=>BADGES.find(b=>b[0]===id);
 const validSkin=(id,team)=>Object.hasOwn(SKINS,id)&&SKINS[id].team===team;
 function newProfile(){
   return {rolls:0,matches:0,wins:0,plays:{},sides:{frog:0,otter:0},owned:['milk','blue'],badges:[],
-    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'rink',training:gradeBook()};
+    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'rink',training:gradeBook(),date:{plays:0,wins:0,stars:0,longest:0}};
 }
 function safeCount(x){return Number.isSafeInteger(x)&&x>=0?x:0;}
 function loadProfile(saved){
@@ -57,6 +59,12 @@ function loadProfile(saved){
     for (const id of VENUE_IDS)p.plays[id]=safeCount(saved.plays?.[id]);
     if(typeof saved.map==='string'&&Object.hasOwn(VENUES,saved.map))p.map=saved.map;
     restoreBook(p,saved.training);
+    if(saved.date){
+      p.date.plays=safeCount(saved.date.plays);
+      p.date.wins=Math.min(p.date.plays,safeCount(saved.date.wins));
+      p.date.stars=p.date.wins?Math.max(1,Math.min(3,safeCount(saved.date.stars))):0;
+      p.date.longest=p.date.wins?Math.min(864000,safeCount(saved.date.longest)):0;
+    }
     p.owned=Object.keys(SKINS).filter(id=>SKINS[id].cost===0 || !SKINS[id].challenge&&Array.isArray(saved.owned)&&saved.owned.includes(id));
     unlockUniforms(p);
     for (const side of [FROG,OTTER]) {

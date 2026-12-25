@@ -20,6 +20,7 @@ function parseProgress(text){
     if(VENUE_IDS.reduce((n,id)=>n+p.plays[id],0)!==p.matches)return null;
     // Keep only fields and IDs supported by this copy of the game.
     const clean=loadProfile(p);
+    if(p.date!==undefined&&(!p.date||Object.keys(clean.date).some(k=>!validInt(p.date[k])||clean.date[k]!==p.date[k])))return null;
     if(clean.training.active!==training.active||clean.owned.length!==p.owned.length||clean.badges.length!==p.badges.length)return null;
     if(![FROG,OTTER].every(id=>p.wearing[id]===clean.wearing[id]))return null;
     if(!Object.keys(MOVES).every(id=>training.grades[id]===clean.training.grades[id]))return null;
@@ -39,7 +40,7 @@ function progressRoom(note=''){
   showDialog('progress','成长存档',
     previewRow('当前',profile)+
     '<p>把进度带到另一台设备或离线版，先导出文件，再到那边的「个人主页」导入。</p>'+
-    '<p class="file-note">包含等级、技能、布丁、挑战、卷纸章、配色和贴纸。留影单独保留在这台设备，可在主页下载。</p>'+
+    '<p class="file-note">包含等级、技能、布丁、挑战、约会纪录、卷纸章、配色和贴纸。留影单独保留在这台设备，可在主页下载。</p>'+
     (note?'<p class="file-note notice" role="status">'+note+'</p>':'')+
     '<div class="dialog-actions"><button class="primary" data-do="export">导出进度</button><button class="secondary" data-do="open-save">导入文件</button>'+
     '<button class="small" data-do="back-gallery">返回</button></div>'+

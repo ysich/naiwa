@@ -194,12 +194,12 @@ console.log('双阵营完美蓄力、移动中的三段绝招、弹簧鞋解控�
   assert.equal(profile.rolls,0);assert.equal(chooseSkin('bad'),false);
   rewardMatch(record(otter,'baths',false));assert.equal(profile.rolls,1);
   for(const mode of Object.keys(VENUES))rewardMatch(record(otter,mode));
-  giveSticker('show',first);saveProfile();
+  giveSticker('show',first);giveSticker('lotus',first);giveSticker('secret',first);saveProfile();
   assert.equal(new Set(profile.badges).size,BADGES.length);
   while(profile.rolls<18)rewardMatch(record(frog,'express'));
   for(const id of Object.keys(SKINS))assert.ok(chooseSkin(id));
   const saved=loadProfile();
-  assert.equal(saved.owned.length,10);assert.equal(saved.badges.length,16);
+  assert.equal(saved.owned.length,10);assert.equal(saved.badges.length,18);
   assert.deepEqual(saved.wearing,profile.wearing);
   cache.set(PROFILE_KEY,'{bad');
   assert.equal(loadProfile().matches,0);
@@ -208,4 +208,4 @@ console.log('双阵营完美蓄力、移动中的三段绝招、弹簧鞋解控�
   storageFault=true;assert.equal(saveProfile(),false);
   assert.equal(loadProfile().matches,0);storageFault=false;assert.ok(saveProfile());
 }
-console.log('每局只发一次章，首玩、胜利、落败、重复换装、10 套配色、16 枚贴纸、读档、损坏或禁用存储通过。');
+console.log('每局只发一次章，首玩、胜利、落败、重复换装、10 套配色、18 枚贴纸、读档、损坏或禁用存储通过。');

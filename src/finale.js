@@ -82,6 +82,7 @@ function renderResult(){
 function photo(record) {
   const canvas=document.createElement('canvas');
   canvas.width=1080;canvas.height=1280;
+  if(record.dateCard===1&&isTeaPhoto(record))return drawTeaPhoto(canvas,record);
   if(record.teamShot&&record.crew?.length===4)return drawPartyCard(canvas,record);
   const ctx=canvas.getContext('2d'),v=venueOf(record.mode);
   box(ctx,0,0,1080,1280,0,'#fff5d4');

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src wss://itty.ws; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！V0.5 · 好友开黑</title>
+<title>我刚拖的！V0.6 · 女神，别回头！</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite">
   <section>
-    <b>深夜保洁社　/　V0.5</b>
+    <b>深夜保洁社　/　V0.6</b>
     <strong>我刚拖的！</strong>
     <div class="scrub-lane" aria-hidden="true">
       <i></i>
@@ -52,7 +52,9 @@
       <h1 id="game-title" data-title="我刚拖的！">我刚拖的！</h1>
       <div class="cover-note"><b>好友开黑</b><span>1 至 4 人 · 2 对 2</span></div>
     </div>
-    <div class="hero"><img id="cover-art" alt="金黄的奶蛙捧着肚子，蓝工装阿拖举着皮搋子，洗地机在两人中间擦地。"></div>
+    <div class="hero"><img id="cover-art" alt="" aria-hidden="true">
+      <button id="open-date" aria-label="单人新玩法：女神，别回头！去约会"><canvas id="tea-poster" width="1300" height="650" aria-hidden="true"></canvas><span class="tea-ad"><span>单人新玩法</span><strong>女神，别回头！</strong><b>去约会 ›</b></span></button>
+    </div>
     </div>
     <button class="academy-link train-open" id="academy-strip"><canvas data-art="pudding" width="90" height="90"></canvas><span><strong id="shift-name"></strong><span class="xp-rail"><i id="xp-lobby"></i></span></span><b id="bank"></b><em>去训练 ›</em></button>
     <section class="dispatch" aria-label="选择场地">
@@ -68,7 +70,55 @@
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.5 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.5 好友开黑.html" hidden>下载离线版</a></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.6 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.6 好友开黑.html" hidden>下载离线版</a></footer>
+</main>
+
+<main class="screen" id="date" hidden aria-labelledby="tea-title">
+ <section class="tea-unit">
+  <header class="tea-bar">
+    <button class="small" id="tea-home" aria-label="回到开场">‹ 开场</button>
+    <h2 id="tea-title">女神，别回头！</h2>
+    <div class="tea-nav">
+      <button class="small" id="tea-sound" aria-label="约会音效" aria-pressed="true"></button>
+      <button class="small" id="tea-help" aria-label="玩法说明">?</button>
+      <button class="small pause-btn" id="tea-pause" title="暂停 Esc" aria-label="暂停" hidden><i></i><i></i></button>
+    </div>
+  </header>
+  <div id="tea-scene">
+    <canvas id="tea-screen" width="1200" height="600" aria-label="月光露台。小浣熊在左边投喂过期点心，奶蛙在中间，奶蛙女神在右边。"></canvas>
+    <div id="tea-signs" hidden>
+      <div class="tea-order"><canvas id="tea-snack" width="124" height="124" aria-hidden="true"></canvas><div><b id="tea-dish"></b><span id="tea-serving"></span></div><div class="tea-rail"><i id="tea-delivery"></i></div></div>
+      <div class="tea-clock"><span id="tea-limit">剩余时间</span><strong id="tea-seconds">45.0</strong></div>
+      <div id="tea-signal" role="status"><canvas id="tea-icon" width="124" height="124" aria-hidden="true"></canvas><div><b id="tea-glance"></b><strong id="tea-call"></strong></div><div class="tea-rail"><i id="tea-turn"></i></div></div>
+    </div>
+    <div id="tea-pop" hidden></div>
+  </div>
+  <section class="tea-ticket" id="tea-intro">
+    <div class="tea-copy">
+      <h3 id="tea-opener">第一次约会，千万别喷！</h3>
+      <p>小浣熊一直喂你过期点心。<b>奶蛙女神转身时，按住按钮或空格消化，黄灯亮就松手。</b>压力满 100 自动喷射，被她看见就翻车！</p>
+      <div class="tea-best" id="tea-best"></div>
+    </div>
+    <div class="tea-buttons">
+      <button id="tea-start" class="primary">开始约会 <small>45 秒</small></button>
+      <button id="tea-more" class="small" hidden>无尽加餐</button>
+    </div>
+  </section>
+  <section class="tea-ticket" id="tea-controls" hidden>
+    <div class="tea-gauge">
+      <div class="tea-readout"><strong>肚子压力</strong><span><b id="tea-number">18</b> / 100</span><div id="tea-hearts" aria-label="好感 3 颗心"><span>好感</span><i></i><i></i><i></i></div></div>
+      <div id="tea-meter" role="meter" aria-label="肚子压力" aria-valuemin="0" aria-valuemax="100">
+        <i id="tea-shadow"></i><i id="tea-fill"></i><b></b>
+      </div>
+      <div class="tea-line"><span id="tea-tip"></span><span id="tea-count"></span></div>
+    </div>
+    <button class="primary" id="tea-press" aria-label="偷偷消化，按住按钮或空格" aria-pressed="false"><span class="tea-press-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong id="tea-verb">偷偷消化</strong><small id="tea-key">按住按钮或空格</small></span></button>
+  </section>
+  <section class="tea-ticket" id="tea-receipt" hidden>
+    <div class="tea-copy" aria-live="polite"><h3 id="tea-outcome"></h3><p id="tea-lesson"></p><div class="tea-best" id="tea-score"></div></div>
+    <div class="tea-buttons tea-replay"><button class="primary" id="tea-retry">再约一次</button><button class="small" id="tea-photo">看留影</button><button class="small" id="tea-switch">换玩法</button></div>
+  </section>
+ </section>
 </main>
 
 <main id="game" class="screen" hidden>

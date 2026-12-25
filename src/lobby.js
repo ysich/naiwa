@@ -7,6 +7,7 @@ function fillIcons(root=document) {
 }
 function refreshLobby() {
   refreshTraining();
+  if(boot.hidden)paintDatePoster();
   byId('balance').textContent=profile.rolls;
   byId('medals').textContent=profile.badges.length+'/'+BADGES.length;
   byId('venue-intro').textContent=venueOf(selectedVenue).intro;
@@ -216,7 +217,7 @@ function getAlbum(){
   if(albumCache)return albumCache;
   let list=[];
   try{list=JSON.parse(localStorage.getItem(ALBUM_KEY));}catch{}
-  albumCache=Array.isArray(list)?list.filter(r=>r&&[FROG,OTTER].includes(r.winner)&&Array.isArray(r.marks)&&r.stats&&r.score).slice(0,6):[];
+  albumCache=Array.isArray(list)?list.filter(r=>r&&(r.dateCard===1?isTeaPhoto(r):[FROG,OTTER].includes(r.winner)&&Array.isArray(r.marks)&&r.stats&&r.score)).slice(0,6):[];
   if(!albumCache.length&&readPin())albumCache=[readPin()];
   return albumCache;
 }
@@ -236,7 +237,8 @@ function gallery(index=0) {
   if(!Number.isInteger(index))index=0;
   const current=clamp(index,0,Math.max(0,list.length-1)),record=list[current];
   showDialog('gallery','个人主页',
-    '<div class="stats-strip"><span><b>'+profile.matches+'</b> 局</span><span><b>'+profile.wins+'</b> 胜</span><span><b>'+profile.rolls+'</b> 卷纸章</span><span><b>'+profile.badges.length+'</b> 贴纸</span></div>'+
+    '<div class="stats-strip"><span><b>'+profile.matches+'</b> 对战</span><span><b>'+profile.wins+'</b> 胜</span><span><b>'+profile.rolls+'</b> 卷纸章</span><span><b>'+profile.badges.length+'</b> 贴纸</span></div>'+
+    (profile.date.plays?'<div class="tea-profile">约会 '+profile.date.plays+' 次　成功 '+profile.date.wins+' 次'+(profile.date.longest?'　加餐纪录 '+(profile.date.longest/10).toFixed(1)+' 秒':'')+'</div>':'')+
     (record?'<div id="album-slot"></div><div class="photo-flip"><button class="small" data-do="photo-prev" '+(current===0?'disabled':'')+'>上一张</button>'+
       '<span>'+(current+1)+' / '+list.length+(current===0?' · 置顶':'')+'</span><button class="small" data-do="photo-next" '+(current+1===list.length?'disabled':'')+'>下一张</button></div>':
       '<p class="empty-photos">相框还是空的。打一局，把最想笑的那一刻钉在这里。</p>')+

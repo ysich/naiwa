@@ -1,6 +1,27 @@
-# 我刚拖的！V0.5 · 好友开黑
+# 我刚拖的！V0.6 · 女神，别回头！
 
-[开好友房](https://ysich.github.io/naiwa/#friends)　·　[单人试玩](https://ysich.github.io/naiwa/)　·　[单文件离线版](index.html)
+[去约会](https://ysich.github.io/naiwa/#date)　·　[开好友房](https://ysich.github.io/naiwa/#friends)　·　[单人试玩](https://ysich.github.io/naiwa/)　·　[单文件离线版](index.html)
+
+约会地点在月光露台。奶蛙女神戴着莲花冠，手里拿着一朵花。小浣熊却把过期布丁端上来了。**等她转身闻花，按住「偷偷消化」或空格，黄灯一亮就松手。**
+
+## 女神，别回头！
+
+开场点「去约会」或直接打开 [45 秒单人挑战](https://ysich.github.io/naiwa/#date)。在手机上可以竖屏单手玩。点右上角「?」查看规则，Esc 暂停或继续，M 开关约会音效。
+
+| 看她的动作 | 该怎么做 |
+| --- | --- |
+| 她看着你 | 忍住别按。当面消化会扣一颗心，好感用完就翻车。 |
+| 她转身闻花 | 轻点消化 8 点，按住持续消化。肚子压力条的斜纹预告下一口。 |
+| 她快回头，提示变黄 | 赶紧松手。这轮消化至少 9 点，按住至少 0.2 秒，在黄灯松手就算「完美收手」，多消化 10 点。连续三次回一颗心。 |
+
+小浣熊会依次加快投喂。过期布丁、酸掉的奶、隔夜饭团和过期泡面分别加 21、25、28、32 点压力。压力到 100 就自动喷射。被女神看到直接翻车，趁她背对着偷喷则压力回到 50，约会继续。
+
+- 撑过 45 秒拿一星。全程没被抓也没喷射可拿两星，再完成四次「完美收手」拿三星。过关得 2 枚卷纸章，三星得 3 枚。
+- 首胜解锁「无尽加餐」和「怦然心动」贴纸。加餐会越来越快，撑到 45 秒后结算得 1 枚卷纸章。有过一次偷喷，打完这局就能拿到「神不知鬼不觉」贴纸。
+- 约会沿用衣柜里的奶蛙配色，单独记成绩和加餐纪录。中途退出或重开不记成绩。结算可下载心动留影，或钉到个人主页。
+- 约会可以离线玩，不会创建房间。想和朋友一起玩，回开场点「好友联机」。
+
+## 六张对战地图
 
 深夜保洁社又开张了。奶蛙负责把地砖喷上色，阿拖带着洗地机追在后面。选一张地图，再按「奶蛙开喷」或「阿拖清扫」。单人开局时，电脑会补上其余三个位置。
 
@@ -76,21 +97,21 @@
 
 ## 衣柜、贴纸与整蛊留影
 
-- 完成一局拿 1 枚卷纸章，首玩该图和获胜各再加 1 枚。3 枚换一套常规配色。两边共 10 套配色、16 枚战绩贴纸。配色只改变外观。
+- 完成一局地图对战拿 1 枚卷纸章，首玩该图和获胜各再加 1 枚。3 枚换一套常规配色。两边共 10 套配色、18 枚战绩贴纸。配色只改变外观。
 - 奶蛙赢可选「彩漆连喷」或「爱心散弹」，按住画面瞄准阿拖。阿拖赢可选「高压冲水」或「泡泡弹床」，让奶蛙升降接星星或泡泡。每次加演 8 秒，重演不会重复发奖励。
 - 四个留影瞬间可选，支持贴纸、下载 1080×1280 PNG 和钉到主页。同一局重钉会替换原照，主页保留最近 6 局。
 
 ## 离线玩和进度搬家
 
-在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式和舞厅短音频均已内嵌。单人模式无需安装或联网。整个页面约 12 MB。
+在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式和舞厅短音频均已内嵌。单人模式无需安装或联网。整个页面约 13.6 MB。
 
-在原浏览器、原网址打开，会保留 V0.4 的养成、收藏和留影。从 V0.3 升级时，旧局数每局折算 6 经验，每场胜利另加 2 经验。无账号或跨设备自动同步。浏览器禁用存储、清理站点数据或移动文件都可能使原存档无法读取。
+在原浏览器、原网址打开，会保留 V0.4、V0.5 的养成、收藏和留影。从 V0.3 升级时，旧局数每局折算 6 经验，每场胜利另加 2 经验。无账号或跨设备自动同步。浏览器禁用存储、清理站点数据或移动文件都可能使原存档无法读取。
 
 要换设备或在网页和离线版之间搬进度，在开场进入「个人主页 → 导出 / 导入进度」。导出 JSON 后在另一端选择它，核对再确认。替换前会备份一份当前进度。照片留在本机，喜欢的照片请单独下载。
 
 ## 开发与复测
 
-GitHub Pages 从 main 分支的根目录发布。四张原图保存在 index.html 的内嵌图像块里。修改 src 后保留此块，用 Python 3.9 或更新版本重建。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
+GitHub Pages 从 main 分支的根目录发布。四张原图保存在 index.html 的内嵌图像块里。约会角色图集与月光露台背景保存在 src/art 里。修改 src 后保留此块，用 Python 3.9 或更新版本重建。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
 
     python3 build.py
     python3 build.py --check
@@ -98,6 +119,7 @@ GitHub Pages 从 main 分支的根目录发布。四张原图保存在 index.htm
     node tests/night.cjs
     node tests/season.cjs
     node tests/sync.cjs
+    node tests/date.cjs
     node tests/balance.cjs 100
 
 浏览器复测使用 Node.js 22 或以上版本和 Chromium 系浏览器。将 CHROMIUM_BIN 设为浏览器可执行文件路径。测试只使用临时配置，截图和记录写入 .local-evidence。触屏由浏览器模拟。
@@ -115,15 +137,25 @@ GitHub Pages 从 main 分支的根目录发布。四张原图保存在 index.htm
 
 --full 覆盖键鼠、双指、换边、完整一局和 PNG 下载。--festival 覆盖双方选图、衣柜、贴纸、整蛊和相册。--club 检查养成、冰鞋、潜行、节拍、静音及旧存档。--transfer 检查限定配色、挑战、文件搬家与恢复。--layouts 与 --stress 检查横竖屏布局及拥挤战报。--tour 按真实时间走完六张图的两个阵营，局内只输入按键。
 
---migration 需提供 V0.3 或 V0.4 单文件，在同一地址先后加载两个版本，检查真实存档升级。--site 在本机临时提供 /naiwa/ 页面。--published 直接检查 GitHub Pages 上的版本。两者都会下载单文件版、逐字节核对并阻断网络复测。
+--migration 需提供 V0.3、V0.4 或 V0.5 单文件，在同一地址先后加载两个版本，检查真实存档升级。--site 在本机临时提供 /naiwa/ 页面。--published 直接检查 GitHub Pages 上的版本。两者都会下载单文件版、逐字节核对并阻断网络复测。
 
-### 联机验证
+### 约会和联机的浏览器验证
 
-tests/sync.cjs 不用网络，在六张图上核对本地预测、延迟、乱序、电脑代打和重连。以下命令用独立浏览器进程建立临时好友房，会访问公共中转服务。GAME_URL 也可以换成自己运行的 localhost 地址，例如在项目根目录执行 `python3 -m http.server 8000 --bind 127.0.0.1` 后使用 `http://127.0.0.1:8000/`。
+在项目根目录安装测试依赖。请将 CHROMIUM_BIN 改成系统上的实际浏览器路径。
 
     npm install --prefix .local-evidence --ignore-scripts --no-audit --no-fund playwright-core@1.66.1 jsqr@1.4.0 pngjs@7.0.0
     export NODE_PATH="$PWD/.local-evidence/node_modules"
     export CHROMIUM_BIN=chromium
+    node tests/date-browser.cjs date
+    node tests/date-browser.cjs touch
+    node tests/date-browser.cjs edges
+    node tests/date-browser.cjs profile
+    node tests/date-browser.cjs layouts
+
+约会测试默认用本地 index.html。date、touch 分别用键盘和模拟触屏打完一局，检查无尽加餐、留影和存档。edges 检查当面喷射、偷喷和好感耗尽，profile 检查拖出松手、暂停和进度搬家，layouts 检查 30 种尺寸。装好 Playwright WebKit 后可运行 `node tests/date-browser.cjs webkit`。游戏本身不需要安装任何依赖。
+
+tests/sync.cjs 不用网络，在六张图上核对本地预测、延迟、乱序、电脑代打和重连。以下命令用独立浏览器进程建立临时好友房，会访问公共中转服务。GAME_URL 也可以换成自己运行的 localhost 地址，例如在项目根目录执行 `python3 -m http.server 8000 --bind 127.0.0.1` 后使用 `http://127.0.0.1:8000/`。
+
     export GAME_URL=https://ysich.github.io/naiwa/
     node tests/friends.cjs duo
     node tests/friends.cjs trio
@@ -136,4 +168,4 @@ duo 测两人入房、舞厅对战和冰场组队，trio 测手机视口建房�
 
 二维码由内嵌的 qrcode-generator 2.0.4 在设备上生成，遵循 [MIT 许可](src/vendor/QR-LICENSE.txt)。
 
-本项目是奶蛙非官方二创，沿用本次试玩提供的原画与角色图集。奶蛙原设计李想。舞厅使用 Sound 生成的原创短音频。
+本项目是奶蛙非官方二创，沿用本次试玩提供的原画与角色图集。奶蛙原设计李想。奶蛙女神、浣熊小厨和月光露台用内置图像生成工具参考本次提供的漫画插画制作。舞厅使用 Sound 生成的原创短音频。

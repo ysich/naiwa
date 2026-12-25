@@ -1,4 +1,4 @@
-"""Rebuild the offline game from src and the four images embedded in index.html."""
+"""Bundle src, the new WebP stage and cast, and the four original PNGs already in index.html."""
 import argparse
 import base64
 import json
@@ -46,11 +46,14 @@ def build(assets):
     encoding = {name: "data:image/png;base64," + base64.b64encode(image_only(assets[name])).decode("ascii")
                 for name in IMAGES}
     embedded = f"{ASSET_START}\nconst EMBEDDED = {json.dumps(encoding)};\n{ASSET_END}"
-    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "fields.js", "modes.js", "skills.js", "profile.js", "sync.js", "relay.js", "round.js", "party.js", "paint.js", "decor.js", "showtime.js", "game.js", "training.js", "lobby.js", "progress.js", "finale.js", "friends.js"))
+    terrace = {name: "data:image/webp;base64," + base64.b64encode(
+        (SOURCE / "art" / f"{name}.webp").read_bytes()).decode("ascii") for name in ("date", "lake")}
+    embedded += f"\nconst TERRACE = {json.dumps(terrace)};"
+    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "fields.js", "modes.js", "skills.js", "profile.js", "sync.js", "relay.js", "round.js", "party.js", "paint.js", "decor.js", "showtime.js", "game.js", "training.js", "lobby.js", "progress.js", "finale.js", "friends.js", "date.js", "tea-art.js", "teahouse.js"))
     page = (SOURCE / "shell.html").read_text(encoding="utf-8")
     qr_license = (SOURCE / "vendor" / "QR-LICENSE.txt").read_text(encoding="utf-8")
     qr_library = (SOURCE / "vendor" / "qrcode.js").read_text(encoding="utf-8")
-    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css", "friends.css")))
+    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css", "friends.css", "date.css")))
             .replace("/* INLINE ASSETS */", embedded)
             .replace("/* DANCE TRACK */", "data:audio/wav;base64," + base64.b64encode((SOURCE / "sway.wav").read_bytes()).decode("ascii"))
             .replace("/* QR LIBRARY */", f"/* {qr_license} */\n{qr_library}")

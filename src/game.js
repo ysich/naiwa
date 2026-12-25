@@ -1,7 +1,7 @@
 const byId=id=>document.getElementById(id);
 const ui={};
 for(const id of [
-  'home','game','ending','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
+  'home','game','ending','date','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
   'painted','paint-meter','target','check-note','quick-guide','hide-guide','actor-title','ability','instruction','joystick',
   'stick','action','item','charge-meter','charge-fill','charge-text','pause','ending-art','stamp','result-kicker','result-title','result-score','check-list','gag-line',
   'gag-actions','again','switch-side','download','pin','save-note','end-home'
@@ -14,17 +14,19 @@ const stageObserver=new ResizeObserver(()=>{
   if (paused) view.render(game,getAim,false);
 });
 stageObserver.observe(ui.field.parentElement);
-// Keep the menu inert while the single-file download and its four PNGs are loading.
+// Keep the menu inert until both the arena and the separate date stage are ready.
+const TEA_ART={};
 const boot=byId('boot');
-Promise.all(Object.entries(EMBEDDED).map(([key,url])=>new Promise((ready,failed)=>{
+Promise.all(Object.entries({...EMBEDDED,...TERRACE}).map(([key,url])=>new Promise((ready,failed)=>{
   const image=key==='opening'?ui['cover-art']:new Image();
-  ART[key]=image;
+  (Object.hasOwn(TERRACE,key)?TEA_ART:ART)[key]=image;
   image.onload=ready;
   image.onerror=failed;
   image.src=url;
 }))).then(()=>{
   boot.hidden=true;
   ui.home.inert=false;
+  paintDatePoster();
   checkInvite();
 }).catch(()=>{
   boot.classList.add('failed');
@@ -61,7 +63,7 @@ const movements={
 
 function openScreen(which) {
   screen=which;
-  for(const id of ['home','game','ending','encore']) byId(id).hidden=id!==which;
+  for(const id of ['home','game','ending','encore','date']) byId(id).hidden=id!==which;
   byId(which).scrollTop=0;
   if(which==='home') refreshLobby();
   if(which!=='game')stopDisco();
@@ -381,6 +383,9 @@ window.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(screen==='date'){
+    teaKey(event);return;
+  }
   if (event.code==='Escape') {
     if (screen==='game' || dialog) event.preventDefault();
     if (event.repeat) return;
@@ -486,6 +491,7 @@ function animate(timestamp) {
   const delta=clamp((timestamp-frameTime)/1000,0,2.5);
   frameTime=timestamp;
   if(screen==='encore') runShow(delta);
+  if(screen==='date')runTea(timestamp);
   if (screen==='game'&&game.online) {
     animateParty(timestamp);
   }else if (screen==='game') {
@@ -537,6 +543,7 @@ function readPin() {
   if (pinnedMemory!==undefined) return pinnedMemory;
   try {
     const stored=JSON.parse(localStorage.getItem(SAVED));
+    if (isTeaPhoto(stored)) return stored;
     if (stored && NAMES[stored.winner] && stored.marks.every(check=>Number.isFinite(check.painted)) && stored.score && stored.stats) return stored;
   } catch {}
   return null;
@@ -554,7 +561,7 @@ function writePin(record) {
 function downloadPhoto(record) {
   try {
     const link=document.createElement('a');
-    link.download=record.teamShot?'我刚拖的！好友合影.png':'我刚拖的！留影-'+(record.winner===FROG?'奶蛙':'阿拖')+'.png';
+    link.download=record.dateCard?'我刚拖的！心动留影.png':record.teamShot?'我刚拖的！好友合影.png':'我刚拖的！留影-'+(record.winner===FROG?'奶蛙':'阿拖')+'.png';
     link.href=photo(record).toDataURL('image/png');
     document.body.append(link);
     link.click();

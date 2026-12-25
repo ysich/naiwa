@@ -1,8 +1,8 @@
-// Serve the real V0.3 or V0.4 and V0.5 files in succession on exactly the same local URL.
+// Serve the previous release and V0.6 files in succession on exactly the same local URL.
 module.exports=async({assert,ev,cdp,click,viewport,sleep,errors,checks,until,screenshot,serveLatest})=>{
   await viewport(1280,800,false);
   const address=await ev('location.href');
-  const previous=await ev('document.title.includes("V0.4")?"V0.4":document.title.includes("V0.3")?"V0.3":""');
+  const previous=await ev('document.title.includes("V0.5")?"V0.5":document.title.includes("V0.4")?"V0.4":document.title.includes("V0.3")?"V0.3":""');
   assert.ok(previous);
   await ev('('+function(){
     selectVenue('beat');
@@ -22,20 +22,21 @@ module.exports=async({assert,ev,cdp,click,viewport,sleep,errors,checks,until,scr
   assert.equal(await ev('profile.matches'),2);assert.equal(await ev('getAlbum().length'),2);
   assert.equal(await ev('profile.wearing.frog'),'berry');
   await click('#home .gallery-open',false);await until('dialog==="gallery"');
-  const book=previous==='V0.4'?await ev('JSON.stringify(loadProfile().training)'):null;
+  const book=previous!=='V0.3'?await ev('JSON.stringify(loadProfile().training)'):null;
   await screenshot(previous.toLowerCase().replace('.','')+'-album');
   serveLatest();
   await cdp('Page.reload',{ignoreCache:true});
-  await until('document.title.includes("V0.5")&&typeof ART!=="undefined"&&Object.values(ART).length===4&&Object.values(ART).every(img=>img.naturalWidth===1774)');
+  await until('document.title.includes("V0.6")&&typeof ART!=="undefined"&&Object.values(ART).length===4&&Object.values(ART).every(img=>img.naturalWidth===1774)');
   assert.equal(await ev('location.href'),address);
   assert.equal(await ev(read),before);
   assert.equal(await ev('profile.training.xp'),14);
+  assert.deepEqual(await ev('profile.date'),{plays:0,wins:0,stars:0,longest:0});
   assert.equal(await ev('profile.training.puddings'),3);
   await click('#home .gallery-open',false);await until('dialog==="gallery"');
   await click('[data-do=photo-next]',false);
   await until('ui.dialog.dataset.photo==="1"');
   if(book)assert.equal(await ev('JSON.stringify(profile.training)'),book);
-  await screenshot('v05-album');
+  await screenshot('v06-album');
   await click('[data-do=close]',false);await click('#home .toolbox .train-open',false);
   await click('#snack',false);await until('profile.training.xp===18');
   await cdp('Page.reload',{ignoreCache:true});
@@ -46,5 +47,5 @@ module.exports=async({assert,ev,cdp,click,viewport,sleep,errors,checks,until,scr
   checks.migration=await ev('({version:document.title,previousMatches:profile.matches,previousWins:profile.wins,photos:getAlbum().length,skin:profile.wearing.frog,xpAfterSnack:profile.training.xp,level:levelOf(profile.training)})');
   assert.deepEqual(errors,[]);
   checks.migration.from=previous;
-  console.log('Same URL '+previous+' → V0.5 passed. Two pictures, currency, palette, stickers, team counts, selected venue and XP after a second reload verified.');
+  console.log('Same URL '+previous+' → V0.6 passed. Two pictures, currency, palette, stickers, team counts, selected venue and XP after a second reload verified.');
 };

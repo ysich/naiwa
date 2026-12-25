@@ -12,6 +12,7 @@ const partyTitle=num=>num===0?'房主':partyId(num);
 const partyClose='<button class="pop-close" aria-label="关闭" data-party="close">×</button>';
 function checkInvite(){
   if(!boot.hidden||screen!=='home'||friends)return;
+  if(location.hash.toLowerCase()==='#date'){openTea();return;}
   if(location.hash.toLowerCase()==='#friends'){showInvitation();return;}
   if(location.hash.toLowerCase().startsWith('#room=')){
     const code=fromInvite(location.hash);

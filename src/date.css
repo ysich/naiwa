@@ -1,0 +1,235 @@
+/* A playable illustration on the cover. Its footprint stays the same as the original poster. */
+#home .hero{position:relative;container-type:inline-size}
+#open-date{position:absolute;inset:0;display:grid;padding:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:transparent;transform:none}
+#open-date:focus-visible{outline:4px solid #fff78a;outline-offset:-6px}
+#tea-poster{width:100%;height:100%;display:block;object-fit:cover}
+.tea-ad{position:absolute;bottom:3.9%;left:2.4%;right:2.4%;display:flex;align-items:center;gap:1.7cqw;text-shadow:none;white-space:nowrap}
+.tea-ad>span,.tea-ad b{border:.48cqw solid var(--ink);border-radius:1.7cqw;padding:1.2cqw 1.8cqw;box-shadow:0 .71cqw 0 var(--ink);font-weight:950;line-height:1.08}
+.tea-ad>span{background:#ff9cc4;font-size:2.69cqw;transform:rotate(-4deg)}
+.tea-ad b{margin-left:auto;background:#ffdf42;font-size:4.02cqw;padding:1.36cqw 2.53cqw}
+.tea-ad strong{font-size:5.36cqw;color:#fffbd4;font-weight:1000;letter-spacing:-.05em;paint-order:stroke fill;-webkit-text-stroke:1.05cqw var(--ink);text-shadow:0 .67cqw 0 var(--ink);transform:rotate(-3deg)}
+#open-date:hover .tea-ad b{background:#fff687}
+#open-date:active .tea-ad b{transform:translateY(.5cqw);box-shadow:none}
+#date{
+ --jam:#ad244e;--pale-pink:#ffe8ec;--line:clamp(3px,.38vw,5px);
+ background-color:#ffc1cc;
+ background-image:radial-gradient(circle at center,#1930581c .85px,transparent 1.2px),repeating-linear-gradient(135deg,#fff2e510 0 20px,#ffecdb47 20px 39px),radial-gradient(ellipse at 50% 23%,#fffadd 8%,#ffd5cb 55%,#f4a9c2);
+ background-size:5px 5px,auto,auto;
+ display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) max(3.4vw,env(safe-area-inset-right),env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom));
+ touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:auto;
+}
+.tea-unit{
+ position:relative;display:grid;gap:clamp(12px,2.1dvh,21px);
+ width:min(100%,1140px,max(690px,calc((100dvh - 212px) * 2.08)));min-width:0;
+}
+.tea-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-width:0;gap:8px}
+#tea-title{margin:0;color:#fff076;paint-order:stroke fill;-webkit-text-stroke:.142em var(--ink);text-shadow:0 .099em 0 var(--ink);font-size:clamp(34px,min(5.5vw,6.5dvh),62px);font-weight:1000;line-height:1.39;letter-spacing:-.048em;transform:rotate(-3deg) skew(-4deg);white-space:nowrap}
+#tea-home{justify-self:start}
+.tea-bar .small{background:var(--cream);font-size:clamp(13px,1.45vw,17px);font-weight:900;min-height:38px;padding:6px 12px}
+.tea-nav{justify-self:end;display:flex;gap:9px}
+.tea-nav button.small{width:44px;padding:0;min-width:0;height:39px;font-size:24px;display:flex;justify-content:center;align-items:center}
+#tea-sound svg{height:61%;width:auto;display:block}
+.tea-bar button.small:hover{background:#fff}
+#tea-scene{
+ position:relative;isolation:isolate;overflow:hidden;height:clamp(236px,min(47vw,100dvh - 243px),572px);
+ background:#d9c5f5;border:var(--line) solid var(--ink);border-radius:17px 21px 17px 20px;box-shadow:3px 6px 0 var(--ink);
+}
+#tea-screen{display:block;width:100%;height:100%;position:absolute;inset:0}
+#tea-signs{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:7px;padding:clamp(9px,1.3vw,17px) 1.9% 0}
+.tea-order,#tea-signal,.tea-clock{color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:13px;box-shadow:0 4px var(--ink);position:relative}
+.tea-order,#tea-signal{display:flex;gap:10px;align-items:center;line-height:1.19;padding:6px 16px 14px 9px;overflow:hidden;min-width:0}
+.tea-order{justify-self:start}
+#tea-signal{justify-self:end;background:#ff97ad}
+.tea-order canvas,#tea-signal canvas{display:block;width:clamp(42px,5vw,60px);height:auto}
+.tea-order b,#tea-signal b{font-size:clamp(14px,1.8vw,22px);display:block;font-weight:1000;white-space:nowrap}
+#tea-serving{color:#a4324e;white-space:nowrap;font-size:clamp(12px,1.43vw,17px);display:block;padding-top:2px}
+#tea-call{display:block;font-size:clamp(14px,1.6vw,20px);font-weight:900;margin-top:1px}
+#date[data-signal="away"] #tea-signal{background:#7ef6c9}
+#date[data-signal="warn"] #tea-signal{background:var(--yellow)}
+.tea-rail{position:absolute;inset:auto 0 0;box-sizing:content-box;height:6px;background:#fff9;border-top:2px solid var(--ink)}
+.tea-rail i{display:block;height:100%;background:#ff8099;transform-origin:left}
+#tea-turn{background:var(--ink)}
+.tea-clock{padding:5px 14px 7px;text-align:center;min-width:clamp(94px,10vw,132px);display:grid;gap:1px;background:#122f54;color:var(--cream);box-shadow:0 2px 0 var(--ink),inset 0 0 0 1.5px #fff9dc9c}
+#tea-limit{font-size:clamp(11px,1.2vw,15px)}
+#tea-seconds{color:#ffea66;font:1000 clamp(26px,3.7vw,46px)/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+#tea-pop{position:absolute;bottom:3.6%;left:50%;transform:translateX(-50%) rotate(-2deg);font-size:clamp(17px,2.85vw,32px);font-weight:950;line-height:1.1;white-space:nowrap;color:#fffcef;-webkit-text-stroke:.25em var(--ink);paint-order:stroke fill;text-shadow:0 .12em var(--ink)}
+#tea-pop[data-tone=bad]{color:#ffabb9}
+#tea-pop[data-tone=lucky]{color:#ffed56}
+#tea-pop[data-tone=love]{color:#ffc9ec}
+.tea-ticket{
+ display:grid;align-items:center;grid-template-columns: minmax(0,1fr) minmax(200px,27%);gap:clamp(16px,2vw,30px);
+ background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:2px 5px 0 var(--ink);
+ padding:clamp(12px,1.68dvh,19px) clamp(16px,2.1vw,31px);min-height:137px;
+}
+.tea-copy{min-width:0;text-align:left}
+.tea-copy h3{font-size:clamp(19px,2.32vw,28px);font-weight:1000;line-height:1.22;margin:0 0 .24em}
+.tea-copy p{font-size:clamp(14px,1.41vw,17px);font-weight:700;line-height:1.49;margin:0}
+.tea-copy p b{color:var(--jam);font-weight:930}
+.tea-best{margin-top:.43em;font-size:clamp(12px,1.15vw,15px);line-height:1.36;color:#7d3950}
+.tea-buttons{display:grid;gap:10px;align-content:center;min-width:0;border-left:2px dashed #12355450;padding:0 0 3px clamp(14px,2vw,24px)}
+.tea-buttons .primary{white-space:nowrap;color:var(--ink);font-size:clamp(17px,2.16vw,26px);padding:.58em .3em}
+.tea-buttons .primary small{font-size:.55em;margin-left:3px}
+.tea-buttons .small{font-size:clamp(13px,1.3vw,16px);min-height:32px;padding:5px;background:#ffd9e6}
+.tea-replay{grid-template-columns:1fr 1fr}
+#tea-retry{grid-column:1/-1}
+#tea-switch{background:#cff4f4}
+.tea-gauge{min-width:0}
+.tea-readout,.tea-line{display:flex;align-items:center;gap:.55em;white-space:nowrap}
+.tea-readout{line-height:1.1;font-size:clamp(16px,2.08vw,24px)}
+.tea-readout strong{font-weight:950}
+.tea-readout span{font-size:.76em;display:inline-block}
+#tea-number{color:#ac2151;font:1000 1.45em/1 system-ui;font-variant-numeric:tabular-nums}
+#tea-hearts{margin-left:auto;display:flex;gap:5px;align-items:center;height:1em}
+#tea-hearts span{margin-right:4px}
+#tea-hearts i{display:block;height:1.14em;width:1.14em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'%3E%3Cpath d='M16 28C12 24 2 17 2 10A7.7 7.7 0 0 1 16 6 7.7 7.7 0 0 1 30 10C30 17 20 24 16 28Z' fill='%23fc6087' stroke='%23102f50' stroke-width='2.7'/%3E%3Cpath d='M5 11q1-4 5-5' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+#tea-hearts i.lost{filter:grayscale(1);opacity:.28}
+#tea-meter{height:clamp(25px,3.4vw,38px);position:relative;isolation:isolate;overflow:hidden;border:3px solid var(--ink);background:#ffe5c4;border-radius:9px;margin:9px 0}
+#tea-meter i,#tea-meter b{position:absolute;inset:0;transform-origin:left}
+#tea-shadow{background:repeating-linear-gradient(125deg,#ffad63 0 5px,#ffe08e 5px 10px)}
+#tea-fill{background:linear-gradient(#ffffff68 0 20%,transparent 20%),#64e6b1}
+#tea-meter b{background:linear-gradient(90deg,transparent 97%,#12355436 97%);background-size:10% 100%}
+#tea-meter[data-heat="1"] #tea-fill{background-color:#ffcc2e}
+#tea-meter[data-heat="2"] #tea-fill{background-color:#fb6084}
+#tea-meter[data-heat="2"] #tea-shadow{background:repeating-linear-gradient(125deg,#fb657890 0 5px,#ffa08670 5px 10px)}
+.tea-line{justify-content:space-between;font-size:clamp(13px,1.4vw,16px);line-height:1.23}
+#tea-count{color:#883451}
+#tea-press{margin-bottom:4px;min-height:84px;display:flex;align-items:center;justify-content:center;gap:12px;background:#ffe7e3;font-size:clamp(19px,2.5vw,30px);touch-action:none;transition:none;padding:8px}
+#tea-press>span{margin:0;display:grid;gap:4px;place-items:center;font-size:1em}
+#tea-press small{font-size:clamp(12px,1.27vw,16px);font-weight:750}
+#date[data-signal=away] #tea-press{background:#6cf2bd;box-shadow:0 5px 0 var(--ink),inset 0 0 0 4px #dfff9d}
+#date[data-signal=warn] #tea-press{background:var(--yellow)}
+#tea-press:active,#tea-press[aria-pressed=true]{transform:translateY(4px);box-shadow:inset 0 3px 0 #10325432,0 2px var(--ink)!important}
+#tea-press .tea-press-icon{position:relative;width:1.3em;height:1.53em;transform:rotate(12deg)}
+.tea-press-icon i{position:absolute;bottom:0;left:0;width:1em;height:1em;border-radius:50%;border:.108em solid var(--ink);background:#91e7fa;box-shadow:inset .16em .12em #fffee4}
+.tea-press-icon i:nth-child(2){left:.74em;bottom:.93em;width:.65em;height:.65em}
+.tea-press-icon i:last-child{left:1.05em;bottom:.39em;width:.35em;height:.35em;box-shadow:none}
+#tea-press[aria-pressed=true] .tea-press-icon{transform:rotate(-10deg)}
+.tea-profile{text-align:center;font-size:13px;margin:4px auto 8px;color:#8b3150}
+#dialog[data-kind=tea-photo]{width:min(100%,490px)}
+#tea-print canvas{display:block;width:min(100%,46dvh);height:auto;margin:6px auto}
+#dialog .tea-info{font-size:13px;margin:8px auto 0;text-align:center}
+#dialog[data-kind^=tea] p b{color:#a22548}
+#dialog[data-kind^=tea] button:focus-visible{outline-offset:2px}
+@media(max-width:800px) and (orientation:portrait),(max-width:650px) and (min-height:490px){
+ #date{padding-inline:clamp(9px,3vw,20px)}
+ .tea-unit{width:min(100%,640px);gap:clamp(13px,2.3dvh,21px)}
+ #tea-title{font-size:clamp(21px,6.25vw,38px);letter-spacing:-.06em}
+ .tea-bar{gap:4px}
+ .tea-bar button.small{padding:5px 7px;font-size:clamp(12px,3.5vw,18px);min-height:33px}
+ .tea-nav{gap:5px}
+ .tea-nav button.small{padding:0;width:clamp(30px,8.25vw,42px);height:clamp(33px,9vw,44px);font-size:19px}
+ #tea-scene{height:clamp(228px,min(116vw,100dvh - 333px),618px);border-radius:14px}
+ #tea-signs{padding:10px 2.5% 0;gap:4px}
+ .tea-order,#tea-signal{border-width:2px;border-radius:9px;gap:5px;padding:6px 8px 10px 5px;box-shadow:0 3px var(--ink)}
+ .tea-rail{height:4px;border-width:1.5px}
+ .tea-clock{min-width:clamp(54px,16vw,82px);padding:4px 4px 6px;border-width:2px;border-radius:9px}
+ #tea-seconds{font-size:clamp(18px,5.67vw,28px)}
+ #tea-limit{font-size:clamp(9px,2.5vw,13px)}
+ .tea-order canvas,#tea-signal canvas{width:clamp(24px,7.9vw,40px)}
+ .tea-order b,#tea-signal b{font-size:clamp(12px,3.52vw,18px)}
+ #tea-serving,#tea-call{font-size:clamp(11px,3.12vw,15px)}
+ .tea-ticket{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-width:2.5px}
+ .tea-buttons{display:flex;align-items:stretch;gap:8px;justify-content:center;border:0;padding:0 0 3px}
+ .tea-buttons button{flex:1}
+ .tea-buttons button.primary{font-size:clamp(17px,5vw,24px);padding:.58em .34em}
+ .tea-buttons .small{flex:.72}
+ .tea-copy h3{font-size:clamp(18px,5.26vw,26px)}
+ .tea-copy p{font-size:clamp(14px,3.95vw,17px)}
+ .tea-best{font-size:clamp(12px,3.2vw,15px)}
+ #tea-meter{height:clamp(24px,7vw,34px);margin:9px 0}
+ .tea-readout{font-size:clamp(16px,4vw,22px)}
+ .tea-line{font-size:clamp(12px,3.1vw,15px)}
+ #tea-hearts{gap:3px}
+ #tea-press{font-size:clamp(21px,6.2vw,29px);min-height:68px}
+ #tea-press small{font-size:13px}
+}
+@media(min-width:801px) and (orientation:portrait){
+ .tea-unit{width:min(100%,971px)}
+ #tea-scene{height:min(91vw,100dvh - 316px,898px)}
+ .tea-copy p{font-size:18px}
+ .tea-ticket{min-height:165px}
+}
+@media(max-height:675px) and (orientation:portrait),(max-width:358px){
+ #date{padding-top:8px;padding-bottom:12px}
+ .tea-unit{gap:11px}
+ #tea-scene{height:clamp(186px,calc(100dvh - 285px),352px)}
+ .tea-ticket{padding:10px 11px;gap:9px}
+ .tea-copy p{font-size:13px;line-height:1.4}
+ .tea-copy h3{font-size:17px;margin-bottom:3px}
+ .tea-best{font-size:11px}
+ .tea-line{font-size:11px}
+ #tea-press{min-height:56px;font-size:19px;padding:5px}
+ .tea-order canvas,#tea-signal canvas{width:22px}
+ .tea-order,#tea-signal{padding-left:4px;padding-right:5px;gap:3px}
+ #tea-hearts span{display:none}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #date{padding:6px max(13px,env(safe-area-inset-right),env(safe-area-inset-left)) 10px}
+ .tea-unit{gap:clamp(8px,2.35dvh,13px);width:min(100%,max(504px,calc((100dvh - 127px)*2.61)))}
+ .tea-bar{gap:8px}
+ #tea-title{font-size:clamp(22px,6.52dvh,36px);line-height:1.27}
+ .tea-bar button.small{font-size:13px;min-height:26px;padding:4px 10px;height:clamp(26px,8dvh,38px)}
+ .tea-nav button.small{font-size:19px;width:36px;padding:0}
+ #tea-scene{height:max(134px,100dvh - 162px);border-radius:11px;box-shadow:2px 3px 0 var(--ink)}
+ .tea-ticket{grid-template-columns:minmax(0,1fr) minmax(138px,28%);padding:6px 11px;gap:12px;min-height:0;box-shadow:1px 3px var(--ink)}
+ .tea-copy h3{font-size:clamp(14px,3.8dvh,20px);margin-bottom:1px}
+ .tea-copy p{font-size:clamp(11px,3.07dvh,15px);line-height:1.28}
+ .tea-best{margin-top:2px;font-size:clamp(10px,2.86dvh,14px)}
+ .tea-buttons{gap:6px;padding-left:8px;display:grid}
+ .tea-buttons button.primary{font-size:clamp(14px,4dvh,21px);padding:.32em}
+ .tea-buttons .small{font-size:12px;min-height:25px;padding:2px 3px}
+ .tea-readout{font-size:clamp(14px,4dvh,20px)}
+ #tea-meter{height:clamp(15px,4.7dvh,25px);margin:4px 0;border-width:2px}
+ .tea-line{font-size:clamp(11px,3.15dvh,15px)}
+ #tea-press{min-height:46px;padding:4px;font-size:clamp(15px,4.3dvh,23px);gap:7px}
+ #tea-press small{font-size:11px}
+ #tea-signs{padding:5px 1.5% 0;gap:5px}
+ .tea-order,#tea-signal{gap:4px;border-width:2px;padding:3px 7px 7px 4px;border-radius:8px;box-shadow:0 2px var(--ink)}
+ .tea-rail{height:3px;border-width:1px}
+ .tea-order canvas,#tea-signal canvas{width:clamp(22px,7.5dvh,40px)}
+ .tea-order b,#tea-signal b,#tea-serving,#tea-call{font-size:clamp(10px,2.85dvh,15px);white-space:nowrap;display:block;margin:0;padding:0}
+ .tea-clock{min-width:61px;padding:2px 7px 4px;border-width:1.5px;border-radius:8px}
+ #tea-seconds{font-size:clamp(17px,4.6dvh,24px)}
+ #tea-limit{font-size:10px}
+}
+@media(max-height:366px) and (orientation:landscape){
+ #tea-scene{height:max(126px,100dvh - 151px)}
+ .tea-unit{gap:8px}
+ .tea-ticket{padding:6px 9px}
+ #tea-press .tea-press-icon{display:none}
+ #tea-signs{padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){#date button,#open-date{transition:none}}
+
+/* Fit the postcard between the actual heading and the control panel including
+   wrapped copy and the platform's text metrics. */
+#date{grid-template-rows:minmax(0,1fr)}
+.tea-unit{display:flex;flex-direction:column;max-height:100%;min-height:0}
+.tea-bar,.tea-ticket{flex:none}
+#tea-scene{container-type:size;min-height:0;flex-shrink:1}
+#date[data-mode="finish"] #tea-press:disabled{opacity:1;background:#ffd3de}
+@container (max-height:350px) and (min-width:650px){
+ #tea-signs{padding:2.9cqh 2% 0}
+ .tea-order,#tea-signal{gap:6px;padding:4px 11px 10px 6px;border-width:2px;box-shadow:0 2px var(--ink)}
+ .tea-order canvas,#tea-signal canvas{width:12cqh}
+ .tea-order b,#tea-signal b{font-size:5.1cqh}
+ #tea-serving,#tea-call{font-size:4.5cqh}
+ .tea-clock{padding:3px 7px;min-width:24cqh}
+ #tea-seconds{font-size:8.6cqh}
+ #tea-limit{font-size:4cqh}
+}
+@container (max-height:246px){
+ #tea-signs{padding:2.6cqh 2% 0}
+ .tea-order,#tea-signal{gap:5px;border-width:2px;padding:3px 6px 6px 4px;border-radius:7px;box-shadow:0 2px var(--ink)}
+ .tea-rail{height:3px;border-width:1px}
+ .tea-order canvas,#tea-signal canvas{width:max(20px,11cqh)}
+ .tea-order b,#tea-signal b,#tea-serving,#tea-call{font-size:max(10px,5cqh);line-height:1.2;display:block;margin:0;padding:0}
+ .tea-clock{min-width:54px;padding:1px 5px 3px;border-width:1.5px;border-radius:7px}
+ #tea-seconds{font-size:max(16px,8cqh)}
+ #tea-limit{font-size:9px}
+}
+@container (max-height:180px){
+ #tea-signs{padding-top:4px}
+ .tea-clock{padding:3px 5px}
+ #tea-limit{display:none}
+}
