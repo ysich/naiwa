@@ -9,6 +9,8 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
   assert.deepEqual(info.venues,['rink','beat','laundry','baths','express','classic']);
   assert.equal(info.link,new URL('index.html',url).href);
   assert.equal(info.local,false);
+  const offlineName=await ev('byId("take-offline").download');
+  assert.equal(offlineName,'我刚拖的！V0.6 女神，别回头！.html');
   assert.equal(info.arts,4);
   checks.info=info;
   await screenshot(label+'-home');
@@ -60,6 +62,7 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
     if(name)file=path.join(downloads,name);
   }
   assert.ok(file,'missing downloaded offline game');
+  assert.equal(path.basename(file),offlineName);
   const bytes=fs.readFileSync(file);
   assert.ok(bytes.equals(fs.readFileSync(path.join(root,'index.html'))),'Published offline download differs from build.');
   assert.ok(requests.every(request=>new URL(request).origin===new URL(url).origin));
@@ -82,6 +85,6 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
   await screenshot(label+'-offline-date');
   checks.offlineDate=true;
   assert.equal(requests.length,requestCount);assert.deepEqual(errors,[]);
-  checks.download={bytes:bytes.length,identical:true,offlineRequests:requests.length-requestCount,disco:true};
+  checks.download={offlineName,bytes:bytes.length,identical:true,offlineRequests:requests.length-requestCount,disco:true};
   console.log(label,'12 starts, four images, same-origin downloads, offline tap and audio passed.',bytes.length);
 };
