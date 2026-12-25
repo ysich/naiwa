@@ -124,7 +124,7 @@
 @media(max-width:370px){
   #home .toolbox button{font-size:10.6px}
   #home #local-release{font-size:0}
-  #home #local-release::after{content:'V0.7.2';font-size:10px}
+  #home #local-release::after{content:'V0.8.2';font-size:10px}
   #home .academy-link{display:none}
 }
 @media(max-height:715px) and (orientation:portrait){

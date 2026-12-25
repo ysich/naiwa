@@ -1,7 +1,7 @@
 const byId=id=>document.getElementById(id);
 const ui={};
 for(const id of [
-  'home','game','ending','date','kitchen','cheer','breeze','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
+  'home','game','ending','date','kitchen','cheer','breeze','focus','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
   'painted','paint-meter','target','check-note','quick-guide','hide-guide','actor-title','ability','instruction','joystick',
   'stick','action','item','charge-meter','charge-fill','charge-text','pause','ending-art','stamp','result-kicker','result-title','result-score','check-list','gag-line',
   'gag-actions','again','switch-side','download','pin','save-note','end-home'
@@ -43,7 +43,7 @@ byId('boot-date').addEventListener('click',()=>openTea());
 document.addEventListener('DOMContentLoaded',async()=>{
   const ready=await Promise.all([
     terraceReady,loadCast(['otter','ending','opening']),loadCast(['chef','dishes','flame'],WOK_ART),loadCast(['podium'],CHEER_ART),
-    loadCast(['pier','pumps'],BREEZE_ART)
+    loadCast(['pier','pumps','keeper','deadpan'],BREEZE_ART),bundledArt.get('study')
   ]);
   if(!ready.every(Boolean)||!await loadCast(['kitchen'])){brokenArt();return;}
   paintCookPoster(byId('wok-poster'),'rings');
@@ -83,9 +83,10 @@ const movements={
 
 function openScreen(which) {
   if(screen==='breeze')leaveBreeze();
+  if(screen==='focus')leaveStudy();
   stopCheer();
   screen=which;
-  for(const id of ['home','game','ending','encore','date','kitchen','cheer','breeze']) byId(id).hidden=id!==which;
+  for(const id of ['home','game','ending','encore','date','kitchen','cheer','breeze','focus']) byId(id).hidden=id!==which;
   byId(which).scrollTop=0;
   if(which==='home') refreshLobby();
   if(which!=='game')stopDisco();
@@ -412,6 +413,7 @@ window.addEventListener('keydown',event=>{
     return;
   }
   if(screen==='breeze'){breezeKey(event);return;}
+  if(screen==='focus'){studyKey(event);return;}
   if(screen==='kitchen'){
     kitchenKey(event);return;
   }

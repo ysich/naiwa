@@ -60,17 +60,25 @@ function fanRotor(c,spin,wind){
   oval(c,0,0,73,61,'#ffb512','#08294e',10);oval(c,-4,-6,64,52,'#ffdb2e');
   c.beginPath();c.arc(0,0,43,-2.75,-1.78);c.strokeStyle='#fffde8';c.lineWidth=11;c.stroke();c.restore();
 }
-function pierFan(c,w,clock,spin,wind,retreat){
+function pierFan(c,w,clock,spin,wind,retreat,g){
   const scale=Math.min(.461,w/1970)*(1-.29*retreat);
   const narrow=1-breezeEase(w,480,770);
   const x=w-Math.min(.13*w+18-16*narrow,213)+retreat*395,y=705-109*narrow;
   if(x>w+scale*350)return;
   c.save();c.translate(x,y);c.scale(scale,scale);
   shade(c,0,-4,292,42,.59);
-  c.rotate(.018*wind*Math.sin(clock*62));
+  const toppled=g.fault==='topple',warn=g.held>=PIER_WARN;
+  const shake=warn?(.06+.20*breezeEase(g.held,PIER_WARN,PIER_TIP)):g.heat>.65?.042:.018*wind;
+  const angle=toppled?pierTip(g.time):teaMotion.matches?0:
+    warn?-shake*(.46+.54*Math.sin(clock*32)):shake*Math.sin(clock*61);
+  const s=Math.sin(angle),q=Math.cos(angle);
+  // Follow the lower contact point, first on the foot, then on the rim.
+  const contact=Math.max(0,164*Math.abs(s)-13,-48*s-432*q+Math.hypot(224*s,263*q));
+  c.translate(0,-contact);c.rotate(angle);
   // The motor swings up on its stand. The base stays planted.
   const sheet=BREEZE_ART.pumps;
   c.drawImage(sheet,808,866,367,156,-187,-141,367,156);
+  pierSwitch(c,40,-67,.53,0);
   c.translate(0,-122);c.rotate(.095+.153*wind);
   c.drawImage(sheet,705,276,541,606,-290,-609,541,606);
   c.translate(-101,-331);
@@ -89,6 +97,7 @@ function pierFan(c,w,clock,spin,wind,retreat){
     c.restore();
   }
   c.restore();
+  if(g.fault==='heat'||g.heat>.7)pierSmoke(c,x-scale*12,y-455*scale,clock,scale,g.fault==='heat');
 }
 // A parametric pleated skirt. The anchor stays centred, while the free hem
 // picks up a travelling wave from the fan and the two piped seams follow it.
@@ -298,7 +307,8 @@ function pierWords(c,w,pose,skin,age,postcard){
 function drawPier(canvas,round,postcard=false,poster=false){
   const c=canvas.getContext('2d'),ratio=canvas.height/PIER_H,w=canvas.width/ratio;
   const still=teaMotion.matches||postcard;
-  const t=round.phase==='ready'?-1:round.time;
+  const failure=!!round.fault;
+  const t=postcard?BREEZE_END:round.phase==='reveal'||round.phase==='end'?round.time:-1;
   const age=still?0:round.age+(t<0?0:t),spin=still?0:round.spin+(t<0?0:Math.min(.4,t)*4);
   const wind=round.wind*(1-breezeEase(t,0,.6));
   const pose=pierPose(w,t,still,postcard,round.skin);
@@ -306,6 +316,9 @@ function drawPier(canvas,round,postcard=false,poster=false){
   const {x,y,z,curl,lift,lean,a,roll,pulse,smile,laugh,enter}=pose;
   c.save();c.scale(ratio,ratio);c.lineCap='round';c.lineJoin='round';
   pierBackground(c,w,age);
+  if(failure&&round.time>=PIER_CUT){
+    pierShutdown(c,w,round,still);c.restore();return;
+  }
   pierPetals(c,w,age,wind,spin,false);
   const deck=PIER_DECK-(poster?84:0);
   shade(c,x,deck-5,(117+roll*83)*z,23*z,.44);
@@ -328,13 +341,19 @@ function drawPier(canvas,round,postcard=false,poster=false){
     pierBody(c,round.skin,smile,pulse,age,!still&&laugh>-1.05&&laugh<-.92);
     c.restore();
   }
-  if(t<.56){c.translate(0,-PIER_HIP);summerSkirt(c,round.power,age,t);}
+  if(t<.56){
+    c.translate(0,-PIER_HIP);
+    const flutter=still?0:Math.sin(Math.PI*round.puff/.41)*.085;
+    const sway=failure?round.power*(1-breezeEase(round.time,0,.36)):Math.min(1,round.power*.9+flutter);
+    summerSkirt(c,t<0?sway:1,age,t);
+  }
   c.restore();
   if(t<BREEZE_LIFT){
     c.save();if(poster)c.translate(0,-70);
-    pierFan(c,w,age,spin,wind,enter);c.restore();
+    pierFan(c,w,age,spin,wind,enter,round);c.restore();
   }
   if(t<0||roll>.1)pierPetals(c,w,age,wind,spin,true);
+  if(t<0&&!poster)pierSignals(c,w,round,still);
   if(t>=BREEZE_LIFT)pierWords(c,w,pose,round.skin,age,postcard);
   if(postcard){
     popWords(c,'夏日微风',212,82,64,'#fff397',-.061);

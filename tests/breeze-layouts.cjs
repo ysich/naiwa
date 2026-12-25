@@ -14,9 +14,10 @@ const issues=[],errors=[],label=wk?'webkit':'edge';
     const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
     p.on('pageerror',e=>errors.push(e.message));
     await p.goto(url+'#breeze',{timeout:120000});await p.waitForFunction(()=>screen==='breeze');
-    for(const state of ['ready','reveal','end']){
-      if(state==='reveal')await p.evaluate(()=>{breeze.round.reveal('mint');profile.breeze.seen=BEACH_SKINS.slice();breezePanel();renderBreeze();});
-      if(state==='end')await p.evaluate(()=>finishBreeze());
+    for(const state of ['ready','failed','reveal','end']){
+      if(state==='failed')await p.evaluate(()=>{breeze.round.fail('heat');breeze.round.advance(3);breezePanel();renderBreeze();});
+      if(state==='reveal')await p.evaluate(()=>{freshBreeze();breeze.round.reveal('mint');profile.breeze.seen=BEACH_SKINS.slice();breezePanel();renderBreeze();});
+      if(state==='end')await p.evaluate(()=>finishBreeze(true));
       for(const [w,h] of sizes){
         await p.setViewportSize({width:w,height:h});
         const flags=await p.evaluate(async phase=>{
@@ -24,7 +25,7 @@ const issues=[],errors=[],label=wk?'webkit':'edge';
           if(phase==='reveal'){breeze.round.time=3.1;renderBreeze();}
           const problems=[],rects=[];
           if(ui.breeze.scrollHeight>innerHeight+2||ui.breeze.scrollWidth>innerWidth+2)problems.push('scroll');
-          for(const el of ui.breeze.querySelectorAll('button,#bz-stage,.bz-info,#bz-count,#bz-message,#bz-title,#bz-after,.bz-board')){
+          for(const el of ui.breeze.querySelectorAll('button,#bz-stage,#bz-heat,#bz-meter,.bz-info,#bz-count,#bz-message,#bz-title,#bz-after,.bz-board')){
             const r=el.getBoundingClientRect();
             if(!r.width||!r.height)continue;
             const id=el.id||el.className||el.title||el.getAttribute('aria-label');
@@ -44,7 +45,7 @@ const issues=[],errors=[],label=wk?'webkit':'edge';
         if(flags.length||[390,740,820].includes(w))await p.screenshot({path:path.join(out,label+'-pier-'+state+'-'+w+'-'+h+'.png')});
       }
     }
-    console.log(label,sizes.length*3,'layout checks',JSON.stringify(issues),errors);
+    console.log(label,sizes.length*4,'layout checks',JSON.stringify(issues),errors);
     fs.writeFileSync(path.join(out,label+'-pier-layout.json'),JSON.stringify({sizes,issues,errors}));
     assert.equal(issues.length+errors.length,0);
   }finally{await b.close();}

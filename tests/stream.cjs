@@ -38,7 +38,7 @@ async function run(){
     };
     const finish=async where=>{
       waiting.get(where)();waiting.delete(where);
-      await wait(()=>boot.hidden&&bundledArt.size===13&&BREEZE_ART.pier?.naturalWidth>0&&BREEZE_ART.pumps?.naturalWidth>0&&CHEER_ART.podium?.naturalWidth>0&&Object.keys(ART).length===5&&Object.keys(WOK_ART).length===3);
+      await wait(()=>boot.hidden&&bundledArt.size===16&&BREEZE_ART.pier?.naturalWidth>0&&BREEZE_ART.pumps?.naturalWidth>0&&CHEER_ART.podium?.naturalWidth>0&&Object.keys(ART).length===5&&Object.keys(WOK_ART).length===3);
     };
     await go('/date/','#date');await wait(()=>screen==='date');
     await hit('#tea-start');await wait(()=>tea.round.phase==='away');

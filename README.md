@@ -1,16 +1,29 @@
-# 我刚拖的！V0.8.1 · 夏日微风
+# 我刚拖的！V0.8.2 · 夏日微风与奶蛙番茄钟
 
-[夏日微风](https://ysich.github.io/naiwa/#breeze)　·　[下班小剧场](https://ysich.github.io/naiwa/#cheer)　·　[奶蛙厨房](https://ysich.github.io/naiwa/#kitchen)　·　[双人约会](https://ysich.github.io/naiwa/#duet)　·　[单人约会](https://ysich.github.io/naiwa/#date)　·　[开好友房](https://ysich.github.io/naiwa/#friends)　·　[单人试玩](https://ysich.github.io/naiwa/)　·　[单文件离线版](index.html)
+[夏日微风](https://ysich.github.io/naiwa/#breeze)　·　[奶蛙番茄钟](https://ysich.github.io/naiwa/#focus)　·　[下班小剧场](https://ysich.github.io/naiwa/#cheer)　·　[奶蛙厨房](https://ysich.github.io/naiwa/#kitchen)　·　[双人约会](https://ysich.github.io/naiwa/#duet)　·　[单人约会](https://ysich.github.io/naiwa/#date)　·　[开好友房](https://ysich.github.io/naiwa/#friends)　·　[单人试玩](https://ysich.github.io/naiwa/)　·　[单文件离线版](index.html)
 
 ## 夏日微风
 
-在开场页点「夏日微风」。按住画面、黄色按钮或空格约 4 秒，把风力吹到 100%。松手会慢慢减弱。点右上角的链接图标可以复制小游戏网址，朋友打开时从海边开场。
+在开场页点「夏日微风」，轻点画面或「吹一口」，也能短按空格。松手算一口，攒满十口揭晓。每口之间停一停，风力不掉，机温会降。点右上角可以复制小游戏链接，朋友从海边开场。
+
+- 试试每秒点一下。每口加 10% 风力和 28% 机温，电扇每秒散热 36%。温度条进入红线就歇一下，满格时会冒烟。
+- 按到 0.33 秒会出现「快松手」，到 0.82 秒风扇翻倒。过热和翻倒都会被店长发现，她会亲自关掉电扇。点「再试一次」重来，失败不消耗图鉴名额。
+- 成功后保留红鞋奶蛙的呆脸、大笑和翻滚。笑声停时有一张意外的照片。两秒后显示图鉴和重播按钮，明信片仍保存当前造型的漫画。
 
 - V0.8.1 重画了红鞋站姿。奶蛙笑翻时双腿一起转，落地后双脚并排站稳。原有海边图鉴可以继续使用。
 - 首次固定遇见奶油原味。前五次依次收集五种造型，不会抽到重复款。集齐后随机出现，连续两次会有变化。
 - 点图鉴头像可以回看指定造型。「重播」再看当前一幕，「再吹一次」重新开风扇，「存明信片」生成一张 2160×1440 的 PNG。
-- M 切换海边音效。Esc 跳过演出，或从开场和图鉴回到主页。也可以用 Tab 选中吹风按钮，按 Enter 开关风扇。
+- M 切换海边音效。Esc 跳过演出，或从开场和图鉴回到主页。也可以用 Tab 选中吹风按钮，短按 Enter 吹一口。
 - 此彩蛋能离线玩，不消耗饭盒，也不改变对战配色和胜负纪录。海边图鉴会随成长存档导出。海边音效偏好只保留在当前浏览器。
+
+## 奶蛙番茄钟
+
+在开场页点标题旁的红番茄，或直接打开 [番茄钟](https://ysich.github.io/naiwa/#focus)。点「开始专注」，回到开场还能在番茄旁查看倒计时。小游戏和对战都能照常玩。
+
+- 默认专注 25 分钟、短休 5 分钟、长休 15 分钟。用右上角的滑杆图标修改时长。专注可设 1–120 分钟，休息可设 1–60 分钟。正在计时或暂停时，修改从下一轮生效。
+- 每完成一轮专注收一颗番茄。每第四颗后推荐长休。到点后手动开始下一段，也可以自己选「专注」「短休」「长休」。提前切换时段或重置不会收获番茄。
+- 右上角喇叭控制到点铃声。倒计时按结束时间计算，同一浏览器的网页标签页共享状态。刷新后能接着计时，关闭网页或系统暂停浏览器时无法保证准时响铃。当天收成按本地日期统计。
+- 计时状态和偏好仅保存在当前浏览器，独立于游戏存档，随游戏导出的 JSON 不含计时数据。
 
 ## 下班小剧场
 
@@ -157,18 +170,20 @@
 
 ## 离线玩和进度搬家
 
-在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式、舞厅和小剧场音频均已内嵌。单人模式无需安装或联网。整个页面约 8 MB。打开约会链接时，前三张图就绪就能开始。如果从主页进入，加载到 3 / 13 时可以点「先去约会」。其他图会在后台继续加载。
+在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式、舞厅和小剧场音频均已内嵌。单人模式无需安装或联网。整个页面约 9.5 MB。打开约会链接时，前三张图就绪就能开始。如果从主页进入，加载到 3 / 16 时可以点「先去约会」。其他图会在后台继续加载。
 
-在原浏览器、原网址打开，会保留 V0.4 至 V0.8 的养成、收藏、约会纪录和留影。导出进度包含海边图鉴、饭盒、双人约会战绩和单人约会纪录。从 V0.3 升级时，旧局数每局折算 6 经验，每场胜利另加 2 经验。无账号或跨设备自动同步。浏览器禁用存储、清理站点数据或移动文件都可能使原存档无法读取。
+在原浏览器、原网址打开，会保留 V0.4 至 V0.8.1 的养成、收藏、约会纪录和留影。导出进度包含海边图鉴、饭盒、双人约会战绩和单人约会纪录。从 V0.3 升级时，旧局数每局折算 6 经验，每场胜利另加 2 经验。无账号或跨设备自动同步。浏览器禁用存储、清理站点数据或移动文件都可能使原存档无法读取。
 
 要换设备或在网页和离线版之间搬进度，在开场进入「个人主页 → 导出 / 导入进度」。导出 JSON 后在另一端选择它，核对再确认。替换前会备份一份当前进度。照片留在本机，喜欢的照片请单独下载。
 
 ## 开发与复测
 
-GitHub Pages 从 main 分支的根目录发布。十一张 WebP 图保存在 src/art 里，三段小剧场音效在 src/fx 里。修改 src 后，用 Python 3.9 或更新版本重建。构建过程不依赖上一份 HTML。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
+GitHub Pages 从 main 分支的根目录发布。十五张 WebP 插图和一张 JPEG 照片保存在 src/art 里，三段小剧场音效在 src/fx 里。修改 src 后，用 Python 3.9 或更新版本重建。构建过程不依赖上一份 HTML。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
 
     python3 build.py
     python3 build.py --check
+    node tests/breeze-rules.cjs
+    node tests/pomodoro.cjs
     node tests/arena.cjs
     node tests/night.cjs
     node tests/season.cjs
@@ -193,7 +208,7 @@ GitHub Pages 从 main 分支的根目录发布。十一张 WebP 图保存在 src
 
 --full 覆盖键鼠、双指、换边、完整一局和 PNG 下载。--festival 覆盖双方选图、衣柜、贴纸、整蛊和相册。--club 检查养成、冰鞋、潜行、节拍、静音及旧存档。--transfer 检查限定配色、挑战、文件搬家与恢复。--layouts 与 --stress 检查横竖屏布局及拥挤战报。--tour 按真实时间走完六张图的两个阵营，局内只输入按键。
 
---migration 需提供 V0.3 至 V0.8 任一版的单文件，在同一地址先后加载两个版本，检查真实存档升级。从 V0.8 升级时会检查海边图鉴，从 V0.7 起也会检查饭盒、已选带的菜、完美次数和双人约会记录。--site 在本机临时提供 /naiwa/ 页面。--published 直接检查 GitHub Pages 上的版本。两者都会下载单文件版、逐字节核对并阻断网络复测。
+--migration 需提供 V0.3 至 V0.8.1 任一版的单文件，在同一地址先后加载两个版本，检查真实存档升级。从 V0.8 升级时会检查海边图鉴，从 V0.7 起也会检查饭盒、已选带的菜、完美次数和双人约会记录。--site 在本机临时提供 /naiwa/ 页面。--published 直接检查 GitHub Pages 上的版本。两者都会下载单文件版、逐字节核对并阻断网络复测。
 
 ### 约会和联机的浏览器验证
 
@@ -223,6 +238,11 @@ tests/sync.cjs 不用网络，在六张图上核对本地预测、延迟、乱�
     node tests/kitchen-art.cjs
     node tests/cheer.cjs
     node tests/cheer.cjs webkit
+    node tests/pomodoro-browser.cjs
+    node tests/pomodoro-browser.cjs webkit
+    node tests/pomodoro-layouts.cjs
+    node tests/pomodoro-layouts.cjs webkit
+    node tests/pomodoro-live.cjs
     node tests/breeze.cjs keys
     node tests/breeze.cjs touch
     node tests/breeze.cjs webkit
@@ -239,7 +259,9 @@ tests/sync.cjs 不用网络，在六张图上核对本地预测、延迟、乱�
 
 duet-browser.cjs 用独立浏览器实连双人房，检查二维码、满员拒绝、双向胜负、刷新归队、换边和重开。dinner 和 lunch 分别检查从两边亲手做菜到双人约会和六图好友房的加成与消耗。kitchen-browser.cjs 检查开火、失败重试、火候、单次入库、刷新带菜和实战。可用 webkit 参数替换 keys 或 touch。kitchen-layouts.cjs 在 30 种尺寸下检查菜单、炒菜和出锅。kitchen-art.cjs 对照原始角色图检查脸部像素，并在七种视口下检查三道菜从颠锅到装盘的握柄、锅勺、捧腹姿势和成盘图层。两个脚本都支持 webkit 参数。
 
-breeze.cjs 在独立浏览器里检查真实长按、松手回落、静场、笑声、重播、跳过和中途离开。keys 和 touch 还检查前五次收集、图鉴导入、刷新及明信片下载。breeze-pose.cjs 在 8 种画幅逐帧检查腿与身体的衔接和鞋尖边距。breeze-layouts.cjs 在 36 种窗口大小检查开场、演出和结尾的控件位置。
+breeze.cjs 在独立浏览器里检查短按蓄风、长按翻倒、过热冒烟、重试、静场、笑声、照片、重播和中途离开。keys 和 touch 还检查前五次收集、图鉴导入、刷新及明信片下载。breeze-pose.cjs 在 8 种画幅逐帧检查腿与身体的衔接和鞋尖边距。breeze-layouts.cjs 在 36 种窗口大小检查开场、失败、揭晓和结尾。
+
+pomodoro-browser.cjs 检查同源双标签页、暂停后刷新、设置、确认重置、长休和禁用存储。pomodoro-layouts.cjs 在 47 种窗口检查首页、常规倒计时和三位分钟数。pomodoro-live.cjs 在独立浏览器中实际走完 1 分钟专注和 1 分钟短休，期间会暂停、进入海边和刷新。
 
 cheer.cjs 在隔离的浏览器里检查实际音频输出、静音与恢复、跳过、重复播放、六图双阵营结算、出锅入库和减少动态效果。六图分支使用结算样例，真实联机另由 friends.cjs 测试。curtain 用键盘在冰场打完一局，核对房主和客人的胜利演出、队员配色与重播后的局数。
 
