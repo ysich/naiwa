@@ -5,6 +5,7 @@ function kitchenState(state){
   wok.phase=state;ui.kitchen.dataset.mode=state;
   kt('menu').hidden=state!=='menu';kt('cook').hidden=state==='menu';
   kt('result').hidden=state!=='result';kt('console').hidden=state==='result';
+  kt('wok').setAttribute('aria-label',state==='result'?'奶蛙捧着肚子，'+RECIPES[wok.id].name+'已经端上桌。':'奶蛙颠锅，松手时把锅里的菜抛起来。');
   kt('pause').hidden=state!=='play';kt('help').hidden=state==='play';
   kText('back',state==='menu'?'‹ 开场':'‹ 菜单');
   ui.kitchen.scrollTop=0;wok.paint=0;
@@ -18,13 +19,12 @@ function kitchenSound(){
 function openKitchen(){
   if(friends||!boot.hidden||!ART.kitchen)return;
   closeDialog();resetInput();openScreen('kitchen');kitchenSound();
-  if(!kt('image').hasAttribute('src'))kt('image').src=ART.kitchen.src;
   if(!kt('cards').children.length){
     for(const id of recipeKeys){
       const r=RECIPES[id],card=document.createElement('button');
       card.dataset.meal=id;card.style.setProperty('--dish-color',r.color);
       card.innerHTML='<canvas width="150" height="103" aria-hidden="true"></canvas><span><strong>'+r.name+'</strong><small></small></span><b></b>';
-      wokPlate(card.querySelector('canvas').getContext('2d'),id,75,55,.61);
+      wokPlate(card.querySelector('canvas').getContext('2d'),id,75,96,143);
       card.addEventListener('click',()=>{wok.id=id;kitchenMenu();});
       kt('cards').appendChild(card);
     }
@@ -40,6 +40,10 @@ function kitchenMenu(){
     card.setAttribute('aria-pressed',String(id===key));
     card.querySelector('small').textContent=r.flips.length+' 颠 · '+(box.best[key]?'最佳 '+box.best[key]+' 完美':key==='rings'?'招牌':key==='greens'?'入门':'进阶');
     card.querySelector('b').textContent=key===carry?'已带':'×'+box.stock[key];
+  }
+  if(kt('image').dataset.dish!==id){
+    paintCookPoster(kt('image'),id);
+    kt('image').setAttribute('aria-label','奶蛙面无表情地猛火颠锅，'+dish.name+'飞在空中。');
   }
   kText('stock','饭盒 '+dishCount(box)+' 份');
   kText('name',dish.name);

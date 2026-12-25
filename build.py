@@ -1,4 +1,4 @@
-"""Bundle the game and its seven illustrations into a single, progressively playable HTML."""
+"""Bundle the game and its artwork into a single, progressively playable HTML."""
 import argparse
 import base64
 import struct
@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 INDEX = ROOT / "index.html"
 IMAGES = ("opening", "ending", "frog", "otter")
+TERRACE = ("frog", "lake", "date")
+ARENA = ("otter", "ending", "opening", "kitchen", "chef", "dishes", "flame")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PNG_CHUNKS = {b"IHDR", b"PLTE", b"IDAT", b"IEND", b"tRNS", b"gAMA", b"cHRM", b"sRGB", b"iCCP"}
 
@@ -53,8 +55,9 @@ def build(assets_dir):
     qr_license = (SOURCE / "vendor" / "QR-LICENSE.txt").read_text(encoding="utf-8")
     qr_library = (SOURCE / "vendor" / "qrcode.js").read_text(encoding="utf-8")
     return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css", "friends.css", "date.css", "duet.css", "kitchen.css")))
-            .replace("<!-- DATE ASSETS -->", asset_scripts(("frog", "lake", "date"), assets_dir))
-            .replace("<!-- ARENA ASSETS -->", asset_scripts(("otter", "ending", "opening", "kitchen"), assets_dir))
+            .replace("{{ART_COUNT}}", str(len(TERRACE) + len(ARENA)))
+            .replace("<!-- DATE ASSETS -->", asset_scripts(TERRACE, assets_dir))
+            .replace("<!-- ARENA ASSETS -->", asset_scripts(ARENA, assets_dir))
             .replace("/* DANCE TRACK */", "data:audio/wav;base64," + base64.b64encode((SOURCE / "sway.wav").read_bytes()).decode("ascii"))
             .replace("/* QR LIBRARY */", f"/* {qr_license} */\n{qr_library}")
             .replace("/* INLINE GAME */", program))

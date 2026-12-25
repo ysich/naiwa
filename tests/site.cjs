@@ -5,13 +5,14 @@ const {pathToFileURL}=require('node:url');
 module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,checks,until,screenshot,downloads,root,url,label})=>{
   assert.equal(await ev('location.href'),url);
   const info=await ev('({title:document.title,venues:[...document.querySelectorAll("#map-list button")].map(b=>b.dataset.map),link:byId("take-offline").href,local:!byId("local-release").hidden,arts:Object.keys(ART).length})');
-  assert.ok(info.title.includes('V0.7'));
+  assert.ok(info.title.includes('V0.7.1'));
   assert.deepEqual(info.venues,['rink','beat','laundry','baths','express','classic']);
   assert.equal(info.link,new URL('index.html',url).href);
   assert.equal(info.local,false);
   const offlineName=await ev('byId("take-offline").download');
-  assert.equal(offlineName,'我刚拖的！V0.7 双人约会与奶蛙厨房.html');
+  assert.equal(offlineName,'我刚拖的！V0.7.1 双人约会与奶蛙厨房.html');
   assert.equal(info.arts,5);
+  assert.equal(await ev('Object.keys(WOK_ART).length===3&&Object.values(WOK_ART).every(pic=>pic.naturalWidth===1536&&pic.naturalHeight===1024)'),true);
   checks.info=info;
   await screenshot(label+'-home');
   assert.equal(await ev('Object.values(TEA_ART).length===2&&Object.values(TEA_ART).every(pic=>pic.naturalWidth>1024)'),true);
@@ -86,5 +87,5 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
   checks.offlineDate=true;
   assert.equal(requests.length,requestCount);assert.deepEqual(errors,[]);
   checks.download={offlineName,bytes:bytes.length,identical:true,offlineRequests:requests.length-requestCount,disco:true};
-  console.log(label,'12 starts, seven images, same-origin downloads, offline tap and audio passed.',bytes.length);
+  console.log(label,'12 starts, ten images, same-origin downloads, offline tap and audio passed.',bytes.length);
 };

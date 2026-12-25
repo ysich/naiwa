@@ -1,10 +1,12 @@
-# 我刚拖的！V0.7 · 双人约会与奶蛙厨房
+# 我刚拖的！V0.7.1 · 双人约会与奶蛙厨房
 
 [奶蛙厨房](https://ysich.github.io/naiwa/#kitchen)　·　[双人约会](https://ysich.github.io/naiwa/#duet)　·　[单人约会](https://ysich.github.io/naiwa/#date)　·　[开好友房](https://ysich.github.io/naiwa/#friends)　·　[单人试玩](https://ysich.github.io/naiwa/)　·　[单文件离线版](index.html)
 
 没空忧伤，忙着颠锅！先炒一份九转大肠，再带进对局。也可以约朋友来月光露台，一个当奶蛙，一个当小浣熊。
 
 ## 奶蛙厨房
+
+V0.7.1 让厨房里的奶蛙沿用对战时那张呆脸。选菜时可以看到对应的食材。最后一颠收锅关火，奶蛙放下锅勺，捧着肚子等你打包。原来的饭盒、完美次数和双人战绩继续保留。
 
 1. 选菜点「开火做菜」。按住加火键或空格，看指针进入绿色区，松手颠锅。金色中心算完美。火太小或烧糊了，只需重试这一下。
 2. 颠够次数自动出锅。出锅得 1 份，至少一半完美得 2 份，每一下都完美且没失手得 3 份。剩菜进饭盒，每道最多存 999 份。想换菜，回厨房重新选带即可。
@@ -135,7 +137,7 @@
 
 ## 离线玩和进度搬家
 
-在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式和舞厅短音频均已内嵌。单人模式无需安装或联网。整个页面约 4.7 MB。打开约会链接时，前三张图就绪就能开始。如果从主页进入，加载到 3 / 7 时可以点「先去约会」。其他图会在后台继续加载。
+在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式和舞厅短音频均已内嵌。单人模式无需安装或联网。整个页面约 6.15 MB。打开约会链接时，前三张图就绪就能开始。如果从主页进入，加载到 3 / 10 时可以点「先去约会」。其他图会在后台继续加载。
 
 在原浏览器、原网址打开，会保留 V0.4 至 V0.6 的养成、收藏、约会纪录和留影。导出进度包含饭盒、双人约会战绩和单人约会纪录。从 V0.3 升级时，旧局数每局折算 6 经验，每场胜利另加 2 经验。无账号或跨设备自动同步。浏览器禁用存储、清理站点数据或移动文件都可能使原存档无法读取。
 
@@ -143,7 +145,7 @@
 
 ## 开发与复测
 
-GitHub Pages 从 main 分支的根目录发布。全部七张 WebP 图保存在 src/art 里。修改 src 后，用 Python 3.9 或更新版本重建。构建过程不依赖上一份 HTML。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
+GitHub Pages 从 main 分支的根目录发布。全部十张 WebP 图保存在 src/art 里。修改 src 后，用 Python 3.9 或更新版本重建。构建过程不依赖上一份 HTML。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
 
     python3 build.py
     python3 build.py --check
@@ -171,7 +173,7 @@ GitHub Pages 从 main 分支的根目录发布。全部七张 WebP 图保存在 
 
 --full 覆盖键鼠、双指、换边、完整一局和 PNG 下载。--festival 覆盖双方选图、衣柜、贴纸、整蛊和相册。--club 检查养成、冰鞋、潜行、节拍、静音及旧存档。--transfer 检查限定配色、挑战、文件搬家与恢复。--layouts 与 --stress 检查横竖屏布局及拥挤战报。--tour 按真实时间走完六张图的两个阵营，局内只输入按键。
 
---migration 需提供 V0.3 至 V0.6 任一版的单文件，在同一地址先后加载两个版本，检查真实存档升级。--site 在本机临时提供 /naiwa/ 页面。--published 直接检查 GitHub Pages 上的版本。两者都会下载单文件版、逐字节核对并阻断网络复测。
+--migration 需提供 V0.3 至 V0.7 任一版的单文件，在同一地址先后加载两个版本，检查真实存档升级。从 V0.7 升级时也会检查饭盒、已选带的菜、完美次数和双人约会记录。--site 在本机临时提供 /naiwa/ 页面。--published 直接检查 GitHub Pages 上的版本。两者都会下载单文件版、逐字节核对并阻断网络复测。
 
 ### 约会和联机的浏览器验证
 
@@ -198,6 +200,7 @@ tests/sync.cjs 不用网络，在六张图上核对本地预测、延迟、乱�
     node tests/kitchen-browser.cjs keys
     node tests/kitchen-browser.cjs touch
     node tests/kitchen-layouts.cjs
+    node tests/kitchen-art.cjs
     node tests/friends.cjs duo
     node tests/friends.cjs trio
     node tests/friends.cjs squad
@@ -205,10 +208,10 @@ tests/sync.cjs 不用网络，在六张图上核对本地预测、延迟、乱�
     node tests/friends.cjs tour
     node tests/friends.cjs layouts
 
-duet-browser.cjs 用独立浏览器实连双人房，检查二维码、满员拒绝、双向胜负、刷新归队、换边和重开。dinner 和 lunch 分别检查从两边亲手做菜到双人约会和六图好友房的加成与消耗。kitchen-browser.cjs 检查开火、失败重试、火候、单次入库、刷新带菜和实战。可用 webkit 参数替换 keys 或 touch。kitchen-layouts.cjs 在 30 种尺寸下检查菜单、炒菜和出锅，支持 webkit 参数。
+duet-browser.cjs 用独立浏览器实连双人房，检查二维码、满员拒绝、双向胜负、刷新归队、换边和重开。dinner 和 lunch 分别检查从两边亲手做菜到双人约会和六图好友房的加成与消耗。kitchen-browser.cjs 检查开火、失败重试、火候、单次入库、刷新带菜和实战。可用 webkit 参数替换 keys 或 touch。kitchen-layouts.cjs 在 30 种尺寸下检查菜单、炒菜和出锅。kitchen-art.cjs 对照原始角色图检查脸部像素，并在七种视口下检查三道菜从颠锅到装盘的握柄、锅勺、捧腹姿势和成盘图层。两个脚本都支持 webkit 参数。
 
 duo 测两人入房、舞厅对战和冰场组队，trio 测手机视口建房和数百次操作后刷新归队，squad 测四人满座、洗衣房和第五人提示。recovery 测断线、刷新、代打及防重复领奖。tour 在其余地图打完整对局，layouts 核对桌面和手机横竖屏。已安装 Playwright WebKit 时可用 `WEBKIT_PHONE=1 node tests/friends.cjs duo` 将触屏端切换为 WebKit。
 
 二维码由内嵌的 qrcode-generator 2.0.4 在设备上生成，遵循 [MIT 许可](src/vendor/QR-LICENSE.txt)。
 
-本项目是奶蛙非官方二创，沿用本次试玩提供的原画与角色图集。奶蛙原设计李想。奶蛙女神、浣熊小厨、月光露台和厨房封面用内置图像生成工具参考提供的素材制作。灶台、角色动作、火焰和抛起的食物由 Canvas 实时绘制。舞厅使用 Sound 生成的原创短音频。
+本项目是奶蛙非官方二创，沿用本次试玩提供的原画与角色图集。奶蛙原设计李想。奶蛙女神、浣熊小厨、月光露台、厨房布景、锅勺与手臂、炉火和菜品用内置图像生成工具参考提供的素材制作。厨房封面和实玩共用同一套绘制代码。颠锅时的脸与出锅时的捧腹站姿取自对战角色图。Canvas 实时绘制手臂转动、食材起落、火苗和热气。舞厅使用 Sound 生成的原创短音频。

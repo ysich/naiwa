@@ -56,7 +56,7 @@ const errors=[],sockets=[],result={};
       await up();
       if(i===0){await pause(110);await shot('toss');}
     }
-    await wait(()=>wok.phase==='result');await shot('result');
+    await wait(()=>wok.phase==='result');await pause(480);await shot('result');
     result.cook=await ev(()=>[wok.g.turn,wok.g.perfect,wok.g.misses,wok.added,profile.pantry.made,profile.pantry.stock[wok.id]]);
     assert.equal(result.cook[0],total);assert.equal(result.cook[4],1);assert.equal(result.cook[3],result.cook[5]);assert.ok(result.cook[3]>=1);
     if(mode==='touch'){

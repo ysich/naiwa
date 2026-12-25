@@ -343,7 +343,7 @@ async function run() {
   let serveLatest,finishFirstPage;
   if(serving){
     const latest=fs.readFileSync(path.join(root,'index.html'));
-    if(migration&&!process.env.PREVIOUS_HTML)throw Error('Set PREVIOUS_HTML to the original V0.3, V0.4, V0.5 or V0.6 index.html');
+    if(migration&&!process.env.PREVIOUS_HTML)throw Error('Set PREVIOUS_HTML to the original V0.3 to V0.7 index.html');
     let content=migration?fs.readFileSync(process.env.PREVIOUS_HTML):latest;
     serveLatest=()=>{content=latest;};
     server=require('node:http').createServer((req,res)=>{

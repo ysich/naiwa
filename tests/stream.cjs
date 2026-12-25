@@ -38,7 +38,7 @@ async function run(){
     };
     const finish=async where=>{
       waiting.get(where)();waiting.delete(where);
-      await wait(()=>boot.hidden&&bundledArt.size===7&&Object.keys(ART).length===5);
+      await wait(()=>boot.hidden&&bundledArt.size===10&&Object.keys(ART).length===5&&Object.keys(WOK_ART).length===3);
     };
     await go('/date/','#date');await wait(()=>screen==='date');
     await hit('#tea-start');await wait(()=>tea.round.phase==='away');

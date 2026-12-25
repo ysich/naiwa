@@ -14,24 +14,23 @@ const stageObserver=new ResizeObserver(()=>{
   if (paused) view.render(game,getAim,false);
 });
 stageObserver.observe(ui.field.parentElement);
-// The date can start halfway through a slow download. The lobby waits for all seven images.
-const TEA_ART={};
+// The date can start while the arena and kitchen atlases are still streaming.
+const TEA_ART={},WOK_ART={};
 const boot=byId('boot');
 let dateReady=false;
 function brokenArt(){
   boot.classList.add('failed');
   byId('boot-message').textContent='有张原画没有加载好，请重新打开游戏。';
 }
-async function loadCast(names){
+async function loadCast(names,destination=ART){
   const images=await Promise.all(names.map(name=>bundledArt.get(name)));
   if(images.some(image=>!image?.naturalWidth))return false;
   for(const [i,name] of names.entries()){
-    const group=name==='date'||name==='lake'?TEA_ART:ART;
-    group[name]=images[i];
+    destination[name]=images[i];
   }
   return true;
 }
-const terraceReady=loadCast(['frog','lake','date']);
+const terraceReady=Promise.all([loadCast(['frog']),loadCast(['lake','date'],TEA_ART)]).then(ready=>ready.every(Boolean));
 terraceReady.then(ok=>{
   if(!ok){brokenArt();return;}
   dateReady=true;
@@ -42,8 +41,11 @@ terraceReady.then(ok=>{
 });
 byId('boot-date').addEventListener('click',()=>openTea());
 document.addEventListener('DOMContentLoaded',async()=>{
-  const ready=await Promise.all([terraceReady,loadCast(['otter','ending','opening','kitchen'])]);
-  if(!ready.every(Boolean)){brokenArt();return;}
+  const ready=await Promise.all([
+    terraceReady,loadCast(['otter','ending','opening']),loadCast(['chef','dishes','flame'],WOK_ART)
+  ]);
+  if(!ready.every(Boolean)||!await loadCast(['kitchen'])){brokenArt();return;}
+  paintCookPoster(byId('wok-poster'),'rings');
   if(screen!=='home'||!dialog)ui.home.inert=false;
   boot.hidden=true;
   checkInvite();

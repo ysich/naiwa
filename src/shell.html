@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src wss://itty.ws; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！V0.7 · 双人约会与奶蛙厨房</title>
+<title>我刚拖的！V0.7.1 · 双人约会与奶蛙厨房</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite">
   <section>
-    <b>深夜保洁社　/　V0.7</b>
+    <b>深夜保洁社　/　V0.7.1</b>
     <strong>我刚拖的！</strong>
     <div class="scrub-lane" aria-hidden="true">
       <i></i>
@@ -30,7 +30,7 @@
         <path d="M15 5L18 14L27 17L18 20L15 29L12 20L3 17L12 14Z" fill="#ffe351" stroke-width="2.8"/>
       </svg>
     </div>
-    <p id="boot-message">洗地机来了，正在准备原画… <span id="boot-total">0 / 7</span></p>
+    <p id="boot-message">洗地机来了，正在准备原画… <span id="boot-total">0 / {{ART_COUNT}}</span></p>
     <button id="boot-date" class="primary" hidden>先去约会 ›</button>
     <a href="">重新加载</a>
     <noscript>需要启用 JavaScript 才能开始游戏。</noscript>
@@ -54,7 +54,7 @@
       <div class="cover-note"><b>好友开黑</b><span>1 至 4 人 · 2 对 2</span></div>
     </div>
     <div class="hero"><img id="cover-art" alt="" aria-hidden="true">
-      <button id="open-kitchen" aria-label="奶蛙厨房，做菜带道具"><img id="wok-poster" alt=""><span class="cover-tag" id="k-lunch-note">没空忧伤。</span><span class="cover-game">奶蛙厨房 <b>›</b></span></button>
+      <button id="open-kitchen" aria-label="奶蛙厨房，做菜带道具"><canvas id="wok-poster" width="1080" height="720" aria-hidden="true"></canvas><span class="cover-tag" id="k-lunch-note">没空忧伤。</span><span class="cover-game">奶蛙厨房 <b>›</b></span></button>
       <button id="open-date" aria-label="单人 / 双人：女神，别回头！去约会"><canvas id="tea-poster" width="880" height="842" aria-hidden="true"></canvas><span class="cover-tag">单人 / 双人</span><span class="cover-game">女神，别回头！ <b>›</b></span></button>
     </div>
     </div>
@@ -72,7 +72,7 @@
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.7 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.7 双人约会与奶蛙厨房.html" hidden>下载离线版</a></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.7.1 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.7.1 双人约会与奶蛙厨房.html" hidden>下载离线版</a></footer>
 </main>
 
 <main class="screen" id="kitchen" hidden aria-labelledby="k-title">
@@ -88,7 +88,7 @@
   </header>
   <div id="k-menu">
    <div class="k-board">
-    <figure class="k-cover"><img id="k-image" alt="奶蛙面无表情地猛火颠锅，九转大肠飞在空中。"><figcaption>没空忧伤。<br><b>忙着颠锅！</b></figcaption></figure>
+    <figure class="k-cover"><canvas id="k-image" width="1440" height="840" role="img" aria-label="奶蛙面无表情地猛火颠锅。"></canvas><figcaption>没空忧伤。<br><b>忙着颠锅！</b></figcaption></figure>
     <div class="k-shelf">
      <div class="k-shelf-title"><strong>今日菜单</strong><span id="k-stock"></span></div>
      <div id="k-cards" role="group" aria-label="选一道菜"></div>
@@ -274,14 +274,14 @@
 <script>
 const bundledArt=new Map();
 function receiveArt(key,url){
-  const pic=key==='opening'?document.getElementById('cover-art'):key==='kitchen'?document.getElementById('wok-poster'):new Image();
+  const pic=key==='opening'?document.getElementById('cover-art'):new Image();
   bundledArt.set(key,new Promise(ready=>{
     pic.onload=()=>ready(pic);
     pic.onerror=()=>ready(null);
     pic.src=url;
   }));
   const count=document.getElementById('boot-total');
-  if(count)count.textContent=bundledArt.size+' / 7';
+  if(count)count.textContent=bundledArt.size+' / {{ART_COUNT}}';
 }
 </script>
 <!-- DATE ASSETS -->
