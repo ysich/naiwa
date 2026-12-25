@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const src=['arena','fields','modes','skills','profile','sync']
+const src=['arena','fields','modes','skills','kitchen','profile','sync']
   .map(n=>fs.readFileSync(path.resolve(__dirname,'../src/'+n+'.js'),'utf8')).join('\n');
 const {FriendMatch,NET,validCommand,validSeats,VENUE_IDS}=vm.runInThisContext('(()=>{'+src+';return {FriendMatch,NET,validCommand,validSeats,VENUE_IDS}})()');
 const p=num=>({num,gear:['milk','blue',['dive','dash','ward','dive'][num],2,!!(num%2)]});

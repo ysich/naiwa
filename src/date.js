@@ -142,8 +142,8 @@ class TeaDate {
     if(this.ended)return;
     if(this.digesting){
       if(this.frame>=this.nextSip)this.sip(40/DATE_TICKS);
-    }else if(!this.spraying)this.pressure+=.8/DATE_TICKS;
-    if(this.frame===this.arrival-DATE_FLY)this.signal('throw');
+    }else if(!this.spraying&&!(this.wardUntil>this.frame))this.pressure+=.8/DATE_TICKS;
+    if(!this.duet&&this.frame===this.arrival-DATE_FLY)this.signal('throw');
     if(this.frame===this.arrival)this.feed();
     if(this.pressure>=100)this.spray();
   }

@@ -13,9 +13,9 @@ function fromInvite(value){
   return code.length===12&&Array.from(code).every(x=>PARTY_ALPHABET.includes(x))?code:'';
 }
 const prettyCode=code=>code.match(/.{1,4}/g)?.join('-')||'';
-function inviteURL(code){
+function inviteURL(code,duet=false){
   const here=location.protocol==='https:'||location.protocol==='http:'?location.href.split(/[?#]/)[0]:PARTY_LINK;
-  return here+'#room='+prettyCode(code);
+  return here+'#room='+prettyCode(code)+(duet?'&duet':'');
 }
 function toBase64(arr){
   let s='';

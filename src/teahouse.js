@@ -1,4 +1,4 @@
-// A self-contained one-button game. It never creates a room or changes arena totals.
+// Shared scene, button, time windows and photo for solo dates and two-player rooms.
 const teaNodes={};
 for(const node of document.querySelectorAll('#date [id]'))teaNodes[node.id.slice(4)]=node;
 const te=id=>teaNodes[id];
@@ -84,7 +84,12 @@ function openTea(){
   if(friends||!dateReady||screen!=='home')return;
   boot.hidden=true;
   if(dialog)closeDialog();
+  backToDate();
+}
+function backToDate(){
+  if(dialog)closeDialog();
   resetInput();openScreen('date');
+  tea.match=null;duetRole('');
   tea.source=null;tea.age=0;tea.clock=0;
   tea.round=null;tea.photo=null;tea.report=null;
   teaState('intro');
@@ -99,6 +104,7 @@ function openTea(){
   renderTea();
 }
 function teaLeave(){
+  if(friends?.duet){askToLeave();return;}
   teaDrop(true);
   if(dialog)closeDialog();
   if(location.hash.toLowerCase()==='#date'){
@@ -111,7 +117,7 @@ function teaLeave(){
 function teaStart(endless=false){
   if(screen!=='date'||friends||endless&&!profile.date.wins)return;
   if(dialog)closeDialog();
-  teaUnlock();teaDrop(true);
+  teaUnlock();teaDrop(true);tea.match=null;duetRole('');
   tea.round=new TeaDate(endless);tea.lastIcon='';tea.lastMenu=-1;
   tea.report=null;tea.photo=null;tea.age=0;
   teaState('play');
@@ -122,6 +128,7 @@ function teaStart(endless=false){
 }
 function teaHelp(){
   if(dialog||screen!=='date')return;
+  if(tea.match){duetHelp();return;}
   showDialog('tea-help','今晚怎么忍？',
     '<p>浣熊小厨会一直投喂过期点心。肚子压力到 <b>100</b> 会自动喷射，斜纹预告下一口的压力。</p>'+
     '<ol><li><b>她在看</b>　忍住别按。当面消化一次，扣一颗心。三颗心用完就结束。</li>'+
@@ -131,6 +138,7 @@ function teaHelp(){
     '<div class="dialog-actions"><button class="primary" data-do="close">记住了</button></div>');
 }
 function teaPause(ask=false){
+  if(tea.match){duetPause(ask);return;}
   if(screen!=='date'||dialog||tea.state!=='play'||tea.round?.ended)return;
   teaDrop(true);
   tea.stamp=0;
@@ -146,10 +154,11 @@ function teaResume(){
 function teaCommit(){
   const g=tea.round;
   if(!g?.ended||g.saved)return;
-  tea.report=finishDateProgress(g,profile);saveProfile();
+  if(g.duet)duetCommit(g);
+  else{tea.report=finishDateProgress(g,profile);saveProfile();}
   // The act of saving is independent of viewing or pinning the ending.
   tea.photo={dateCard:1,created:Date.now()+pinId++,sequence:[],take:-1,
-    reason:g.ended,skin:profile.wearing.frog,endless:g.endless,tenths:g.resultTime,
+    reason:g.ended,skin:teaSkin(),...(g.duet?{duel:true}:{}),endless:g.endless,tenths:g.resultTime,
     eaten:g.biteCount,near:g.perfects,escaped:g.escapes,stars:g.stars};
   teaDrop(true);tea.age=0;
   teaState('finish');
@@ -162,6 +171,7 @@ function teaCommit(){
 function teaReceipt(){
   const g=tea.round,r=tea.report;
   teaState('done');
+  if(g.duet){duetReceipt(g);return;}
   const win=g.ended==='win',elapsed=(g.resultTime/10).toFixed(1);
   const headline=win?'约会成功！ '+teaStars(g.stars):g.ended==='spray'?'没憋住，当场喷射！':'咕噜声出卖了你！';
   const title=g.endless? (r.best?'加餐新纪录！':'加餐结束！')+' '+elapsed+' 秒':headline;
@@ -193,6 +203,11 @@ function teaPress(source){
   // Bring the timing window up to the actual input event before applying the action.
   runTea(performance.now());
   if(tea.state!=='play'||tea.round.spraying)return;
+  if(tea.match){
+    if(!milkCanPlay())return;
+    tea.source=source;
+    tea.match.command(NET.down);tea.match.flush();return;
+  }
   tea.source=source;
   tea.round.press();setTeaHUD();
   if(tea.round.ended){
@@ -203,7 +218,11 @@ function teaPress(source){
 function teaDrop(cancel=false){
   const from=tea.source;
   tea.source=null;
-  if(tea.round)tea.round.release(cancel);
+  if(tea.match){
+    if(from!==null&&milkCanPlay()){
+      tea.match.command(cancel?NET.cancel:NET.up);tea.match.flush();
+    }
+  }else if(tea.round)tea.round.release(cancel);
   if(typeof from==='number'&&te('press').hasPointerCapture(from))te('press').releasePointerCapture(from);
   if(tea.state==='play'&&tea.round)setTeaHUD();
 }
@@ -215,6 +234,7 @@ function teaRelease(source,cancel=false){
 function teaKey(e){
   if(e.code==='Escape'){
     e.preventDefault();if(e.repeat)return;
+    if(dialog.startsWith('party-')&&partyEscape())return;
     if(dialog==='tea-hold')teaResume();
     else if(dialog)closeDialog();
     else if(tea.state==='play')teaPause();
@@ -222,6 +242,12 @@ function teaKey(e){
     return;
   }
   if(dialog)return;
+  if(tea.match&&e.code==='KeyE'&&tea.state==='play'){
+    e.preventDefault();if(!e.repeat)duetEat();return;
+  }
+  if(tea.match?.seat===CHEF_SEAT&&tea.state==='play'&&/^(Digit|Numpad)[1-4]$/.test(e.code)){
+    e.preventDefault();if(!e.repeat)duetToss(Number(e.code.slice(-1))-1);return;
+  }
   if(e.code==='Space'&&tea.state==='play'){
     e.preventDefault();if(!e.repeat)teaPress('key');
   }else if(e.code==='KeyM'&&!e.repeat)te('sound').click();
@@ -232,8 +258,9 @@ te('start').addEventListener('click',()=>teaStart());
 te('more').addEventListener('click',()=>teaStart(true));
 te('help').addEventListener('click',teaHelp);
 te('pause').addEventListener('click',()=>teaPause());
-te('retry').addEventListener('click',()=>teaStart(tea.round.endless));
-te('switch').addEventListener('click',()=>teaStart(!tea.round.endless));
+te('duet').addEventListener('click',()=>showInvitation('','',true));
+te('retry').addEventListener('click',()=>tea.match?duetBack():teaStart(tea.round.endless));
+te('switch').addEventListener('click',()=>tea.match?teaLeave():teaStart(!tea.round.endless));
 te('photo').addEventListener('click',teaPhoto);
 te('press').addEventListener('pointerdown',e=>{
   if(e.button!==0||tea.source!==null)return;
@@ -248,7 +275,7 @@ window.addEventListener('pointerup',e=>teaRelease(e.pointerId));
 window.addEventListener('pointercancel',e=>teaRelease(e.pointerId,true));
 te('press').addEventListener('lostpointercapture',e=>teaRelease(e.pointerId,true));
 window.addEventListener('keyup',e=>{if(e.code==='Space')teaRelease('key');});
-window.addEventListener('blur',()=>teaPause());
+window.addEventListener('blur',()=>tea.match?teaDrop(true):teaPause());
 window.addEventListener('pagehide',()=>teaPause());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)teaPause();});
 ui.dialog.addEventListener('click',e=>{
@@ -269,24 +296,24 @@ function setTeaHUD(){
     tea.lastIcon=signal;
     ui.date.dataset.signal=signal;
     teaEye(te('icon').getContext('2d'),signal);
-    const prompts={watch:['她在看','忍住别按'],away:['她转身了','按住消化'],warn:['快回头了','松手！']};
+    const prompts=tea.match?.seat===CHEF_SEAT?{watch:['她在看','快投喂！'],away:['她转身了','小心偷喷'],warn:['快回头了','抢先投喂']}:{watch:['她在看','忍住别按'],away:['她转身了','按住消化'],warn:['快回头了','松手！']};
     teaTextSet('glance',prompts[signal][0]);
     teaTextSet('call',prompts[signal][1]);
   }
   const next=Number.isFinite(g.arrival);
-  const menu=next?g.menu:-1;
+  const menu=next?g.menu:-1; // Bonus dishes affect the next serving only.
   if(menu!==tea.lastMenu){
     tea.lastMenu=menu;
     const c=te('snack').getContext('2d');
     c.clearRect(0,0,124,124);
     if(next)teaFood(c,menu,62,62,120,-.1);
     else teaLove(c,62,62,100,.03);
-    teaTextSet('dish',next?g.food.name:'最后一口');
-    teaTextSet('serving',next?'压力 +'+g.food.load:'快撑住了');
+    teaTextSet('dish',next?g.food.name:g.duet?'等待投喂':'最后一口');
+    teaTextSet('serving',next?g.duet&&!g.food.load?'青菜护体':'压力 +'+g.food.load:g.duet?'小浣熊备餐':'快撑住了');
   }
   te('turn').style.transform='scaleX('+g.remaining.toFixed(3)+')';
   const duration=g.biteAt<0?g.arrival:g.arrival-g.biteAt;
-  const eta=next?1-(g.arrival-g.frame)/duration:0;
+  const eta=next?(g.duet?g.flight:1-(g.arrival-g.frame)/duration):0;
   te('delivery').style.transform='scaleX('+eta.toFixed(3)+')';
   const time=g.endless?g.resultTime/10:Math.ceil((DATE_LIMIT-g.frame)/6)/10;
   teaTextSet('seconds',time.toFixed(1));
@@ -307,6 +334,7 @@ function setTeaHUD(){
   const done=signal==='warn'&&!g.held&&g.claimed;
   teaTextSet('verb',g.spraying?'噗——！':g.lock?'快松手':done?'收手成功！':signal==='warn'?'赶紧松手':g.digesting?'咕噜咕噜…':'偷偷消化');
   teaTextSet('key',g.spraying?'蒙混过关':g.lock?'等她转身':g.looking?'她在看，别按！':signal==='warn'?'她要回头了':g.digesting?'黄灯亮了再松手':'轻点或按住 · 空格');
+  if(g.duet)duetHUD(g,danger);
   const notice=g.frame-g.noticeAt;
   te('pop').hidden=notice>66||!g.notice;
   if(!te('pop').hidden){
@@ -331,10 +359,11 @@ function renderTea(){
   const {w,h}=tea.metrics,c=canvas.getContext('2d');
   c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   c.imageSmoothingQuality='high';
-  teaPicture(c,w,h,{kind:tea.state==='intro'?'intro':'play',g:tea.round,skin:profile.wearing.frog,t:tea.clock,age:tea.age});
+  teaPicture(c,w,h,{kind:tea.state==='intro'?'intro':'play',g:tea.round,skin:teaSkin(),t:tea.clock,age:tea.age});
 }
 function runTea(now){
   if(screen!=='date')return;
+  if(tea.match&&tea.state==='play'){runDuet(now);return;}
   if(dialog){tea.stamp=now;if(tea.resize)renderTea();return;}
   if(now<tea.stamp)return;
   const delta=tea.stamp?Math.min(.24,(now-tea.stamp)/1000):0;

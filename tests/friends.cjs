@@ -28,7 +28,7 @@ async function player(w,h,touch=false){
   page.go=async target=>{
     await page.goto(target||url,{waitUntil:'load',timeout:95000});
     await page.waitForFunction(()=>document.querySelector('#boot')?.hidden);
-    assert.ok((await page.title()).includes('V0.6'));
+    assert.ok((await page.title()).includes('V0.7'));
   };
   page.hit=async s=>{
     const el=page.locator(s.startsWith('[')||s.startsWith('#')||s.startsWith('.')?s:'[data-party="'+s+'"]');

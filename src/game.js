@@ -1,7 +1,7 @@
 const byId=id=>document.getElementById(id);
 const ui={};
 for(const id of [
-  'home','game','ending','date','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
+  'home','game','ending','date','kitchen','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
   'painted','paint-meter','target','check-note','quick-guide','hide-guide','actor-title','ability','instruction','joystick',
   'stick','action','item','charge-meter','charge-fill','charge-text','pause','ending-art','stamp','result-kicker','result-title','result-score','check-list','gag-line',
   'gag-actions','again','switch-side','download','pin','save-note','end-home'
@@ -14,7 +14,7 @@ const stageObserver=new ResizeObserver(()=>{
   if (paused) view.render(game,getAim,false);
 });
 stageObserver.observe(ui.field.parentElement);
-// The date can start halfway through a slow download. The lobby waits for all six images.
+// The date can start halfway through a slow download. The lobby waits for all seven images.
 const TEA_ART={};
 const boot=byId('boot');
 let dateReady=false;
@@ -38,12 +38,13 @@ terraceReady.then(ok=>{
   paintDatePoster();
   byId('boot-date').hidden=!!location.hash&&location.hash.toLowerCase()!=='#date';
   if(location.hash.toLowerCase()==='#date')openTea();
+  else if(duetLink()){boot.hidden=true;checkInvite();}
 });
 byId('boot-date').addEventListener('click',()=>openTea());
 document.addEventListener('DOMContentLoaded',async()=>{
-  const ready=await Promise.all([terraceReady,loadCast(['otter','ending','opening'])]);
+  const ready=await Promise.all([terraceReady,loadCast(['otter','ending','opening','kitchen'])]);
   if(!ready.every(Boolean)){brokenArt();return;}
-  ui.home.inert=false;
+  if(screen!=='home'||!dialog)ui.home.inert=false;
   boot.hidden=true;
   checkInvite();
 },{once:true});
@@ -78,7 +79,7 @@ const movements={
 
 function openScreen(which) {
   screen=which;
-  for(const id of ['home','game','ending','encore','date']) byId(id).hidden=id!==which;
+  for(const id of ['home','game','ending','encore','date','kitchen']) byId(id).hidden=id!==which;
   byId(which).scrollTop=0;
   if(which==='home') refreshLobby();
   if(which!=='game')stopDisco();
@@ -118,8 +119,11 @@ function start(side,mode=selectedVenue,shared=null) {
   } else game=new NightArena(side,mode);
   if(!shared){
     applyOutfits(game);
+    game.player.item=packedMeal(profile)||null;
     if(mode==='rink')game.player.skates=readSkates();
   }
+  const packed=shared?friends.round.config.seats[game.player.id].gear[5]:game.player.item;
+  if(packed)takeLunch(packed);
   result=null;
   setPartyButtons(!!shared);
   view.mode=mode;
@@ -398,13 +402,16 @@ window.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(screen==='kitchen'){
+    kitchenKey(event);return;
+  }
   if(screen==='date'){
     teaKey(event);return;
   }
   if (event.code==='Escape') {
     if (screen==='game' || dialog) event.preventDefault();
     if (event.repeat) return;
-    if (partyEscape())return;
+    if(partyEscape())return;
     if (dialog==='pause' || dialog==='help') resume();
     else if (dialog) closeDialog();
     else if (screen==='game') pause();
@@ -458,8 +465,9 @@ function updateHud() {
   const onTouch=touchMode.matches;
   const instructions=onTouch?'左摇杆移动 · 右手瞄准':'WASD 移动 · 左键或空格出招\nQ 取消 · E 道具'+(g.mode!=='classic'?' · R 绝招 · F 技能':'');
   const chargeText=g.dance?'跟着闪光轻点出招':actor.diving?'再按一次现身':cancel?'松手取消':g.isPerfect?.(actor)?'完美窗口 · 快松手':charged?'蓄满 · 松手出强招':charge===1?'气量不足 · 松手出短招':charge>0?'蓄力中':'轻点短招 · 长按蓄力';
-  const itemLabel=RACKS[actor.item]?.[0]||'道具';
-  const itemHint=RACKS[actor.item]?.[1+teamNumber(g.side)]||'经过道具架拾取';
+  const lunch=isDish(actor.item)?RECIPES[actor.item]:null;
+  const itemLabel=lunch?.name||RACKS[actor.item]?.[0]||(actor.feast?'加宽 ×'+actor.feast:'道具');
+  const itemHint=lunch?.arena[teamNumber(g.side)]||RACKS[actor.item]?.[1+teamNumber(g.side)]||'经过道具架拾取';
   ui['charge-fill'].style.width=(charge*100)+'%';
   ui['charge-meter'].setAttribute('aria-valuenow',Math.round(charge*100));
   ui['charge-meter'].classList.toggle('ready',charged);
@@ -474,7 +482,7 @@ function updateHud() {
   const {target,value,suffix,max,goal}=objectiveHUD(g,classicTarget);
   const time=countdown.toFixed(1);
   const jobDone=!!TRAIN_JOBS[g.mode||'classic'][2](actor.stats,g.side);
-  const state=[time,jobDone,g.dance?.taps.length,g.turning?.frames,actor.skates,actor.diving,Math.ceil(actor.techReady-g.t),g.painted,g.score.frog,g.score.otter,ability,instructions,!!note,!!(guideUntil>g.t),actor.item,target,value,suffix,g.episode?.id,Math.floor(actor.power),g.canPower?.(actor)].join('|');
+  const state=[time,jobDone,g.dance?.taps.length,g.turning?.frames,actor.skates,actor.diving,Math.ceil(actor.techReady-g.t),g.painted,g.score.frog,g.score.otter,ability,instructions,!!note,!!(guideUntil>g.t),actor.item,actor.feast,target,value,suffix,g.episode?.id,Math.floor(actor.power),g.canPower?.(actor)].join('|');
   if (state===lastHud) return;
   lastHud=state;
   ui.clock.textContent=time;
@@ -492,6 +500,7 @@ function updateHud() {
   ui.instruction.textContent=instructions;
   ui.item.disabled=!actor.item||!!g.dance||!!g.turning||!!actor.diving;
   ui.item.textContent=itemLabel;
+  ui.item.classList.toggle('lunch',!!lunch);
   ui.item.title=itemHint;
   ui.item.setAttribute('aria-label',itemLabel+' · '+itemHint+' · E');
   ui['quick-guide'].hidden=guideUntil<=g.t||!!g.dance||!!g.turning;
@@ -507,6 +516,7 @@ function animate(timestamp) {
   frameTime=timestamp;
   if(screen==='encore') runShow(delta);
   if(screen==='date')runTea(timestamp);
+  if(screen==='kitchen')runKitchen(timestamp);
   if (screen==='game'&&game.online) {
     animateParty(timestamp);
   }else if (screen==='game') {

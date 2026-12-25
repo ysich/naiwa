@@ -20,6 +20,13 @@ function parseProgress(text){
     if(VENUE_IDS.reduce((n,id)=>n+p.plays[id],0)!==p.matches)return null;
     // Keep only fields and IDs supported by this copy of the game.
     const clean=loadProfile(p);
+    if(p.pantry!==undefined){
+      const b=p.pantry;
+      if(!b||!validInt(b.made)||b.packed!==clean.pantry.packed)return null;
+      for(const id of recipeKeys)for(const key of ['stock','best'])
+        if(!validInt(b[key]?.[id])||b[key][id]!==clean.pantry[key][id])return null;
+    }
+    if(p.duet!==undefined&&(!p.duet||Object.keys(clean.duet).some(k=>!validInt(p.duet[k])||clean.duet[k]!==p.duet[k])))return null;
     if(p.date!==undefined&&(!p.date||Object.keys(clean.date).some(k=>!validInt(p.date[k])||clean.date[k]!==p.date[k])))return null;
     if(clean.training.active!==training.active||clean.owned.length!==p.owned.length||clean.badges.length!==p.badges.length)return null;
     if(![FROG,OTTER].every(id=>p.wearing[id]===clean.wearing[id]))return null;
@@ -32,7 +39,7 @@ function previousProgress(){
 }
 function previewRow(labelText,p){
   const lv=levelOf(p.training);
-  return '<section class="progress-row"><b>'+labelText+'</b><strong>Lv.'+lv+' '+LEVEL_TITLES[lv-1]+'</strong><span>'+p.matches+' 局 · '+p.owned.length+' 套配色 · '+p.badges.length+' 枚贴纸</span></section>';
+  return '<section class="progress-row"><b>'+labelText+'</b><strong>Lv.'+lv+' '+LEVEL_TITLES[lv-1]+'</strong><span>'+p.matches+' 局 · '+p.owned.length+' 套配色 · '+p.badges.length+' 枚贴纸 · 饭盒 '+dishCount(p.pantry)+' 份</span></section>';
 }
 function progressRoom(note=''){
   candidateSave=null;

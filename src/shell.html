@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src wss://itty.ws; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！V0.6 · 女神，别回头！</title>
+<title>我刚拖的！V0.7 · 双人约会与奶蛙厨房</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite">
   <section>
-    <b>深夜保洁社　/　V0.6</b>
+    <b>深夜保洁社　/　V0.7</b>
     <strong>我刚拖的！</strong>
     <div class="scrub-lane" aria-hidden="true">
       <i></i>
@@ -30,7 +30,7 @@
         <path d="M15 5L18 14L27 17L18 20L15 29L12 20L3 17L12 14Z" fill="#ffe351" stroke-width="2.8"/>
       </svg>
     </div>
-    <p id="boot-message">洗地机来了，正在准备原画… <span id="boot-total">0 / 6</span></p>
+    <p id="boot-message">洗地机来了，正在准备原画… <span id="boot-total">0 / 7</span></p>
     <button id="boot-date" class="primary" hidden>先去约会 ›</button>
     <a href="">重新加载</a>
     <noscript>需要启用 JavaScript 才能开始游戏。</noscript>
@@ -54,7 +54,8 @@
       <div class="cover-note"><b>好友开黑</b><span>1 至 4 人 · 2 对 2</span></div>
     </div>
     <div class="hero"><img id="cover-art" alt="" aria-hidden="true">
-      <button id="open-date" aria-label="单人新玩法：女神，别回头！去约会"><canvas id="tea-poster" width="1300" height="650" aria-hidden="true"></canvas><span class="tea-ad"><span>单人新玩法</span><strong>女神，别回头！</strong><b>去约会 ›</b></span></button>
+      <button id="open-kitchen" aria-label="奶蛙厨房，做菜带道具"><img id="wok-poster" alt=""><span class="cover-tag" id="k-lunch-note">没空忧伤。</span><span class="cover-game">奶蛙厨房 <b>›</b></span></button>
+      <button id="open-date" aria-label="单人 / 双人：女神，别回头！去约会"><canvas id="tea-poster" width="880" height="842" aria-hidden="true"></canvas><span class="cover-tag">单人 / 双人</span><span class="cover-game">女神，别回头！ <b>›</b></span></button>
     </div>
     </div>
     <button class="academy-link train-open" id="academy-strip"><canvas data-art="pudding" width="90" height="90"></canvas><span><strong id="shift-name"></strong><span class="xp-rail"><i id="xp-lobby"></i></span></span><b id="bank"></b><em>去训练 ›</em></button>
@@ -71,7 +72,60 @@
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.6 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.6 女神，别回头！.html" hidden>下载离线版</a></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.7 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.7 双人约会与奶蛙厨房.html" hidden>下载离线版</a></footer>
+</main>
+
+<main class="screen" id="kitchen" hidden aria-labelledby="k-title">
+ <section class="k-unit">
+  <header class="tea-bar k-bar">
+   <button class="small" id="k-back">‹ 开场</button>
+   <h2 id="k-title">奶蛙厨房</h2>
+   <div class="tea-nav">
+    <button class="small" id="k-sound" aria-label="厨房音效"></button>
+    <button class="small" id="k-help" aria-label="厨房说明">?</button>
+    <button class="small pause-btn" id="k-pause" aria-label="灶台暂停" hidden><i></i><i></i></button>
+   </div>
+  </header>
+  <div id="k-menu">
+   <div class="k-board">
+    <figure class="k-cover"><img id="k-image" alt="奶蛙面无表情地猛火颠锅，九转大肠飞在空中。"><figcaption>没空忧伤。<br><b>忙着颠锅！</b></figcaption></figure>
+    <div class="k-shelf">
+     <div class="k-shelf-title"><strong>今日菜单</strong><span id="k-stock"></span></div>
+     <div id="k-cards" role="group" aria-label="选一道菜"></div>
+    </div>
+   </div>
+   <article class="k-slip">
+    <div class="k-info">
+     <h3><span id="k-name"></span><small id="k-flips"></small></h3>
+     <div id="k-uses"></div>
+    </div>
+    <div class="k-actions">
+      <button class="primary" id="k-start">开火做菜</button>
+      <button class="small" id="k-pack">带一份上场</button>
+    </div>
+   </article>
+   <div class="k-packed"><span id="k-carry" role="status"></span><button id="k-unpack" hidden>取下</button></div>
+  </div>
+  <div id="k-cook" hidden>
+    <div class="k-stage">
+      <canvas id="k-wok" aria-label="奶蛙颠锅，松手时把锅里的菜抛起来。"></canvas>
+      <div class="k-counter"><b id="k-dish"></b><strong id="k-count"></strong></div>
+      <div id="k-bonus"></div>
+    </div>
+    <section id="k-console" class="k-slip">
+      <div class="k-fire-info">
+        <div class="k-read"><b id="k-signal">按住升温</b><span id="k-guide">指针进绿区就松手</span></div>
+        <div class="k-meter" id="k-meter" role="meter" aria-label="火候" aria-valuemin="0" aria-valuemax="100"><div id="k-window"><i id="k-center"></i></div><i id="k-needle"></i></div>
+        <div class="k-read"><span>小火</span><strong>对准金心，完美颠锅</strong><span>猛火</span></div>
+      </div>
+      <button id="k-press" class="primary" aria-label="按住加火，松手颠锅"><strong id="k-verb">按住加火</strong><small id="k-prompt">松手颠锅 · 空格</small></button>
+    </section>
+    <section id="k-result" class="k-slip" hidden>
+      <div class="k-info"><h3 id="k-summary"></h3><p id="k-performance"></p><b id="k-prize"></b></div>
+      <div class="k-actions"><button id="k-bring" class="primary">带一份回开场</button><button class="small" id="k-again">再炒一锅</button><button class="small" id="k-pair">带去约会</button></div>
+    </section>
+  </div>
+ </section>
 </main>
 
 <main class="screen" id="date" hidden aria-labelledby="tea-title">
@@ -93,6 +147,8 @@
       <div id="tea-signal" role="status"><canvas id="tea-icon" width="124" height="124" aria-hidden="true"></canvas><div><b id="tea-glance"></b><strong id="tea-call"></strong></div><div class="tea-rail"><i id="tea-turn"></i></div></div>
     </div>
     <div id="tea-pop" hidden></div>
+    <button id="tea-lunch" class="small" hidden></button>
+    <div id="tea-curtain" role="status" hidden></div>
   </div>
   <section class="tea-ticket" id="tea-intro">
     <div class="tea-copy">
@@ -102,18 +158,20 @@
     </div>
     <div class="tea-buttons">
       <button id="tea-start" class="primary">开始约会 <small>45 秒</small></button>
+      <button id="tea-duet" class="secondary">双人对战</button>
       <button id="tea-more" class="small" hidden>无尽加餐</button>
     </div>
   </section>
   <section class="tea-ticket" id="tea-controls" hidden>
     <div class="tea-gauge">
-      <div class="tea-readout"><strong>肚子压力</strong><span><b id="tea-number">18</b> / 100</span><div id="tea-hearts" aria-label="好感 3 颗心"><span>好感</span><i></i><i></i><i></i></div></div>
+      <div class="tea-readout"><strong id="tea-player">肚子压力</strong><span><b id="tea-number">18</b> / 100</span><div id="tea-hearts" aria-label="好感 3 颗心"><span>好感</span><i></i><i></i><i></i></div></div>
       <div id="tea-meter" role="meter" aria-label="肚子压力" aria-valuemin="0" aria-valuemax="100">
         <i id="tea-shadow"></i><i id="tea-fill"></i><b></b>
       </div>
       <div class="tea-line"><span id="tea-tip"></span><span id="tea-count"></span></div>
     </div>
     <button class="primary" id="tea-press" aria-label="偷偷消化，按住按钮或空格" aria-pressed="false"><span class="tea-press-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong id="tea-verb">偷偷消化</strong><small id="tea-key">按住按钮或空格</small></span></button>
+    <div id="tea-tray" role="group" aria-label="点选食物投喂" hidden></div>
   </section>
   <section class="tea-ticket" id="tea-receipt" hidden>
     <div class="tea-copy" aria-live="polite"><h3 id="tea-outcome"></h3><p id="tea-lesson"></p><div class="tea-best" id="tea-score"></div></div>
@@ -216,14 +274,14 @@
 <script>
 const bundledArt=new Map();
 function receiveArt(key,url){
-  const pic=key==='opening'?document.getElementById('cover-art'):new Image();
+  const pic=key==='opening'?document.getElementById('cover-art'):key==='kitchen'?document.getElementById('wok-poster'):new Image();
   bundledArt.set(key,new Promise(ready=>{
     pic.onload=()=>ready(pic);
     pic.onerror=()=>ready(null);
     pic.src=url;
   }));
   const count=document.getElementById('boot-total');
-  if(count)count.textContent=bundledArt.size+' / 6';
+  if(count)count.textContent=bundledArt.size+' / 7';
 }
 </script>
 <!-- DATE ASSETS -->

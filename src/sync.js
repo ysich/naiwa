@@ -14,7 +14,7 @@ function validCommand(c,server=false){
     (c[3]===NET.move?Math.abs(c[4])<=100&&Math.abs(c[5])<=100:c[4]>=-1&&c[4]<=3&&c[5]===0);
 }
 function checkUniform(loadout){
-  return Array.isArray(loadout)&&loadout.length===5&&
+  return Array.isArray(loadout)&&(loadout.length===5||loadout.length===6&&isDish(loadout[5]))&&
     typeof loadout[0]==='string'&&validSkin(loadout[0],FROG)&&
     typeof loadout[1]==='string'&&validSkin(loadout[1],OTTER)&&
     typeof loadout[2]==='string'&&Object.hasOwn(MOVES,loadout[2])&&
@@ -49,7 +49,10 @@ function createOnlineArena(local,mode,seed,seats){
     a.screenName=p?(p.num+1)+'P':'电脑';
     a.name=a.screenName;
     a.skin=a.id===1?'berry':a.id===0?'milk':'blue';
-    if(p)a.skin=p.gear[teamNumber(a.team)];
+    if(p){
+      a.skin=p.gear[teamNumber(a.team)];
+      if(p.gear[5])a.item=p.gear[5];
+    }
     if(!classic){
       a.power=p?50:20;
       if(p){
@@ -127,9 +130,9 @@ function restoreFrame(g,snap){
 }
 
 class FriendMatch {
-  constructor(local,mode,seed,seats){
+  constructor(local,mode,seed,seats,game=null){
     this.local=local;
-    this.g=createOnlineArena(local,mode,seed,seats);
+    this.g=game||createOnlineArena(local,mode,seed,seats);
     this.frame=0;
     this.byFrame=new Map();
     this.inputs=new Map();

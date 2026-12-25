@@ -5,13 +5,13 @@ const {pathToFileURL}=require('node:url');
 module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,checks,until,screenshot,downloads,root,url,label})=>{
   assert.equal(await ev('location.href'),url);
   const info=await ev('({title:document.title,venues:[...document.querySelectorAll("#map-list button")].map(b=>b.dataset.map),link:byId("take-offline").href,local:!byId("local-release").hidden,arts:Object.keys(ART).length})');
-  assert.ok(info.title.includes('V0.6'));
+  assert.ok(info.title.includes('V0.7'));
   assert.deepEqual(info.venues,['rink','beat','laundry','baths','express','classic']);
   assert.equal(info.link,new URL('index.html',url).href);
   assert.equal(info.local,false);
   const offlineName=await ev('byId("take-offline").download');
-  assert.equal(offlineName,'我刚拖的！V0.6 女神，别回头！.html');
-  assert.equal(info.arts,4);
+  assert.equal(offlineName,'我刚拖的！V0.7 双人约会与奶蛙厨房.html');
+  assert.equal(info.arts,5);
   checks.info=info;
   await screenshot(label+'-home');
   assert.equal(await ev('Object.values(TEA_ART).length===2&&Object.values(TEA_ART).every(pic=>pic.naturalWidth>1024)'),true);
@@ -70,7 +70,7 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
   const requestCount=requests.length;
   const fileURL=pathToFileURL(file).href;
   await cdp('Page.navigate',{url:fileURL});
-  await until('location.protocol==="file:"&&typeof ART!=="undefined"&&Object.values(ART).length===4&&Object.values(ART).every(img=>img.naturalWidth===1774)');
+  await until('location.protocol==="file:"&&typeof ART!=="undefined"&&Object.values(ART).length===5&&Object.values(ART).every(img=>img.naturalWidth===1774)');
   await until('byId("take-offline").hidden&&!byId("local-release").hidden');
   await click('#map-list [data-map=beat]',false);await click('#home [data-side=frog]',false);
   await until('active()&&game.mode==="beat"&&audioTrack.readyState>=2');
@@ -86,5 +86,5 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
   checks.offlineDate=true;
   assert.equal(requests.length,requestCount);assert.deepEqual(errors,[]);
   checks.download={offlineName,bytes:bytes.length,identical:true,offlineRequests:requests.length-requestCount,disco:true};
-  console.log(label,'12 starts, four images, same-origin downloads, offline tap and audio passed.',bytes.length);
+  console.log(label,'12 starts, seven images, same-origin downloads, offline tap and audio passed.',bytes.length);
 };

@@ -1,0 +1,74 @@
+/* Paired seats and the four food buttons share the hand-inked date ticket. */
+#duet-banner{display:block;width:100%;height:auto;border:3px solid var(--ink);border-radius:11px}
+.duet-jump{display:block;width:100%;margin:15px 0 3px;background:#ffd5e0;font-size:15px;border-width:2px;box-shadow:0 3px var(--ink);padding:8px}
+.pick-duet{display:flex;gap:9px;margin:0 0 16px}
+.pick-duet button{flex:1;padding:9px 2px;font-size:16px;white-space:nowrap;background:white}
+.pick-duet [aria-pressed=true]{background:var(--yellow,#ffe069)}
+.pick-duet #duet-as-chef[aria-pressed=true]{background:#ffa5bc}
+.pick-duet [aria-pressed=true]::before{content:'✓ ';font-size:.88em}
+.duet-roles{position:relative;display:grid;gap:14px;grid-template-columns:1fr 1fr;margin:13px 0}
+.duet-card{position:relative;min-width:0;border:3px solid var(--ink);border-radius:13px;padding:9px 10px 7px;background:#ffe895;text-align:center;box-shadow:0 3px var(--ink)}
+#duet-chef{background:#ffbdca}
+.duet-card.mine{box-shadow:inset 0 0 0 4px #fff9e4,0 3px var(--ink)}
+.duet-card header{display:flex;justify-content:space-between;align-items:center;gap:2px;font-size:clamp(15px,3vw,20px)}
+.duet-card header small{background:var(--cream);font-size:13px;border:2px solid var(--ink);border-radius:8px;padding:2px 7px}
+.duet-card.mine header small{background:var(--ink);color:white}
+.duet-card canvas{display:block;margin:0 auto;width:min(100%,204px)}
+.duet-card.empty canvas{opacity:.46}
+.duet-card strong{font-size:15px}
+#dialog .duet-card p{margin:.24em 0 0;font-size:clamp(12px,2.7vw,14px);text-wrap:pretty;line-height:1.45}
+#duet-tally{font-size:14px;line-height:1.4}
+#tea-duet{background:#ff9dbb;min-height:38px;padding:6px 4px;color:var(--ink);font-size:clamp(16px,1.7vw,21px);white-space:nowrap}
+#tea-intro:has(#tea-more:not([hidden])) .tea-buttons{grid-template-columns:1fr 1fr;gap:8px}
+#tea-intro:has(#tea-more:not([hidden])) #tea-start{grid-column:span 2}
+#tea-intro:has(#tea-more:not([hidden])) #tea-duet{font-size:clamp(13px,1.3vw,16px)}
+#tea-curtain{position:absolute;z-index:5;top:49%;left:50%;transform:translate(-50%,-50%) rotate(-3deg);color:var(--ink);font-size:clamp(20px,3.6vw,46px);background:#ffe77e;border:3px solid var(--ink);border-radius:14px;padding:.26em .62em;box-shadow:0 5px var(--ink);white-space:nowrap}
+#date[data-role=chef] #tea-controls{grid-template-columns:minmax(0,1fr) minmax(310px,46%);gap:clamp(10px,1.35vw,22px)}
+#tea-tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,.77vw,12px);align-self:stretch;padding:2px 0 4px}
+#tea-tray button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;touch-action:manipulation;border:2.6px solid var(--ink);box-shadow:0 4px var(--ink);background:#ffda76;min-width:0;border-radius:10px;padding:3px 0 7px;overflow:hidden;line-height:1.3}
+#tea-tray button:nth-child(2){background:#8fe7ef}
+#tea-tray button:nth-child(3){background:#93f2b1}
+#tea-tray button:nth-child(4){background:#ffb098}
+#tea-tray button[aria-disabled=true]{background:#e3e3da;box-shadow:0 2px var(--ink);cursor:default}
+#tea-tray button[aria-disabled=true] canvas{opacity:.45}
+#tea-tray button:active{box-shadow:0 1px var(--ink);transform:translateY(3px)}
+#tea-tray button canvas{display:block;width:min(75%,71px);margin-bottom:2px}
+#tea-tray kbd{font:900 11px/16px var(--type);position:absolute;top:2px;left:3px;border-radius:4px;border:1px solid var(--ink);background:white;min-width:15px;z-index:1}
+#tea-tray b{font-size:clamp(11px,1.23vw,16px);white-space:nowrap}
+#tea-tray i{position:absolute;inset:auto 0 0;height:5px;background:#19b789;transform:scaleX(var(--refill));transform-origin:left;border-top:1.5px solid var(--ink)}
+#tea-tray span:not(:empty){position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);border-radius:7px;background:var(--ink);color:white;white-space:nowrap;font-size:clamp(12px,1.5vw,18px);padding:.12em .35em}
+@media(max-width:800px) and (orientation:portrait),(max-width:650px) and (min-height:490px){
+ #date[data-role=chef] #tea-controls{grid-template-columns:minmax(0,1fr);gap:7px}
+ #date[data-role=chef] #tea-meter{margin:5px 0;height:clamp(20px,6vw,30px)}
+ #tea-tray button canvas{width:clamp(38px,6dvh,64px)}
+ #tea-tray b{font-size:clamp(11px,3.3vw,15px)}
+ #tea-tray kbd{display:none}
+ #tea-duet{font-size:clamp(15px,4.23vw,21px);flex:.87}
+ #tea-intro:has(#tea-more:not([hidden])) #tea-start small{display:none}
+ #tea-intro:has(#tea-more:not([hidden])) .tea-buttons button{padding-inline:2px;font-size:clamp(12px,3.75vw,18px)}
+}
+@media(max-width:490px){
+ .duet-roles{gap:7px}
+ .duet-card{border-width:2px;padding:7px}
+ .duet-card header small{font-size:11px;padding:1px 4px}
+ #duet-tally{font-size:12px}
+ .pick-duet button{font-size:14px}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #tea-intro .tea-buttons{display:flex;flex-direction:column;gap:5px}
+ #tea-intro:has(#tea-more:not([hidden])) .tea-buttons{display:grid;gap:5px}
+ #tea-intro .tea-buttons #tea-duet{min-height:24px;padding:2px;font-size:clamp(12px,3.6dvh,17px)}
+ #date[data-role=chef] #tea-controls{grid-template-columns:minmax(0,1fr) minmax(243px,47%);gap:9px;padding:5px 8px}
+ #tea-tray{gap:5px}
+ #tea-tray button{padding:1px 0 6px}
+ #tea-tray button canvas{width:clamp(27px,9.9dvh,48px);margin-bottom:0}
+ #tea-tray kbd{display:none}
+ .duet-card canvas{width:112px}
+ .duet-roles{margin:8px 0}
+ #dialog .duet-card p{font-size:12px}
+ .duet-card{padding:5px 8px}
+}
+#tea-lunch{position:absolute;right:1.5%;bottom:3.2%;font-size:clamp(13px,1.55vw,19px);background:#ffe26d;border-width:2px;padding:.62em .94em;box-shadow:0 3px var(--ink);z-index:3;touch-action:manipulation}
+#tea-lunch:disabled{opacity:.94;background:#ffeed1;color:#544735}
+@media(max-height:470px){#tea-lunch{font-size:12px;padding:6px 8px}}
+#item.lunch{background:#ffe574;background-image:linear-gradient(130deg,#ffcf47,#fff1a6);text-wrap:balance;line-height:1.05;padding:3px 6px}

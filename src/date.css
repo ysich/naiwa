@@ -1,15 +1,3 @@
-/* A playable illustration on the cover. Its footprint stays the same as the original poster. */
-#home .hero{position:relative;container-type:inline-size}
-#open-date{position:absolute;inset:0;display:grid;padding:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:transparent;transform:none}
-#open-date:focus-visible{outline:4px solid #fff78a;outline-offset:-6px}
-#tea-poster{width:100%;height:100%;display:block;object-fit:cover}
-.tea-ad{position:absolute;bottom:3.9%;left:2.4%;right:2.4%;display:flex;align-items:center;gap:1.7cqw;text-shadow:none;white-space:nowrap}
-.tea-ad>span,.tea-ad b{border:.48cqw solid var(--ink);border-radius:1.7cqw;padding:1.2cqw 1.8cqw;box-shadow:0 .71cqw 0 var(--ink);font-weight:950;line-height:1.08}
-.tea-ad>span{background:#ff9cc4;font-size:2.69cqw;transform:rotate(-4deg)}
-.tea-ad b{margin-left:auto;background:#ffdf42;font-size:4.02cqw;padding:1.36cqw 2.53cqw}
-.tea-ad strong{font-size:5.36cqw;color:#fffbd4;font-weight:1000;letter-spacing:-.05em;paint-order:stroke fill;-webkit-text-stroke:1.05cqw var(--ink);text-shadow:0 .67cqw 0 var(--ink);transform:rotate(-3deg)}
-#open-date:hover .tea-ad b{background:#fff687}
-#open-date:active .tea-ad b{transform:translateY(.5cqw);box-shadow:none}
 #date{
  --jam:#ad244e;--pale-pink:#ffe8ec;--line:clamp(3px,.38vw,5px);
  background-color:#ffc1cc;

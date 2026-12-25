@@ -1,6 +1,6 @@
 // Engine and scoring checks. No renderer, browser storage or network needed.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const sources=['arena','fields','modes','skills','profile','date','progress'].map(name=>{
+const sources=['arena','fields','modes','skills','kitchen','profile','date','progress'].map(name=>{
   let s=fs.readFileSync(path.resolve(__dirname,'../src/'+name+'.js'),'utf8');
   if(name==='progress')s=s.split('function previousProgress')[0]; // pure validation and export
   return s;

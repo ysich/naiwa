@@ -294,11 +294,11 @@ function teaPicture(c,w,h,{kind='intro',g=null,t=0,skin='milk',age=0,ending=''}=
     teaFood(c,g?.menu??0,fx,fy,sizeF*(poster?.242:.21)*(u>.85?Math.max(.32,1-(u-.85)*5):1),u*3-.7);
   }
   if(playing&&g&&!over&&ageBite<.73&&!launched){
-    teaText(c,'+'+DATE_FOOD[g.lastFood].load,xF-sizeF*.29,yF-height*(.71+.23*ageBite),sizeF*.137,'#ff98a8',-.16);
+    teaText(c,'+'+(g.lastLoad??DATE_FOOD[g.lastFood].load),xF-sizeF*.29,yF-height*(.71+.23*ageBite),sizeF*.137,'#ff98a8',-.16);
   }
   if(poster){
     teaYell(c,xF-sizeF*.17,yF-sizeF*.88,sizeF*.186,-1);
-    teaText(c,'过期！',w*.157,h*.191,h*.083,'#ffdf61',-.105);
+    teaText(c,'过期！',w*.157,h*(.191+narrow*.17),h*(.083-narrow*.013),'#ffdf61',-.105);
     spark(c,w*.911,h*.285,w*.031,'#fff260',4,.21,5);
     spark(c,w*.873,h*.164,w*.016,'#ffe576',4,.18,4);
   }else if(!playing||over&&age>.72){
@@ -329,7 +329,7 @@ function isTeaPhoto(r){
 }
 function drawTeaPhoto(canvas,r){
   const c=canvas.getContext('2d'),won=r.reason==='win';
-  const title=won?'约会成功！':r.reason==='spray'?'当场社死！':'肚子出卖了我！';
+  const title=r.duel===true?(won?'奶蛙赢了！':'小浣熊赢了！'):won?'约会成功！':r.reason==='spray'?'当场社死！':'肚子出卖了我！';
   c.fillStyle='#ffbbce';c.fillRect(0,0,1080,1280);
   for(let y=0;y<1280;y+=13)for(let x=0;x<1080;x+=13)oval(c,x,y,2,2,'#5b1d501d');
   box(c,37,38,1006,1206,33,'#fff8de',INK,9);
@@ -342,7 +342,7 @@ function drawTeaPhoto(canvas,r){
   c.restore();
   box(c,71,168,938,650,17,null,INK,7);
   teaText(c,title,540,814,74,won?'#ffe14d':'#ffb1c2',-.051);
-  label(c,(r.endless?'无尽加餐':'心动约会')+'   ·   '+(r.tenths/10).toFixed(1)+' 秒',540,934,47);
+  label(c,(r.duel===true?'双人约会':r.endless?'无尽加餐':'心动约会')+'   ·   '+(r.tenths/10).toFixed(1)+' 秒',540,934,47);
   for(let i=0;i<3;i++){
     const x=100+i*297;
     box(c,x,994,276,135,18,['#ffdfa2','#a8eed9','#ffd7eb'][i],INK,4);

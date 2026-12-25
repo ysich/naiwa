@@ -1,4 +1,4 @@
-"""Bundle the game and its six illustrations into a single, progressively playable HTML."""
+"""Bundle the game and its seven illustrations into a single, progressively playable HTML."""
 import argparse
 import base64
 import struct
@@ -48,13 +48,13 @@ def asset_scripts(names, assets_dir):
 
 
 def build(assets_dir):
-    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "fields.js", "modes.js", "skills.js", "profile.js", "sync.js", "relay.js", "round.js", "party.js", "paint.js", "decor.js", "showtime.js", "game.js", "training.js", "lobby.js", "progress.js", "finale.js", "friends.js", "date.js", "tea-art.js", "teahouse.js"))
+    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "fields.js", "modes.js", "skills.js", "kitchen.js", "profile.js", "sync.js", "relay.js", "round.js", "party.js", "paint.js", "decor.js", "showtime.js", "game.js", "training.js", "lobby.js", "progress.js", "finale.js", "friends.js", "date.js", "duet.js", "tea-art.js", "teahouse.js", "duet-ui.js", "wok-art.js", "kitchen-ui.js"))
     page = (SOURCE / "shell.html").read_text(encoding="utf-8")
     qr_license = (SOURCE / "vendor" / "QR-LICENSE.txt").read_text(encoding="utf-8")
     qr_library = (SOURCE / "vendor" / "qrcode.js").read_text(encoding="utf-8")
-    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css", "friends.css", "date.css")))
+    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css", "season.css", "friends.css", "date.css", "duet.css", "kitchen.css")))
             .replace("<!-- DATE ASSETS -->", asset_scripts(("frog", "lake", "date"), assets_dir))
-            .replace("<!-- ARENA ASSETS -->", asset_scripts(("otter", "ending", "opening"), assets_dir))
+            .replace("<!-- ARENA ASSETS -->", asset_scripts(("otter", "ending", "opening", "kitchen"), assets_dir))
             .replace("/* DANCE TRACK */", "data:audio/wav;base64," + base64.b64encode((SOURCE / "sway.wav").read_bytes()).decode("ascii"))
             .replace("/* QR LIBRARY */", f"/* {qr_license} */\n{qr_library}")
             .replace("/* INLINE GAME */", program))

@@ -7,6 +7,8 @@ function fillIcons(root=document) {
 }
 function refreshLobby() {
   refreshTraining();
+  const dish=packedMeal(profile);
+  byId('k-lunch-note').textContent=dish?'已带 '+RECIPES[dish].short:'没空忧伤。';
   if(boot.hidden)paintDatePoster();
   byId('balance').textContent=profile.rolls;
   byId('medals').textContent=profile.badges.length+'/'+BADGES.length;

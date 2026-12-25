@@ -191,7 +191,9 @@ class Arena {
     };
     actor.stats.shots++;
     actor.stats.charged += Number(big);
-    this.paintQueue.push({actor,cells:sprayCells(x,y,dir,big),big});
+    const cells=sprayCells(x,y,dir,big);
+    if(actor.feast)cells.push(...feastLane(this,actor,dir,big));
+    this.paintQueue.push({actor,cells,big});
     this.splatters.push({x:actor.x,y:actor.y,dx,dy,t:this.t,color:actor.id+1,big});
     return true;
   }
@@ -233,6 +235,14 @@ class Arena {
     for(const target of this.swingTargets(actor,dir,strong).slice(0,strong?2:1)) {
       actor.stats.interrupts+=Number(this.interrupt(target));
     }
+    if(actor.feast){
+      const cells=feastLane(this,actor,dir,strong);
+      if(this.casts)this.casts.push({cells,owner:actor.id,at:this.t,team:actor.team,kind:'stroke'});
+      else for(const i of cells){
+        if(this.board[i].color)this.painted--;
+        this.board[i].color=0;this.board[i].wash=this.t;
+      }
+    }
     this.emit(strong?'强拦截！':'拦截！',actor.x,actor.y,'blue');
     return true;
   }
@@ -244,6 +254,7 @@ class Arena {
 
   useItem(actor) {
     if (!actor.item || actor.warp) return false;
+    if(actor.item!=='seal'&&actor.item!=='battery')return eatLunch(this,actor);
     if (actor.team===FROG) {
       if (actor.item==='battery') {
         if (actor.gas===2) {
@@ -263,7 +274,7 @@ class Arena {
       return true;
     }
     if (actor.item==='battery') {
-      this.speedUntil = this.t+3;
+      this.speedUntil = Math.max(this.speedUntil,this.t+3);
       actor.stats.batteries++;
       this.emit('洗地机加速！',actor.x,actor.y,'blue');
     } else {

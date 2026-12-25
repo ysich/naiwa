@@ -16,7 +16,7 @@ module.exports=async({assert,ev,cdp,mouse,click,press,key,viewport,sleep,errors,
   const reload=async()=>{
     const nav=await ev('performance.timeOrigin');
     await cdp('Page.reload',{ignoreCache:true});
-    await until('performance.timeOrigin!=='+nav+'&&typeof ART!=="undefined"&&Object.values(ART).length===4&&Object.values(ART).every(img=>img.naturalWidth===1774)');
+    await until('performance.timeOrigin!=='+nav+'&&typeof ART!=="undefined"&&Object.values(ART).length===5&&Object.values(ART).every(img=>img.naturalWidth===1774)');
   };
   assert.equal(await ev('profile.training.xp'),0);
   await size(1280,800,false);

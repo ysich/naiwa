@@ -78,7 +78,7 @@ function prepareFieldStep(g){
       if(a.diving)surface(g,a);
       g.cancel(a);
       a.jump={x:a.x,y:a.y,endX:q.cx+(a.x-p.cx)*.48,endY:q.cy+(a.y-p.cy)*.48,start:g.t,duration:.66,fountain:true};
-      a.immune=g.t+.76;a.stats.springs++;g.gain(a,14);
+      a.immune=Math.max(a.immune||0,g.t+.76);a.stats.springs++;g.gain(a,14);
       g.emit('换个池！',a.x,a.y,'mint');
     }
   }

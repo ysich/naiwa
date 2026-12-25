@@ -10,8 +10,16 @@ const roomLabel=team=>team===FROG?'奶蛙队':'阿拖队';
 const partyId=n=>(n+1)+'P';
 const partyTitle=num=>num===0?'房主':partyId(num);
 const partyClose='<button class="pop-close" aria-label="关闭" data-party="close">×</button>';
+function duetLink(link=location.hash){
+  return /^(?:#duet|#room=[^&]*&duet)$/i.test(link);
+}
 function checkInvite(){
   if(!boot.hidden||screen!=='home'||friends)return;
+  if(duetLink()){
+    const code=fromInvite(location.hash);
+    showInvitation(code,!code&&location.hash.includes('=')?'请粘贴完整的约会邀请。':'',true);return;
+  }
+  if(location.hash.toLowerCase()==='#kitchen'){openKitchen();return;}
   if(location.hash.toLowerCase()==='#date'){openTea();return;}
   if(location.hash.toLowerCase()==='#friends'){showInvitation();return;}
   if(location.hash.toLowerCase().startsWith('#room=')){
@@ -19,9 +27,18 @@ function checkInvite(){
     showInvitation(code,code?'':'邀请链接不完整。请重新粘贴，或输入 12 位房间码。');
   }
 }
-window.addEventListener('hashchange',checkInvite);
+window.addEventListener('hashchange',()=>{
+  // Following a link in an existing tab should never interrupt a game or take a seat.
+  if(friends||boot.hidden===false||dialog&&dialog!=='party-entry')return;
+  if(screen==='date'&&tea.state==='intro'||screen==='kitchen'&&wok.phase==='menu'){
+    closeDialog();openScreen('home');
+    if(!ART.kitchen&&!duetLink()&&location.hash!=='#date'){boot.hidden=false;return;}
+  }
+  if(screen==='home'&&dialog==='party-entry')closeDialog();
+  checkInvite();
+});
 function cleanFragment(){
-  if(/^#(?:friends$|room=)/i.test(location.hash))try{history.replaceState(null,'',location.href.split('#')[0]);}catch{}
+  if(/^#(?:friends$|duet$|room=)/i.test(location.hash))try{history.replaceState(null,'',location.href.split('#')[0]);}catch{}
 }
 function puppetBanner(c){
   const ctx=c.getContext('2d');
@@ -41,7 +58,11 @@ function puppetBanner(c){
   label(ctx,'2 vs 2',0,-10,58);
   ctx.restore();
 }
-function showInvitation(code='',note=''){
+function showInvitation(code='',note='',duet=false){
+  if(duet){
+    if(screen==='home')openTea();
+    duetInvite(code,note);return;
+  }
   const invited=!!code;
   showDialog('party-entry',invited?'朋友喊你开黑！':'好友联机',
     partyClose+'<canvas id="duel-poster" width="800" height="228" aria-hidden="true"></canvas>'+
@@ -51,7 +72,7 @@ function showInvitation(code='',note=''){
     '<button class="secondary" data-party="join">'+(invited?'加入房间':'加入')+'</button></div>'+
     '<p id="entry-tip" role="status" hidden></p>'+
     '<div class="privacy-line">建房或加入后，通过 itty.ws 中转对局数据。无需账号，存档与照片留在本机。邀请只发给朋友。</div>'+
-    (invited?'<button class="text-link" data-party="new">自己开一间</button>':''));
+    (invited?'<button class="text-link" data-party="new">自己开一间</button>':'<button class="duet-jump" data-party="duet">奶蛙 × 小浣熊　双人约会 ›</button>'));
   byId('party-code').value=prettyCode(code);
   puppetBanner(byId('duel-poster'));
   if(note)entryTip(note);
@@ -68,9 +89,11 @@ function openParty(host){
   if(!navigator.onLine)return entryTip('现在没有网络。联网后就能和朋友一起玩。');
   const code=host?inviteCode():fromInvite(byId('party-code').value);
   if(!code){entryTip('请输入完整的 12 位房间码，也可以粘贴邀请链接。');byId('party-code').focus();return;}
-  warmSound();
-  friends=new FriendRoom(host,code,selectedVenue,partyEvent);
-  showDialog('party-link',host?'正在摆好四个座位':'正在敲房门',
+  const duel=!!byId('duet-banner')||(!host&&/#room=[^&]*&duet$/i.test(byId('party-code').value.trim()));
+  if(duel)teaUnlock();else warmSound();
+  friends=new FriendRoom(host,code,duel?DUET:selectedVenue,partyEvent);
+  if(host&&duel&&byId('duet-as-chef').getAttribute('aria-pressed')==='true')friends.chefFirst=true;
+  showDialog('party-link',host?duel?'正在布置月光露台':'正在摆好四个座位':'正在敲房门',
     '<div class="link-dots" role="status" aria-label="正在连接"><i></i><i></i><i></i></div>'+
     '<p>'+(host?'连上后就能发邀请。':'房间码　'+prettyCode(code))+'</p><button class="small" data-party="cancel">取消</button>');
   friends.open();
@@ -97,9 +120,17 @@ function roomPortrait(canvas,seat,p){
   sprite(ctx,team,p.ready&&p.here?1:0,70,128,frog?.315:.319,frog?1:-1,0,p.here?1:.58,key);
   if(p.ready&&p.here)spark(ctx,frog?114:22,29,14,'#fff7ae',4,.12,3);
 }
+function invitationTicket(r){
+  return '<div class="party-ticket"><button data-party="code" class="lobby-code" title="复制房间码"><span>房间码</span><strong>'+prettyCode(r.code)+'</strong></button>'+
+    '<button data-party="copy" class="share-link">复制邀请</button>'+
+    '<button class="qr-button" data-party="qr" aria-label="显示邀请二维码" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 27 27" fill="currentColor"><path fill-rule="evenodd" d="M1 1h11v11H1ZM4 4v5h5V4ZM15 1h11v11H15Zm3 3v5h5V4ZM1 15h11v11H1Zm3 3v5h5v-5ZM15 15h4v5h-4ZM22 15h4v4h-4ZM20 21h6v5h-3v-2h-3ZM15 23h3v3h-3Z"/></svg></button></div>'+
+    '<div class="qr-drawer" hidden><canvas id="invite-qr" aria-label="好友房邀请二维码"></canvas><div><strong>朋友用手机扫一扫</strong><p>在浏览器打开，点「加入房间」。</p><button data-party="qr">收起二维码</button></div></div>'+
+    '<div class="copy-fallback" hidden><input id="code-fallback" aria-label="邀请内容" readonly></div>';
+}
 function roomDialog(){
   const r=friends;
   if(!r||!r.mine||r.active)return;
+  if(r.duet){duetRoom(r);return;}
   const host=r.host;
   const seatCard=n=>'<button class="roster-seat" data-party="seat" data-seat="'+n+'">'+
     '<canvas width="140" height="136" aria-hidden="true"></canvas><span><strong></strong><small></small></span></button>';
@@ -107,11 +138,7 @@ function roomDialog(){
   const maps=VENUE_IDS.map(id=>'<button data-party="map" data-venue="'+id+'" style="--v:'+venueOf(id).color+'"><canvas width="64" height="64" data-art="'+venueOf(id).icon+'"></canvas>'+venueOf(id).name+'</button>').join('');
   showDialog('party-room','好友房 <small id="head-count"></small>',
     '<button class="leave-room" data-party="leave">'+(host?'解散房间':'退出房间')+'</button>'+
-    '<div class="party-ticket"><button data-party="code" class="lobby-code" title="复制房间码"><span>房间码</span><strong>'+prettyCode(r.code)+'</strong></button>'+
-    '<button data-party="copy" class="share-link">复制邀请</button>'+
-    '<button class="qr-button" data-party="qr" aria-label="显示邀请二维码" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 27 27" fill="currentColor"><path fill-rule="evenodd" d="M1 1h11v11H1ZM4 4v5h5V4ZM15 1h11v11H15Zm3 3v5h5V4ZM1 15h11v11H1Zm3 3v5h5v-5ZM15 15h4v5h-4ZM22 15h4v4h-4ZM20 21h6v5h-3v-2h-3ZM15 23h3v3h-3Z"/></svg></button></div>'+
-    '<div class="qr-drawer" hidden><canvas id="invite-qr" aria-label="好友房邀请二维码"></canvas><div><strong>朋友用手机扫一扫</strong><p>在浏览器打开，点「加入房间」。</p><button data-party="qr">收起二维码</button></div></div>'+
-    '<div class="copy-fallback" hidden><input id="code-fallback" aria-label="邀请内容" readonly></div>'+
+    invitationTicket(r)+
     '<div class="room-map"><canvas width="86" height="86" id="chosen-icon"></canvas><div><strong id="chosen-venue"></strong><small id="chosen-win"></small></div>'+
     (host?'<button class="small" data-party="maps" aria-expanded="false">换地图</button>':'<em>房主选图</em>')+'</div>'+
     (host?'<div class="room-maps" hidden>'+maps+'</div>':'')+
@@ -125,6 +152,7 @@ function roomDialog(){
 function paintRoom(){
   const r=friends;
   if(!r||!r.mine||dialog!=='party-room')return;
+  if(r.duet){paintDuetRoom(r);return;}
   const mine=onlineSeat(r),venue=venueOf(r.mode);
   const key=JSON.stringify(r.list());
   if(lobbyFace!==key){
@@ -147,7 +175,7 @@ function paintRoom(){
       roomPortrait(b.querySelector('canvas'),i,p);
     }
     const team=seatTeam(mine),gear=r.mine.gear;
-    byId('gear-view').textContent='我 · '+SKINS[gear[teamNumber(team)]].name+(r.mode==='classic'?'':' · '+MOVES[gear[2]].names[teamNumber(team)]+' '+gear[3]+'阶');
+    byId('gear-view').textContent='我 · '+SKINS[gear[teamNumber(team)]].name+(r.mode==='classic'?'':' · '+MOVES[gear[2]].names[teamNumber(team)]+' '+gear[3]+'阶')+(gear[5]?' · '+RECIPES[gear[5]].name:'');
   }
   const btn=ui.dialog.querySelector('[data-party="begin"],[data-party="ready"]');
   btn.textContent=r.host?'开始对局':r.mine.ready?'取消准备':'准备好了';
@@ -167,7 +195,7 @@ function toggleQR(){
   ui.dialog.querySelector('.qr-button').setAttribute('aria-expanded',String(!area.hidden));
   if(area.hidden)return;
   const matrix=qrcode(0,'M');
-  matrix.addData(inviteURL(friends.code));matrix.make();
+  matrix.addData(inviteURL(friends.code,friends.duet));matrix.make();
   const edge=matrix.getModuleCount(),c=byId('invite-qr');
   const step=8;c.width=c.height=(edge+8)*step;
   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
@@ -177,7 +205,7 @@ function toggleQR(){
 }
 async function copyInvite(link){
   const r=friends;
-  const text=link?inviteURL(r.code):prettyCode(r.code);
+  const text=link?inviteURL(r.code,r.duet):prettyCode(r.code);
   try{
     await navigator.clipboard.writeText(text);
     if(r===friends&&dialog==='party-room'){
@@ -212,6 +240,7 @@ function netAlert(text){
 }
 function partyEvent(room,kind,data){
   if(friends!==room)return;
+  if(room.duet&&duetEvent(room,kind,data))return;
   if(kind==='error'){
     const code=room.host?'':room.code;
     friends=null;
@@ -229,9 +258,9 @@ function partyEvent(room,kind,data){
     if(screen==='game')resetInput();
     if(dialog==='party-room')paintRoom();
   }else if(kind==='lobby'){
-    if(!room.host&&room.online&&fromInvite(location.hash)!==room.code){
+    if(!room.host&&room.online&&(fromInvite(location.hash)!==room.code||room.duet!==duetLink())){
       // A typed code should support the same refresh-and-rejoin flow as a link.
-      try{history.replaceState(null,'','#room='+prettyCode(room.code));}catch{}
+      try{history.replaceState(null,'','#room='+prettyCode(room.code)+(room.duet?'&duet':''));}catch{}
     }
     if(dialog==='party-link'&&!room.waitingForOwner)roomDialog();
     else if(dialog==='party-room')paintRoom();
@@ -252,11 +281,13 @@ function exitParty(notify=true){
   old?.close(notify);
   if(dialog)closeDialog();
   cleanFragment();stopDisco();resetInput();setPartyButtons(false);
+  if(old?.duet){backToDate();return;}
   openScreen('home');
 }
 function askToLeave(){
   if(!friends)return;
   if(friends.host&&friends.people.length===1&&!friends.active){exitParty();return;}
+  if(friends.duet){duetQuit();return;}
   showDialog('party-quit',friends.host?'解散好友房？':'要离开房间吗？',
     '<p>'+(friends.host?'所有朋友都会离开。想换图再战，可以继续留在房间。':
       friends.active?'电脑会接替你打完这局，你不会获得这场的奖励。':'朋友可以继续留在房间。')+'</p>'+
@@ -265,6 +296,11 @@ function askToLeave(){
 }
 function stayInParty(){
   closeDialog();
+  if(friends?.duet){
+    if(tea.state==='intro')roomDialog();
+    else if(tea.state==='play'&&friends.round?.hold!==-1)duetPauseMenu();
+    return;
+  }
   if(screen==='home')roomDialog();
   else if(screen==='game'&&friends?.round?.hold!==-1)partyPauseMenu();
 }
@@ -306,7 +342,7 @@ function partyEscape(){
     askToLeave();return true;
   }
   if(dialog==='party-quit'||dialog==='party-abort'){stayInParty();return true;}
-  if(dialog==='party-hold'){friends.pause(false);return true;}
+  if(dialog==='party-hold'){if(!friends.duet||duetCanResume())friends.pause(false);return true;}
   return false;
 }
 function toggleMaps(show){
@@ -397,19 +433,20 @@ ui.dialog.addEventListener('click',e=>{
     return;
   }
   if(type==='close'){cleanFragment();closeDialog();return;}
-  if(type==='new'){cleanFragment();showInvitation();return;}
+  if(type==='duet'){cleanFragment();showInvitation('','',true);return;}
+  if(type==='new'){cleanFragment();showInvitation('','',!!byId('duet-banner'));return;}
   if(type==='create'){cleanFragment();openParty(true);return;}
   if(type==='join'){openParty(false);return;}
   if(type==='cancel'){
     const code=friends?.host?'':friends?.code;
-    exitParty();showInvitation(code);return;
+    const duet=friends?.duet;exitParty();showInvitation(code,'',duet);return;
   }
   const r=friends;
   if(!r)return;
   if(type==='leave'){askToLeave();return;}
   if(type==='confirm'){exitParty();return;}
   if(type==='stay'){stayInParty();return;}
-  if(type==='resume'){warmSound();r.pause(false);return;}
+  if(type==='resume'){if(r.duet){if(!duetCanResume())return;teaUnlock();}else warmSound();r.pause(false);return;}
   if(type==='abort'){
     showDialog('party-abort','结束这局，回到房间？','<p>所有人一起回房间。这局不计成绩，也不发奖励。</p>'+
       '<div class="dialog-actions"><button class="primary" data-party="stay">继续留在本局</button>'+
@@ -425,8 +462,8 @@ ui.dialog.addEventListener('click',e=>{
   }
   if(type==='seat')r.action('seat',Number(btn.dataset.seat));
   if(type==='swap')r.action('swap');
-  if(type==='ready'){warmSound();r.action('ready',!r.mine.ready);}
-  if(type==='begin'){warmSound();r.begin();}
+  if(type==='ready'){if(r.duet)teaUnlock();else warmSound();r.action('ready',!r.mine.ready);}
+  if(type==='begin'){if(r.duet)teaUnlock();else warmSound();r.begin();}
 });
 byId('open-party').addEventListener('click',()=>showInvitation());
 window.addEventListener('pagehide',e=>{if(!e.persisted)friends?.close(false);});

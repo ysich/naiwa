@@ -45,9 +45,18 @@ const PROFILE_KEY='just-mopped-v03/shift';
 const ALBUM_KEY='just-mopped-v03/album';
 const findBadge=id=>BADGES.find(b=>b[0]===id);
 const validSkin=(id,team)=>Object.hasOwn(SKINS,id)&&SKINS[id].team===team;
+function ownPantry(saved){
+  const stock={},best={};
+  for(const id of recipeKeys){
+    stock[id]=Math.min(999,safeCount(saved?.stock?.[id]));
+    best[id]=Math.min(RECIPES[id].flips.length,safeCount(saved?.best?.[id]));
+  }
+  const packed=isDish(saved?.packed)&&stock[saved.packed]?saved.packed:'';
+  return {stock,best,packed,made:safeCount(saved?.made)};
+}
 function newProfile(){
   return {rolls:0,matches:0,wins:0,plays:{},sides:{frog:0,otter:0},owned:['milk','blue'],badges:[],
-    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'rink',training:gradeBook(),date:{plays:0,wins:0,stars:0,longest:0}};
+    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'rink',training:gradeBook(),pantry:ownPantry(),duet:{plays:0,frog:0,chef:0},date:{plays:0,wins:0,stars:0,longest:0}};
 }
 function safeCount(x){return Number.isSafeInteger(x)&&x>=0?x:0;}
 function loadProfile(saved){
@@ -59,6 +68,12 @@ function loadProfile(saved){
     for (const id of VENUE_IDS)p.plays[id]=safeCount(saved.plays?.[id]);
     if(typeof saved.map==='string'&&Object.hasOwn(VENUES,saved.map))p.map=saved.map;
     restoreBook(p,saved.training);
+    p.pantry=ownPantry(saved.pantry);
+    if(saved.duet){
+      p.duet.plays=safeCount(saved.duet.plays);
+      p.duet.frog=Math.min(p.duet.plays,safeCount(saved.duet.frog));
+      p.duet.chef=Math.min(p.duet.plays-p.duet.frog,safeCount(saved.duet.chef));
+    }
     if(saved.date){
       p.date.plays=safeCount(saved.date.plays);
       p.date.wins=Math.min(p.date.plays,safeCount(saved.date.wins));

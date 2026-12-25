@@ -3,12 +3,17 @@
 const gamesNow=()=>performance.now();
 const validStep=n=>Number.isInteger(n)&&n>=-210&&n<=MAX_TICKS;
 const validMatch=m=>m&&typeof m.id==='string'&&/^[A-Z2-9]{10}$/.test(m.id)&&
-  Number.isSafeInteger(m.seed)&&m.seed>=0&&m.seed<2**32&&VENUE_IDS.includes(m.mode)&&
-  validSeats(m.seats)&&m.seats.filter(Boolean).length>=2;
-const outcomeOf=g=>[g.winner,g.score.frog,g.score.otter,!!g.tiebreak,g.painted,
+  Number.isSafeInteger(m.seed)&&m.seed>=0&&m.seed<2**32&&
+  (m.mode===DUET?isDuetTable(m.seats,true):
+    VENUE_IDS.includes(m.mode)&&validSeats(m.seats)&&m.seats.filter(Boolean).length>=2);
+const outcomeOf=g=>g.duet?g.result():[g.winner,g.score.frog,g.score.otter,!!g.tiebreak,g.painted,
   g.marks.map(m=>[m.team,m.at,m.metric??null,m.painted,m.carrier??null]),g.actors.map(a=>({...a.stats}))];
 
 function applyOutcome(g,r){
+  if(g.duet){
+    const local=g.result();
+    return !!g.ended&&Array.isArray(r)&&local.length===r.length&&local.every((n,i)=>r[i]===n);
+  }
   const team=t=>t===FROG||t===OTTER;
   const n=(x,max)=>Number.isFinite(x)&&x>=0&&x<=max;
   if(!Array.isArray(r)||r.length!==7||!team(r[0])||!n(r[1],3)||!n(r[2],3)||typeof r[3]!=='boolean'||!n(r[4],100))return false;
@@ -28,7 +33,9 @@ class FriendSession {
     this.config=config;
     this.host=room.host;
     this.seat=config.seats.findIndex(p=>p?.num===room.num);
-    this.sim=new FriendMatch(this.seat,config.mode,config.seed,config.seats);
+    this.duet=config.mode===DUET;
+    this.valid=this.duet?validTeaCommand:validCommand;
+    this.sim=this.duet?new TeaMatch(this.seat,config):new FriendMatch(this.seat,config.mode,config.seed,config.seats);
     this.game=this.sim.g;
     this.log=[];this.sent=0;
     this.unsent=[];this.pending=new Map();
@@ -51,7 +58,7 @@ class FriendSession {
   command(op,x=-1,y=0){
     if(!this.canAct||this.unsent.length>=48)return;
     const cmd=[this.sim.frame+1,this.seat,++this.serial,op,x,y];
-    if(!validCommand(cmd))return;
+    if(!this.valid(cmd))return;
     if(this.host)this.accept(cmd,this.seat);
     else{
       this.unsent.push(cmd);this.pending.set(cmd[2],cmd);this.sim.put(cmd);
@@ -75,11 +82,13 @@ class FriendSession {
     this.drive=[0,0];this.aim=-1;this.lastDrive=0;
   }
   accept(raw,seat){
-    if(!this.host||this.finished||!validCommand(raw)||raw[1]!==seat||raw[2]>=60000||raw[2]<=this.seen[seat])return;
+    if(!this.host||this.finished||!this.valid(raw)||raw[1]!==seat||raw[2]>=60000||raw[2]<=this.seen[seat])return;
+    if(this.duet&&(this.hold!==-1||this.clock()<this.waitFrame||this.log.length>=10000))return;
     const c=raw.slice(),n=this.sim.frame;
     // A sender can control only its own seat, never rewind an entire match.
     const first=Math.max(1,this.lastAt[seat],n-REWIND+1,this.resetAt);
     c[0]=clamp(c[0],first,Math.max(first,n+6));
+    if(this.duet&&c[0]>DATE_LIMIT)return;
     this.seen[seat]=c[2];this.lastAt[seat]=c[0];
     this.log.push(c);this.sim.put(c);
   }
@@ -95,8 +104,10 @@ class FriendSession {
       this.frozen=this.sim.frame;this.waitFrame=this.frozen;
       this.hold=num;
       this.resetAt=this.frozen+1;
-      for(const a of this.game.actors)if(a.human)this.system(a.id,NET.reset);
+      if(this.duet)this.system(MILK_SEAT,NET.reset);
+      else for(const a of this.game.actors)if(a.human)this.system(a.id,NET.reset);
     }else{
+      if(this.duet&&this.room.seats.some(p=>p&&!p.here))return;
       this.hold=-1;
       this.begin=gamesNow()+950-this.frozen*1000/RATE;
     }
@@ -130,7 +141,7 @@ class FriendSession {
     if(m.total<this.log.length)return;
     for(let i=this.log.length-m.offset;i<m.events.length;i++){
       const c=m.events[i];
-      if(!validCommand(c,true))return this.room.fail('这局的操作记录无法读取，请重新进房。');
+      if(!this.valid(c,true))return this.room.fail('这局的操作记录无法读取，请重新进房。');
       this.log.push(c);
       if(c[1]===this.seat&&c[2]<60000){
         this.pending.delete(c[2]);
@@ -154,7 +165,14 @@ class FriendSession {
     else this.begin+=(base-this.begin)*.13;
     this.frozen=Math.max(0,m.at);
     if(m.hold!==-1)this.waitFrame=this.frozen;
-    if(this.hold!==m.hold){this.ready=false;this.clearStick();}
+    if(this.hold!==m.hold){
+      this.ready=false;this.clearStick();
+      if(this.duet){
+        this.unsent=[];
+        for(const e of this.pending.values())this.sim.drop(e);
+        this.pending.clear();
+      }
+    }
     this.hold=m.hold;
     if(m.final){
       // A final acknowledgement always wins over speculative local actions.

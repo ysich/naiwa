@@ -1,10 +1,17 @@
 // Room lifecycle is independent of the solo game. At the relay only the socket
 // uid identifies a sender. The host binds that uid to one seat and validates
 // each request before updating the lobby or accepting a command.
-const localGear=()=>[profile.wearing.frog,profile.wearing.otter,
-  profile.training.active,profile.training.grades[profile.training.active],readSkates()];
+function localGear(){
+  const gear=[profile.wearing.frog,profile.wearing.otter,
+    profile.training.active,profile.training.grades[profile.training.active],readSkates()];
+  const dish=packedMeal(profile);
+  if(dish)gear.push(dish);
+  return gear;
+}
 const roomErrors={
   full:'四个座位都有人了，请等朋友腾出空位。',
+  pairFull:'奶蛙和小浣熊都有人扮演了。双人约会只能坐两个人。',
+  update:'请大家刷新到最新版本再组队。',
   playing:'这局已经开始了。请等朋友打完这局再加入。',
   closed:'房主已经解散房间。',
   lost:'暂时联系不上房主。请确认房间码，或请朋友重新发邀请。',
@@ -37,10 +44,11 @@ class FriendRoom {
     this.pass=inviteCode(24);
     if(!host)try{this.pass=sessionStorage.getItem('mop/invite/'+code)||this.pass;}catch{}
   }
+  get duet(){return this.mode===DUET;}
   get mine(){return this.seats[onlineSeat(this)];}
   get people(){return this.seats.filter(Boolean);}
   get canBegin(){
-    return this.host&&this.online&&!this.active&&this.people.length>=2&&
+    return this.host&&this.online&&!this.active&&(this.duet?isDuetTable(this.seats,true):this.people.length>=2)&&
       this.people.every(p=>p.here&&!p.post&&(p.num===0||p.ready));
   }
   event(type,...data){if(!this.stop)this.notify(this,type,...data);}
@@ -59,10 +67,10 @@ class FriendRoom {
     if(this.host){
       if(!this.opened&&count>1)return this.fail('房间码碰巧重了，请重新建房。');
       this.owner=this.wire.uid;
-      if(!this.opened)this.seats[0]={num:0,gear:localGear(),ready:true,here:true};
+      if(!this.opened)this.seats[this.duet&&this.chefFirst?CHEF_SEAT:0]={num:0,gear:localGear(),ready:true,here:true};
       this.seats[onlineSeat(this)].uid=this.owner;
       this.online=true;this.opened=true;
-      this.send('host');
+      this.send('host',{duet:this.duet});
       this.publish();
       if(this.active)this.round.flush(true);
     }else this.knock();
@@ -120,19 +128,22 @@ class FriendRoom {
   }
   admit(m,uid){
     if(!checkUniform(m.gear)||typeof m.pass!=='string'||!(/^[A-Z2-9]{24}$/).test(m.pass))return;
+    if(!m.canDuet)return this.send('no',{why:'update'},uid);
     let seat=this.seats.findIndex(p=>p?.pass===m.pass);
     let p=this.seats[seat];
     if(p&&p.here&&p.uid!==uid)return this.send('no',{why:'conflict'},uid);
     if(!p){
+      if(this.duet&&this.people.length>=2)return this.send('no',{why:'pairFull'},uid);
       if(this.active)return this.send('no',{why:'playing'},uid);
       if(this.people.length>=4)return this.send('no',{why:'full'},uid);
       const num=[1,2,3].find(n=>!this.people.some(player=>player.num===n));
       const offset=onlineSeat(this)<2?0:2;
       const order=[2,0,1,3].map(k=>(k+offset)%4);
       const size=i=>this.seats.reduce((n,q,j)=>n+Number(q!=null&&seatTeam(i)===seatTeam(j)),0);
-      seat=order.filter(i=>!this.seats[i]).sort((a,b)=>size(a)-size(b))[0];
+      seat=this.duet?(this.seats[MILK_SEAT]?CHEF_SEAT:MILK_SEAT):
+        order.filter(i=>!this.seats[i]).sort((a,b)=>size(a)-size(b))[0];
       this.seats[seat]=p={num,pass:m.pass,ready:false,gear:m.gear.slice(),post:false};
-    }else if(!p.here&&this.active){
+    }else if(!p.here&&this.active&&!this.duet){
       this.round.system(seat,NET.back);
     }
     if(!this.active&&p.post&&p.received&&m.finished!==this.round?.config.id){
@@ -147,7 +158,16 @@ class FriendRoom {
   remove(seat,quit){
     const p=this.seats[seat];
     if(!p||p.num===0)return;
-    if(this.active){
+    if(this.active&&this.duet){
+      // Never let a bot win by feeding an absent player. Both people must be back to resume.
+      if(quit){
+        this.seats[seat]=null;
+        this.abort();
+        this.event('message','朋友已离开，这局不计成绩。');
+        return;
+      }
+      this.round.pauseBy(p.num,true);
+    }else if(this.active){
       if(p.here)this.round.system(seat,NET.auto);
       if(this.round.hold===p.num)this.round.pauseBy(p.num,false);
       this.event('message',(p.num+1)+'P 离线，电脑代班');
@@ -162,7 +182,7 @@ class FriendRoom {
   receive(m,uid){
     if(this.stop||!this.wire?.uid)return;
     if(this.host){
-      if(m.t==='find'){this.send('host',{},uid);return;}
+      if(m.t==='find'){this.send('host',{duet:this.duet},uid);return;}
       if(m.t==='join'){this.admit(m,uid);return;}
       const seat=this.member(uid);
       if(seat<0)return;
@@ -198,14 +218,14 @@ class FriendRoom {
       if(m.t==='keys'&&Array.isArray(m.events)&&m.events.length<=24){
         for(const c of m.events)r.accept(c,seat);
       }
-      if(m.t==='pause'&&typeof m.value==='boolean'&&now-(p.pauseAt||0)>550){
+      if(m.t==='pause'&&typeof m.value==='boolean'&&now-(p.pauseAt||0)>(this.duet?100:550)){
         p.pauseAt=now;r.pauseBy(p.num,m.value);
       }
       return;
     }
     if(m.t==='host'&&(!this.owner||uid===this.owner||!this.online)){
       this.owner=uid;
-      this.send('join',{gear:localGear(),pass:this.pass,
+      this.send('join',{canDuet:true,gear:localGear(),pass:this.pass,
         finished:this.round?.finished&&!this.returning?this.round.config.id:''},uid);
       this.lastKnock=gamesNow();return;
     }
@@ -214,7 +234,9 @@ class FriendRoom {
     if(m.t==='no')return this.fail(Object.hasOwn(roomErrors,m.why)?roomErrors[m.why]:roomErrors.lost);
     if(m.t==='end')return this.fail(roomErrors.closed);
     if(m.t==='welcome'||m.t==='roster'){
-      if(!validSeats(m.seats)||!VENUE_IDS.includes(m.mode)||!Number.isInteger(m.rev))return;
+      if(!Number.isInteger(m.rev)||!validSeats(m.seats)||
+        (m.mode===DUET?!isDuetTable(m.seats):!VENUE_IDS.includes(m.mode)))return;
+      if(this.opened&&m.mode!==this.mode&&(m.mode===DUET||this.duet))return;
       const first=m.t==='welcome';
       if(first){
         if(!isSeat(m.num)||m.num===0)return;
@@ -247,7 +269,8 @@ class FriendRoom {
     }
     if(m.t==='launch'){
       const c=m.config;
-      if(!validMatch(c)||!c.seats.some(p=>p?.num===this.num))return;
+      if(!validMatch(c)||c.mode!==this.mode||!c.seats.some(p=>p?.num===this.num))return;
+      if(this.duet&&(!isDuetTable(this.seats,true)||!c.seats.every((p,i)=>p?.num===this.seats[i]?.num)))return;
       this.waitingForOwner=false;
       if(this.mine?.post&&!this.active&&this.round?.config.id!==c.id){
         let paid=false;
@@ -304,10 +327,10 @@ class FriendRoom {
     if(!this.host){
       this.send('lobby',{action,value,gear:localGear(),rev:this.revision},this.owner);
     }else if(action==='seat')this.takeSeat(onlineSeat(this),value);
-    else if(action==='swap'){
+    else if(action==='swap'&&(!this.duet||this.people.every(p=>!p.post&&p.here))){
       this.seats=[this.seats[2],this.seats[3],this.seats[0],this.seats[1]];
       this.invalidate();
-    }else if(action==='venue'&&VENUE_IDS.includes(value)&&this.mode!==value){
+    }else if(!this.duet&&action==='venue'&&VENUE_IDS.includes(value)&&this.mode!==value){
       this.mode=value;this.invalidate();
     }
   }
@@ -316,7 +339,7 @@ class FriendRoom {
     this.revision++;this.publish();
   }
   takeSeat(from,to){
-    if(!isSeat(to)||!isSeat(from)||this.seats[to]||!this.seats[from])return;
+    if(this.duet||!isSeat(to)||!isSeat(from)||this.seats[to]||!this.seats[from])return;
     const p=this.seats[from];
     this.seats[to]=p;this.seats[from]=null;
     p.ready=p.num===0;
@@ -352,6 +375,8 @@ class FriendRoom {
   abort(){
     if(!this.host||!this.active)return;
     this.active=false;this.round=null;
+    // Both carried servings were spent on launch. The next ready action refreshes equipment.
+    for(const member of this.people)member.gear=member.gear.slice(0,5);
     this.event('back');this.invalidate();
   }
   fault(error){

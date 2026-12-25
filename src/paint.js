@@ -374,6 +374,13 @@ class ArenaView {
     const ctx=this.ctx;
     if (cancel) return;
     if(g.puck&&stickReady(g,actor)){aimShot(this,g,dir);return;}
+    if(charging&&actor.feast){
+      for(const i of feastCells(actor,dir,big)){
+        const p=point(i),x=this.x(p.x),y=this.y(p.y);
+        box(ctx,x-31,y-31,62,62,8,actor.team===OTTER?'#81eafa81':'#ff914e88','#ac4121',3);
+        spark(ctx,x,y,12,'#fff39c',4,.1,2);
+      }
+    }
     if (charging && actor.team===OTTER) {
       this.swingArea(actor,dir,big);
     } else if (charging) {

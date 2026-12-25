@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const lib=['arena','fields','modes','skills','profile'].map(name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8')).join('\n');
+const lib=['arena','fields','modes','skills','kitchen','profile'].map(name=>fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8')).join('\n');
 const init=vm.runInThisContext('(localStorage)=>{'+lib+';return {Arena,NightArena,SKINS,PROFILE_KEY,profile,saveProfile,loadProfile,rewardMatch,levelOf,pointsIn,feed,develop,equip,performTechnique,techniqueStop,setTechnique,takeBeat,SWAY_BEATS,SWAY_DURATION,LAUNDRY_GOAL,DRUM_LANES,laundryTarget,POOLS,RATE,actorCell,stepPuck,iceMove,toggleSkates,stickReady,PORTALS,techniqueName,trainMatch,gradeBook,VENUE_IDS,TRAIN_JOBS}}');
 const cache=new Map();
 const api=init({setItem:(k,v)=>cache.set(k,v),getItem:k=>cache.get(k)});
