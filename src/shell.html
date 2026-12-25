@@ -5,46 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！</title>
+<title>我刚拖的！V0.3 · 深夜加场</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
 <body>
 <main id="home" class="screen">
   <header class="home-bar">
-    <span class="wordmark"><i></i> 闭店前的最后一班</span>
-    <button class="small gallery-open">个人主页 <span aria-hidden="true">↗</span></button>
+    <span class="wordmark brand"><i></i> 深夜保洁社</span>
+    <nav class="toolbox" aria-label="收藏">
+      <button class="small closet-open"><canvas data-art="roll" width="64" height="64" aria-hidden="true"></canvas>衣柜 <b id="balance">0</b></button>
+      <button class="small badge-open"><canvas data-art="star" width="64" height="64" aria-hidden="true"></canvas>贴纸册 <b id="medals">0/12</b></button>
+      <button class="small gallery-open"><canvas data-art="camera" width="64" height="64" aria-hidden="true"></canvas>个人主页</button>
+    </nav>
   </header>
   <section class="cover" aria-labelledby="game-title">
     <div class="title-row">
       <div class="title-kicker"><span></span> 奶蛙 × 阿拖</div>
       <h1 id="game-title" data-title="我刚拖的！">我刚拖的！</h1>
-      <div class="cover-note"><b>最后一班岗</b><span>单人街机试玩</span></div>
+      <div class="cover-note"><b>深夜加场</b><span>单人街机 · 2 对 2</span></div>
     </div>
     <div class="hero"><img id="cover-art" alt="金黄的奶蛙捧着肚子，蓝工装阿拖举着皮搋子，洗地机在两人中间擦地。"></div>
+    <section class="dispatch" aria-label="选择场地">
+      <div class="map-head"><h2>今晚去哪儿？</h2><button id="shuffle">随机换场</button></div>
+      <div id="map-list" role="group" aria-label="四张地图"></div>
+    </section>
     <div class="cover-start">
-      <p>洗地机刚过去，<br><strong>奶蛙又把地砖喷黄了。</strong></p>
+      <p id="venue-intro" aria-live="polite"></p>
       <div class="cover-choices">
         <button class="primary start" data-side="frog">奶蛙开喷 <span aria-hidden="true">▶</span></button>
         <button class="secondary start" data-side="otter">阿拖清扫 <span aria-hidden="true">▶</span></button>
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 奶蛙原设计 李想</span><span>V0.2 统一操作版</span></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 奶蛙原设计 李想</span><span>V0.3 · 深夜加场</span></footer>
 </main>
 
 <main id="game" class="screen" hidden>
   <header class="game-hud">
     <div class="team team-frog" id="team-frog"><span>奶蛙</span><b id="frog-score">0</b></div>
-    <div class="timer"><span>下次检查</span><strong id="clock">30.0</strong></div>
+    <div class="timer"><span id="timer-title">下次检查</span><strong id="clock">30.0</strong></div>
     <div class="team team-otter" id="team-otter"><b id="otter-score">0</b><span>阿拖</span></div>
     <button class="pause-btn" id="pause" aria-label="暂停" title="暂停 Esc"><i></i><i></i></button>
   </header>
   <section class="stage" aria-label="最后一班岗竞技场">
+    <div id="bulletin" class="bulletin" hidden><b id="arena-name"></b><span id="live-goal"></span></div>
     <div class="canvas-wrap"><canvas id="field" aria-label="100 格地砖，奶蛙与阿拖争夺彩砖">最后一班岗竞技场</canvas></div>
     <div id="check-note" class="check-note" hidden></div>
     <aside id="quick-guide" hidden><p>两边键位一样。点按出短招，蓄满再松手出强招，经过道具架拾取道具。</p><button id="hide-guide" class="small">跳过</button></aside>
     <div class="floor-hud">
-      <div class="tile-number"><span id="painted">0</span><small> / 100 彩砖</small></div>
+      <div class="tile-number"><span id="painted">0</span><small id="counter-suffix"> / 100 彩砖</small></div>
       <div class="floor-meter" role="presentation"><i id="paint-meter"></i><b></b></div>
       <div id="target">再喷 51 格</div>
     </div>
@@ -61,6 +71,7 @@
       <div class="instruction" id="instruction"></div>
     </div>
     <div class="action-pad">
+      <button id="power" class="power-button" hidden aria-label="绝招 R"><span>绝招</span><b id="power-count">50%</b></button>
       <button id="item" class="item-button" aria-label="使用道具">道具</button>
       <button id="action" class="action-button" aria-label="出招，轻点短招，按住蓄力">出招</button>
     </div>
@@ -75,7 +86,7 @@
   <header class="home-bar end-bar">
     <button class="small" id="end-home">‹ 开场</button>
     <span class="wordmark">闭店检查 · 事故现场</span>
-    <button class="small gallery-open">个人主页 <span aria-hidden="true">↗</span></button>
+    <div class="toolbox"><button class="small closet-open">衣柜</button><button class="small gallery-open">个人主页</button></div>
   </header>
   <section class="end-layout">
     <figure class="result-frame"><canvas id="ending-art" width="950" height="887" aria-label="本局结算插画"></canvas><figcaption id="stamp"></figcaption></figure>
@@ -84,9 +95,11 @@
       <h2 id="result-title"></h2>
       <div id="result-score"></div>
       <ol id="check-list"></ol>
+      <div id="salary" class="salary"></div>
       <div class="gag" id="gag">
         <p id="gag-line" aria-live="polite"></p>
         <div id="gag-actions"></div>
+        <div id="take-picker" hidden></div>
       </div>
       <div class="result-actions">
         <button class="primary" id="again">再战 <span>↻</span></button>
@@ -94,9 +107,18 @@
         <button class="small" id="download">下载留影</button>
         <button class="small" id="pin">钉到主页</button>
       </div>
+      <div class="post-actions"><button class="small" id="next-map">换张地图</button><button class="small badge-open" id="choose-badge">给照片贴张贴纸</button></div>
       <p id="save-note" aria-live="polite"></p>
     </div>
   </section>
+</main>
+<main id="encore" class="screen" hidden>
+  <header><button class="small" id="skip-show">回到结算</button><strong id="show-name"></strong><div id="show-time">8.0</div></header>
+  <section id="set-piece">
+    <canvas id="show-canvas" width="950" height="887" aria-label="整蛊加演，按住画面或空格操作" tabindex="0"></canvas>
+    <div class="show-hint"><strong id="show-tip"></strong><b id="show-hits"></b></div>
+  </section>
+  <footer><button class="primary" id="perform">按住出招</button><span>按住画面或空格 · 三连拍自动留影</span></footer>
 </main>
 <script>/* INLINE ASSETS */</script>
 <script>/* INLINE GAME */</script>

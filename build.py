@@ -46,9 +46,9 @@ def build(assets):
     encoding = {name: "data:image/png;base64," + base64.b64encode(image_only(assets[name])).decode("ascii")
                 for name in IMAGES}
     embedded = f"{ASSET_START}\nconst EMBEDDED = {json.dumps(encoding)};\n{ASSET_END}"
-    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "paint.js", "game.js"))
+    program = "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("arena.js", "modes.js", "profile.js", "paint.js", "decor.js", "game.js", "lobby.js", "finale.js"))
     page = (SOURCE / "shell.html").read_text(encoding="utf-8")
-    return (page.replace("/* INLINE CSS */", (SOURCE / "style.css").read_text(encoding="utf-8"))
+    return (page.replace("/* INLINE CSS */", "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("style.css", "festival.css")))
             .replace("/* INLINE ASSETS */", embedded)
             .replace("/* INLINE GAME */", program))
 

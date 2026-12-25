@@ -1,0 +1,131 @@
+// Local, cosmetic-only progress. Saving is optional, including in file:// previews.
+const SKINS={
+  milk:{name:'奶油原味',team:FROG,ink:'#ffda46',accent:'#fff19c',pattern:'dots',cost:0},
+  berry:{name:'草莓牛奶',team:FROG,ink:'#fd78a1',accent:'#ffbdd5',pattern:'heart',cost:3},
+  taro:{name:'黑糖芋圆',team:FROG,ink:'#b394ff',accent:'#e1ceff',pattern:'pearls',cost:3},
+  mint:{name:'薄荷苏打',team:FROG,ink:'#58dcb9',accent:'#b4f5db',pattern:'shine',cost:3},
+  blue:{name:'海盐工装',team:OTTER,ink:'#63c1fc',accent:'#b6eaff',pattern:'dots',cost:0},
+  plum:{name:'葡萄夜班',team:OTTER,ink:'#b589f6',accent:'#edc2ff',pattern:'shine',cost:3},
+  matcha:{name:'抹茶工装',team:OTTER,ink:'#4bcca4',accent:'#bcf0cd',pattern:'pearls',cost:3},
+  citrus:{name:'汽水橘',team:OTTER,ink:'#ff8a44',accent:'#ffcc83',pattern:'heart',cost:3}
+};
+const BADGES=[
+  ['newbie','第一天上班','完成一局','roll','#ffdc59',()=>true],
+  ['clean','我刚拖的','用阿拖获胜','mop','#90dcfa',r=>r.side===OTTER&&r.winner===OTTER],
+  ['splat','憋不住了','用奶蛙获胜','splash','#ffd548',r=>r.side===FROG&&r.winner===FROG],
+  ['master','卡点高手','一局完美蓄力 3 次','star','#fa9daf',r=>r.stats.perfect>=3],
+  ['bubble','澡堂常客','温泉赢一局','baths','#ffa77b',r=>r.mode==='baths'&&r.winner===r.side],
+  ['dance','全场焦点','舞厅赢一局','beat','#cfafff',r=>r.mode==='beat'&&r.winner===r.side],
+  ['courier','纸到必达','亲手送达一卷纸','ticket','#67dfc7',r=>r.stats.deliveries>=1],
+  ['gear','有备而来','一局用两次道具','pail','#8bdbe6',r=>r.stats.items>=2||r.stats.batteries+r.stats.seals>=2],
+  ['electric','电力全开','一局开两次绝招','bolt','#ffda5a',r=>r.stats.special>=2],
+  ['double','换班搭档','两个阵营都玩过','heart','#ff8eb2',(_,p)=>p.sides.frog>0&&p.sides.otter>0],
+  ['show','镜头给我','完成一次整蛊加演','camera','#fe9767',()=>false],
+  ['tour','全城打卡','四张地图都玩过','crown','#ffcc4b',(_,p)=>VENUE_IDS.every(id=>p.plays[id]>0)]
+];
+const PROFILE_KEY='just-mopped-v03/shift';
+const ALBUM_KEY='just-mopped-v03/album';
+const findBadge=id=>BADGES.find(b=>b[0]===id);
+const validSkin=(id,team)=>Object.hasOwn(SKINS,id)&&SKINS[id].team===team;
+function newProfile(){
+  return {rolls:0,matches:0,wins:0,plays:{},sides:{frog:0,otter:0},owned:['milk','blue'],badges:[],
+    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'baths'};
+}
+function safeCount(x){return Number.isSafeInteger(x)&&x>=0?x:0;}
+function loadProfile(){
+  const p=newProfile();
+  try {
+    const saved=JSON.parse(localStorage.getItem(PROFILE_KEY));
+    if(!saved)return p;
+    for (const key of ['rolls','matches','wins'])p[key]=safeCount(saved[key]);
+    for (const id of VENUE_IDS)p.plays[id]=safeCount(saved.plays?.[id]);
+    if(Object.hasOwn(VENUES,saved.map))p.map=saved.map;
+    p.owned=Object.keys(SKINS).filter(id=>!SKINS[id].cost || Array.isArray(saved.owned)&&saved.owned.includes(id));
+    for (const side of [FROG,OTTER]) {
+      p.sides[side]=safeCount(saved.sides?.[side]);
+      if(validSkin(saved.wearing?.[side],side)&&p.owned.includes(saved.wearing[side]))p.wearing[side]=saved.wearing[side];
+    }
+    if(Array.isArray(saved.badges))p.badges=BADGES.map(b=>b[0]).filter(id=>saved.badges.includes(id));
+    if(p.badges.includes(saved.equipped))p.equipped=saved.equipped;
+  }catch{}
+  return p;
+}
+let profilePersistent=true;
+const profile=loadProfile();
+function saveProfile(){
+  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));profilePersistent=true;}
+  catch{profilePersistent=false;}
+  return profilePersistent;
+}
+function chooseSkin(id){
+  if(!Object.hasOwn(SKINS,id))return false;
+  const skin=SKINS[id];
+  if(!profile.owned.includes(id)){
+    if(profile.rolls<skin.cost)return false;
+    profile.rolls-=skin.cost;
+    profile.owned.push(id);
+  }
+  profile.wearing[skin.team]=id;
+  saveProfile();
+  return true;
+}
+function giveSticker(id,record){
+  if(!findBadge(id)||profile.badges.includes(id))return false;
+  profile.badges.push(id);
+  record.newBadges.push(id);
+  return true;
+}
+function rewardMatch(record) {
+  if(record.reward)return;
+  const id=record.mode;
+  const first=!profile.plays[id],won=record.side===record.winner;
+  profile.matches++;profile.sides[record.side]++;
+  profile.plays[id]=(profile.plays[id]||0)+1;
+  if(won)profile.wins++;
+  record.reward=1+Number(won)+Number(first);
+  record.newMap=first;
+  profile.rolls+=record.reward;
+  record.newBadges=[];
+  for(const [id,,,,,test] of BADGES)if(test(record,profile))giveSticker(id,record);
+  record.badge=profile.equipped||record.newBadges.at(-1)||profile.badges[0];
+  saveProfile();
+}
+const atlasCache=new Map();
+function atlasFor(team,id){
+  const art=ART[team];
+  if(!art?.naturalWidth||!validSkin(id,team)||!SKINS[id].cost)return art;
+  if(atlasCache.has(id))return atlasCache.get(id);
+  const c=document.createElement('canvas');
+  c.width=art.naturalWidth;c.height=art.naturalHeight;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(art,0,0);
+  const pix=ctx.getImageData(0,0,c.width,c.height);
+  const values=pix.data;
+  const target=SKINS[id].ink.match(/[0-9a-f]{2}/gi).map(n=>parseInt(n,16));
+  // Palette the yellow coat or blue uniform. Leave eye, outline and skin highlights intact.
+  for(let k=0;k<values.length;k+=4){
+    if(!values[k+3])continue;
+    const r=values[k],g=values[k+1],b=values[k+2];
+    const coat=team===FROG?(r>125&&g>98&&r>=g*.94&&g>b+33&&g>r*.64)
+                            :(b>90&&b>r+36&&b>g+20&&g>39);
+    if(!coat)continue;
+    const intensity=team===FROG?(r+g)/453:Math.min(1.1,(b*.82+g*.18)/201);
+    const snow=team===FROG?Math.min(.77,Math.max(0,b-47)/203):Math.max(0,g-150)/133;
+    for(let j=0;j<3;j++)values[k+j]=Math.min(255,(target[j]*(1-snow)+255*snow)*intensity);
+  }
+  ctx.putImageData(pix,0,0);
+  if(atlasCache.size>4)atlasCache.delete(atlasCache.keys().next().value);
+  atlasCache.set(id,c);
+  return c;
+}
+function applyOutfits(g) {
+  g.wearing={...profile.wearing};
+  g.actors[0].skin=g.wearing.frog;
+  g.actors[1].skin=g.wearing.frog==='berry'?'milk':'berry';
+  g.actors[1].name=g.wearing.frog==='berry'?'奶黄':'莓莓';
+  g.actors[2].skin=g.wearing.otter;
+  g.actors[3].skin='blue';
+  g.colors=g.actors.map(a=>SKINS[a.skin].ink);
+  g.actors.forEach(a=>atlasFor(a.team,a.skin));
+}
+function currentInk(g,idx){return g.colors?.[idx-1]||COLOR[idx]||'#ffdc50';}

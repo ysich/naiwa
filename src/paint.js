@@ -45,9 +45,9 @@ function label(ctx, value,x,y,size,color=INK,align='center') {
   ctx.fillText(value,x,y);
 }
 
-function sprite(ctx,team,frame,x,bottom,scale,flip=1,angle=0,opacity=1) {
-  const art=ART[team];
-  if (!art?.naturalWidth) return;
+function sprite(ctx,team,frame,x,bottom,scale,flip=1,angle=0,opacity=1,skin=null) {
+  const art=skin?atlasFor(team,skin):ART[team];
+  if (!(art?.naturalWidth||art?.width)) return;
   const [sx,sy,sw,sh]=(team===FROG?FROG_FRAMES:OTTER_FRAMES)[frame];
   ctx.save();
   ctx.globalAlpha=opacity;
@@ -135,9 +135,10 @@ class ArenaView {
     this.room.width=w; this.room.height=h;
     const room=this.room.getContext('2d');
     const floor=room.createLinearGradient(0,0,0,h);
-    floor.addColorStop(0,'#83d8bc');
-    floor.addColorStop(.59,'#c6efce');
-    floor.addColorStop(1,'#9ddcca');
+    const v=venueOf(this.mode);
+    floor.addColorStop(0,v.walls[0]);
+    floor.addColorStop(.59,v.walls[1]);
+    floor.addColorStop(1,v.walls[2]);
     box(room,3,4,w-6,h-9,23,floor,INK,6);
     room.save();
     room.beginPath();room.roundRect(7,8,w-14,h-17,19);room.clip();
@@ -151,14 +152,17 @@ class ArenaView {
     box(room,left-7,top-7,714,714,12,'#60b6a3',INK,4);
     for (let y=0;y<10;y++) {
       for (let x=0;x<10;x++) {
-        const pale=(x+y)%2?'#f5f7e9':'#fffaf0';
+        const pale=v.tile[(x+y)%2];
         box(room,this.x(x)+.5,this.y(y)+.5,69,69,2,pale,'#4a8394',1.2);
         box(room,this.x(x)+4,this.y(y)+4,61,4,2,'#ffffffa6');
       }
     }
-    if (this.detail) this.fixtures(room);
+    if (this.detail) {
+      if(!this.mode||this.mode==='classic') this.fixtures(room);
+      else venueProps(room,this);
+    }
     box(room,left+190,14,320,28,6,'#e5f4c8',INK,2.5);
-    label(room,'‹   最 后 一 班 岗   ›',left+350,29,18);
+    label(room,'‹   '+[...v.name].join(' ')+'   ›',left+350,29,18);
     for (let corner=0;corner<2;corner++) {
       const px=corner?left+690:left+10;
       for (let i=0;i<3;i++) oval(room,px+(corner?-1:1)*i*10,33-i*4,3.6,3.6,'#f9ef9b',INK,1);
@@ -222,14 +226,17 @@ class ArenaView {
         ctx.bezierCurveTo(x+25,y-7,x+36,y+9,x+28,y+27);
         ctx.bezierCurveTo(x+7,y+30,x-4,y+20+wobble,x-28,y+28);
         ctx.bezierCurveTo(x-30,y+14,x-20,y-3,x-29,y-26);
-        ctx.fillStyle=COLOR[tile.color];ctx.fill();
+        ctx.fillStyle=currentInk(g,tile.color);ctx.fill();
         ctx.strokeStyle=tile.color===1?'#916420a8':'#ad3662a0';ctx.lineWidth=1.3;ctx.stroke();
         ctx.fillStyle=this.inkPattern;ctx.fill();
         oval(ctx,x-14,y-16,5,2.4,'#fffceaa8');
         oval(ctx,x+18,y+15,3,2.7,'#fffcee83');
-        if (tile.color===2) {
-          ctx.fillStyle='#fce8ddaf';ctx.font='900 15px sans-serif';ctx.fillText('♥',x-4,y+7);
+        const style=SKINS[g.actors[tile.color-1].skin]?.pattern;
+        if (style==='heart') label(ctx,'♥',x,y+2,18,'#ffeff2d9');
+        if (style==='pearls') {
+          for(const [dx,dy] of [[0,5],[8,-2],[-7,-4]])oval(ctx,x+dx,y+dy,4,4,'#614374ab');
         }
+        if (style==='shine') spark(ctx,x,y,10,'#f1fff2',4,.15,0);
         const age=g.t-tile.ink;
         if (age<.42) {
           ctx.save();ctx.globalAlpha=(1-age/.42)*.48;
@@ -240,8 +247,9 @@ class ArenaView {
       const flash=g.t-tile.wash;
       if (flash<.38) {
         ctx.save();ctx.globalAlpha=1-flash/.38;
-        box(ctx,x-33,y-33,66,66,6,'#edffffbb','#8edbfa',2);
-        label(ctx,'✦',x-11,y-7,26,'#f9ffff');
+        const wash=SKINS[g.actors[2].skin]?.accent||'#8edbfa';
+        box(ctx,x-33,y-33,66,66,6,wash+'be',wash,2);
+        label(ctx,g.actors[2].skin==='citrus'?'♥':'✦',x-11,y-7,26,'#f9ffff');
         ctx.restore();
       }
     }
@@ -249,6 +257,7 @@ class ArenaView {
 
   route(g) {
     const ctx=this.ctx;
+    if(g.route){nightPath(this,g);return;}
     for (const [i,step] of g.futureSteps(g.boosted?8:4).entries()) {
       ctx.save();
       ctx.globalAlpha=.69-i*.045;
@@ -259,7 +268,7 @@ class ArenaView {
       arrow(ctx,x+35,y+70,12,step.y%4?Math.PI:0,'#78cddd',null);
       ctx.restore();
     }
-    if (g.player.item==='battery' && !g.boosted) {
+    if (g.player.team===OTTER && g.player.item==='battery' && !g.boosted) {
       for (const step of g.futureSteps(12).slice(6)) {
         for (let row=0;row<2;row++) {
           const y=step.y+row;
@@ -285,7 +294,7 @@ class ArenaView {
         const x=this.x(jet.x+dx*forward-dy*sideways);
         const y=this.y(jet.y+dy*forward+dx*sideways)-7-36*phase*(1-phase);
         const r=(4+i%5)*(1-phase*.64);
-        oval(ctx,x,y,r*1.3,r*.77,COLOR[jet.color],INK,1);
+        oval(ctx,x,y,r*1.3,r*.77,currentInk(g,jet.color),INK,1);
         if (i%3===0) oval(ctx,x-r*.2,y-r*.17,r*.4,r*.23,'#fff9d7');
       }
       ctx.restore();
@@ -315,7 +324,8 @@ class ArenaView {
       box(this.ctx,x-21,y-20,42,50,9,'#376c81',INK,2.2);
       box(this.ctx,x-20,y-24,40,48,8,'#eef5c9',INK,2.2);
       if (g.t>=rack.ready[g.side]) {
-        sprite(this.ctx,OTTER,rack.item==='battery'?5:6,x,y+17,.1,1,Math.sin(g.t*3)*.06);
+        if(rack.label)graphic(this.ctx,rack.item,x,y,39,Math.sin(g.t*3)*.06);
+        else sprite(this.ctx,OTTER,rack.item==='battery'?5:6,x,y+17,.1,1,Math.sin(g.t*3)*.06);
       } else {
         label(this.ctx,Math.ceil(rack.ready[g.side]-g.t)+'秒',x,y-1,13);
       }
@@ -407,7 +417,7 @@ class ArenaView {
       else if (actor.surprise>g.t || actor.reaction>g.t) frame=3;
       if (actor.charge) { frame=0; jitter=Math.sin(g.t*73)*2.6; }
     }
-    const ring=actor.id===0?'#ffe45d':actor.id===1?'#fb80ab':actor.id===2?'#75d8f8':'#b2c6ff';
+    const ring=g.colors?.[actor.id]||['#ffe45d','#fb80ab','#75d8f8','#b2c6ff'][actor.id];
     shade(ctx,x,y+5,36+height*.12,15,.42-height*.004);
     oval(ctx,x,y+1,24,10,ring+'88',INK,2.2);
     oval(ctx,x,y+1,20,6,null,ring,3);
@@ -420,13 +430,36 @@ class ArenaView {
     }
     if (actor.guard>g.t) oval(ctx,x,y-28,30,40,'#aff5da33','#258b7ca9',3);
     const flip=team===OTTER && frame!==2 ? -actor.face : actor.face;
-    sprite(ctx,team,frame,x+jitter,y+1-height,team===FROG?.216:.207,flip,angle);
+    if(actor.flashUntil>g.t) {
+      const radius=50+Math.sin(g.t*16)*6;
+      oval(ctx,x,y,radius,radius*.65,ring+'50',INK,2);
+      for(let i=0;i<5;i++)spark(ctx,x+Math.cos(g.t*7+i*1.257)*radius,y+Math.sin(g.t*7+i*1.257)*radius*.65,8,ring,4,g.t);
+    }
+    sprite(ctx,team,frame,x+jitter,y+1-height,team===FROG?.216:.207,flip,angle,1,actor.skin);
     if (actor.id===1 || actor.id===3) {
       box(ctx,x+14,y-19-height,15,14,4,ring,INK,1.4);
       label(ctx,actor.id===1?'★':'Ⅱ',x+21.5,y-11.5-height,10);
     }
+    this.labels.push({actor,x,y,height});
+  }
+
+  actorTag(g,{actor,x,y,height}) {
+    const ctx=this.ctx,team=actor.team;
+    const ring=g.colors?.[actor.id]||'#ffe45d';
     const title=g.player===actor?'我':actor.name;
-    const tagY=y-94-height;
+    let tagY=Math.max(22,y-94-height);
+    const player=g.player===actor,carrier=g.rollActor===actor;
+    // Keep the player and the parcel readable at the goal line.
+    if(!player&&!carrier&&this.labels.some(tag=>tag.actor!==actor&&
+        Math.abs(tag.x-x)<45&&Math.abs(tag.y-y)<31&&
+        (tag.actor===g.player||tag.actor===g.rollActor||tag.actor.id<actor.id)))return;
+    if(carrier&&!player) {
+      const me=this.labels.find(tag=>tag.actor===g.player);
+      if(me&&Math.abs(me.x-x)<78&&Math.abs(me.y-y)<57){
+        const otherY=Math.max(22,me.y-94-me.height);
+        tagY=otherY>62?otherY-42:otherY+41;
+      }
+    }
     const size=g.player===actor?20:13;
     const width=g.player===actor?31:43;
     box(ctx,x-width/2,tagY-12,width,24,6,g.player===actor?INK:ring,INK,2);
@@ -435,12 +468,50 @@ class ArenaView {
       ctx.beginPath();ctx.moveTo(x-5,tagY+10);ctx.lineTo(x+5,tagY+10);ctx.lineTo(x,tagY+18);
       ctx.closePath();ctx.fillStyle=INK;ctx.fill();
     }
+    if(g.rollActor===actor) {
+      graphic(ctx,'roll',x+(x>this.x(8.8)?-33:33),Math.max(24,tagY+Math.sin(g.t*8)*4),51,.14);
+    }
     if (actor.charge) {
       const progress=g.chargeLevel(actor);
       box(ctx,x-24,tagY-22,48,7,3,'#fffbd9',INK,1.5);
       if (progress>0) box(ctx,x-23,tagY-21,46*progress,5,progress*2,progress===1?'#f4789e':'#f8bd3f');
     }
     if (g.player===actor && team===FROG && g.t<actor.ban) label(ctx,'×',x+23,tagY,20,'#aa264e');
+  }
+
+  speech(g) {
+    const ctx=this.ctx;
+    // Reserve actors' faces and key labels. Place speech by the speaker, in the nearest free space.
+    const blocks=this.labels.map(({x,y,height,actor})=>({
+      x,y:y-height-51,w:actor===g.rollActor?71:37,h:actor===g.rollActor?96:68
+    }));
+    if(g.parcel&&!g.rollActor)blocks.push({x:this.x(g.parcel.x),y:this.y(g.parcel.y)-10,w:54,h:42});
+    let count=0;
+    for(let i=g.events.length-1;i>=0&&count<4;i--){
+      const event=g.events[i],age=g.t-event.t;
+      const width=event.text.length*16+13,w=width/2+6;
+      const x=this.x(event.x),y=this.y(event.y)-age*32;
+      const dx=w+43;
+      const choices=[[dx,-50],[-dx,-50],[0,-148],[dx,-101],[-dx,-101],[0,45],[dx,13],[-dx,13],[0,-187]];
+      const last=this.speechSlots.get(event);
+      if(last)choices.unshift(last);
+      const slot=choices.find(([u,v])=>{
+        const X=x+u,Y=y+v;
+        return X>=w&&X<=this.width-w&&Y>=26&&Y<=this.height-29&&
+          !blocks.some(r=>Math.abs(X-r.x)<r.w+w&&Math.abs(Y-r.y)<r.h+19);
+      });
+      if(!slot)continue;
+      this.speechSlots.set(event,slot);
+      const [u,v]=slot;
+      blocks.push({x:x+u,y:y+v,w,h:16});
+      ctx.save();
+      ctx.translate(x+u,y+v);ctx.rotate(-.065);
+      ctx.globalAlpha=clamp((1.25-age)*3,0,1);
+      box(ctx,-width/2,-13,width,26,8,PING[event.tone],INK,2.2);
+      label(ctx,event.text,0,1,15);
+      ctx.restore();
+      count++;
+    }
   }
 
   robot(g, pos) {
@@ -467,29 +538,29 @@ class ArenaView {
     ctx.clearRect(0,0,this.width,this.height);
     ctx.drawImage(this.room,0,0);
     this.drawPaint(g);
-    this.spray(g);
     this.route(g);
+    if(g.route)drawVenue(this,g);
+    this.spray(g);
     this.portals(g);
     this.supplies(g);
     this.preview(g,aim,cancel);
     const robot=g.routePosition();
-    const ordered=[...g.actors,robot].sort((a,b)=>a.y-b.y);
+    const twin=g.activeEffect==='twins'?g.routePosition(25):null;
+    this.labels=[];
+    this.speechSlots??=new WeakMap();
+    const ordered=[...g.actors,robot,...(twin?[twin]:[])].sort((a,b)=>a.y-b.y);
+    // Avoid hiding the player behind teammates in a scrum.
+    if(ordered.some(p=>p!==g.player&&Math.abs(p.x-g.player.x)<.64&&Math.abs(p.y-g.player.y)<.8)){
+      ordered.push(...ordered.splice(ordered.indexOf(g.player),1));
+    }
     for(const actor of ordered) {
-      if (actor===robot) this.robot(g,robot);
+      if (actor===robot||actor===twin) this.robot(g,actor);
       else this.actor(g,actor);
     }
-    for (const event of g.events) {
-      const age=g.t-event.t;
-      const x=clamp(this.x(event.x),48,this.width-48);
-      const y=clamp(this.y(event.y)-44-age*48,37,this.height-74);
-      ctx.save();
-      ctx.translate(x,y);ctx.rotate(-.08);
-      ctx.globalAlpha=clamp((1.25-age)*3,0,1);
-      const width=event.text.length*16+13;
-      box(ctx,-width/2,-13,width,26,8,PING[event.tone],INK,2.2);
-      label(ctx,event.text,0,1,15);
-      ctx.restore();
-    }
+    if(g.route)drawAir(this,g);
+    this.labels.sort((a,b)=>Number(a.actor===g.player)-Number(b.actor===g.player));
+    for(const tag of this.labels)this.actorTag(g,tag);
+    this.speech(g);
     if (g.marks.length) {
       const age=g.t-g.marks.at(-1).at;
       if (age<.35) {

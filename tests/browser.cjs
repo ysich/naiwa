@@ -57,7 +57,7 @@ async function screenshot(name) {
 }
 
 async function viewport(width,height,mobile) {
-  await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:mobile?2:1,mobile});
+  await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:mobile&&!['--layouts','--festival','--stress'].some(option=>process.argv.includes(option))?2:1,mobile});
   await cdp('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:5});
   await until('innerWidth==='+width+' && innerHeight==='+height);
 }
@@ -70,7 +70,7 @@ const aimPoint=(dx,dy)=>evaluate(`(()=>{const r=ui.field.getBoundingClientRect()
 const mouse=(type,point,button='left',buttons=type==='mousePressed'?1:0)=>
   cdp('Input.dispatchMouseEvent',{type,...point,button,buttons,clickCount:type==='mouseMoved'?0:1});
 const touch=(type,points=[])=>cdp('Input.dispatchTouchEvent',{type,touchPoints:points});
-const keys={Space:[' ',32],KeyQ:['q',81],KeyD:['d',68],KeyE:['e',69],Escape:['Escape',27]};
+const keys={KeyR:['r',82],Space:[' ',32],KeyQ:['q',81],KeyD:['d',68],KeyE:['e',69],Escape:['Escape',27]};
 const key=(type,code)=>cdp('Input.dispatchKeyEvent',{
   type,key:keys[code][0],code,windowsVirtualKeyCode:keys[code][1]
 });
@@ -316,8 +316,22 @@ async function ending(side) {
   })()`);
   await until('screen==="ending" && result.winner==="'+side+'"');
   await click('#gag-actions button',false);
+  await until('screen==="encore" && !show.running');
+  await screenshot('show-start-'+side);
+  await key('rawKeyDown','Space');
+  await until('show.t>2');
+  await screenshot('show-live-'+side);
+  if(side==='otter') {
+    await key('keyUp','Space');
+    await until('show.t>3');
+    await key('rawKeyDown','Space');
+  }
+  await until('screen==="ending" && result.sequence.length===3',11000);
+  await key('keyUp','Space');
+  await click('[data-take="1"]',false);
+  await until('result.take===1');
   await screenshot('ending-'+side);
-  checks['ending-'+side]=await evaluate('({checks:result.marks,score:result.score,pose:result.pose})');
+  checks['ending-'+side]=await evaluate('({checks:result.marks,score:result.score,captures:result.sequence.length,hits:result.sequence.at(-1).hits})');
 }
 
 async function run() {
@@ -349,6 +363,20 @@ async function run() {
   await until('typeof ART!=="undefined" && Object.values(ART).length===4 && Object.values(ART).every(img=>img.naturalWidth===1774)');
   await viewport(1440,900,false);
   await screenshot('cover');
+  if (process.argv.includes('--tour')){
+    await require('./tour.cjs')({assert,ev:evaluate,click,viewport,screenshot,sleep,until,checks,errors});
+    assert.deepEqual(errors,[]);
+    if (url.startsWith('file:'))assert.deepEqual(requests,[]);
+    fs.writeFileSync(path.join(evidence,'tour.json'),JSON.stringify({checks,requests,errors},null,2)+'\n');
+    return;
+  }
+  if (['--layouts','--festival','--stress'].some(option=>process.argv.includes(option))) {
+    await require('./festival.cjs')({assert,evaluate,cdp,viewport,mouse,touch,center,screenshot,click,press,key,until,errors,requests,checks,sleep});
+    assert.deepEqual(errors,[]);
+    if (url.startsWith('file:'))assert.deepEqual(requests,[]);
+    fs.writeFileSync(path.join(evidence,process.argv.includes('--layouts')?'layouts.json':process.argv.includes('--stress')?'stress.json':'festival.json'),JSON.stringify({checks,requests,errors},null,2)+'\n');
+    return;
+  }
   if (process.argv.includes('--http-smoke')) {
     for(const side of ['frog','otter']) {
       await click('.start[data-side="'+side+'"]',false);

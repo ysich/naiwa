@@ -297,14 +297,14 @@ class Arena {
     }
     const length = Math.hypot(x,y);
     if (!length) return;
-    const speed = (actor.team===FROG ? 3.28 : 3.67)*(actor.charge ? .47 : 1);
+    const speed = (actor.team===FROG ? 3.28 : 3.67)*(actor.charge ? .47 : 1)*(this.moveFactor?.(actor)??1);
     actor.x=clamp(actor.x+x/Math.max(1,length)*speed/RATE,-.36,10.36);
     actor.y=clamp(actor.y+y/Math.max(1,length)*speed/RATE,.2,9.8);
     actor.moving=true;
     actor.walk+=speed/RATE;
     if (!actor.charge && this.t>=actor.strike) this.aim(actor,direction(x,y));
     const entry=PORTALS.findIndex(portal=>distance(actor,portal)<.43);
-    if (actor.warpReady<=this.t && entry>=0) {
+    if (actor.warpReady<=this.t && entry>=0 && this.parcel?.holder!==actor.id) {
       this.cancel(actor);
       actor.warp={exit:1-entry,until:this.t+.8};
       actor.warpReady=this.t+8;
@@ -390,7 +390,7 @@ class Arena {
     if (threat && ready && distance(actor,threat)<(this.side===FROG?1.93:2.45)) {
       this.strike(actor,direction(threat.x-actor.x,threat.y-actor.y));
     }
-    const batteryPath=this.futureSteps(10).slice(4).reduce((count,step)=>count+Number(!!this.board[step.y*10+step.x].color)+Number(!!this.board[(step.y+1)*10+step.x].color),0);
+    const batteryPath=this.futureSteps(10).slice(4).reduce((count,step)=>count+(step.indices||[step.y*10+step.x,(step.y+1)*10+step.x]).filter(i=>this.board[i].color).length,0);
     const nearCheck=this.nextMark-this.t<2.85;
     if (actor.item==='battery' && !this.boosted && this.painted>=52 && batteryPath>=5 && nearCheck) this.useItem(actor);
     if (actor.item==='seal' && nearest && distance(actor,nearest)<1.45) {
@@ -422,7 +422,7 @@ class Arena {
       if (rack) {
         actor.item=rack.item;
         rack.ready[actor.team]=this.t+12;
-        this.emit(rack.item==='battery'?'电池入手！':'止喷贴入手！',actor.x,actor.y,'blue');
+        this.emit((rack.label|| (rack.item==='battery'?'电池':'止喷贴'))+'入手！',actor.x,actor.y,'blue');
       }
     }
     if (actor.team===FROG && this.t>=actor.immune) {
@@ -434,10 +434,19 @@ class Arena {
     }
   }
 
+  evaluateGoal() {
+    if (this.tick!==this.nextMark*RATE) return;
+    const team=this.painted>=51?FROG:OTTER;
+    this.score[team]++;
+    this.marks.push({at:this.t,painted:this.painted,team});
+    if (this.score[team]===2) this.winner=team;
+  }
+
   step() {
     if (this.winner) return;
     this.t=++this.tick/RATE;
     this.paintQueue=[];
+    this.beforeMoves?.();
     this.events=this.events.filter(event=>event.t>this.t-1.25);
     this.splatters=this.splatters.filter(splatter=>splatter.t>this.t-.49);
     this.traps=this.traps.filter(trap=>trap.until>this.t);
@@ -465,14 +474,16 @@ class Arena {
         this.board[index].ink=this.t;
       }
       actor.stats.paint+=newlyPainted;
+      this.afterSpray?.(actor,cells,big,newlyPainted);
       this.painted+=newlyPainted;
       this.emit(big?'哈哈哈哈！':'噗嗤！',actor.x,actor.y,actor.id?'pink':'yellow');
     }
+    this.beforeSweep?.();
     const previous=Math.floor(this.beat/30);
     this.beat+=this.boosted?2:1;
     if (Math.floor(this.beat/30)>previous) {
-      const step=ROUTE[previous%50];
-      const indices=[step.y*10+step.x,(step.y+1)*10+step.x];
+      const step=(this.route||ROUTE)[previous%50];
+      const indices=step.indices||[step.y*10+step.x,(step.y+1)*10+step.x];
       let erased=0;
       for (const index of indices) {
         if (this.board[index].color) erased++;
@@ -484,11 +495,6 @@ class Arena {
       if (erased && this.tick%120<2) this.emit('我刚拖的！',step.x+.5,step.y+1,'mint');
       if (erased && distance(this.routePosition(),this.actors[2])<2) this.actors[2].surprise=this.t+.21;
     }
-    if (this.tick===this.nextMark*RATE) {
-      const team=this.painted>=51?FROG:OTTER;
-      this.score[team]++;
-      this.marks.push({at:this.t,painted:this.painted,team});
-      if (this.score[team]===2) this.winner=team;
-    }
+    this.evaluateGoal();
   }
 }
