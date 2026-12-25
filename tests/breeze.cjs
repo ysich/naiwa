@@ -54,7 +54,7 @@ const report={mode,url,errors:[],network:[]};
     await p.goto(url+'#breeze',{timeout:160000});
     await wait(()=>screen==='breeze'&&breeze.round?.phase==='ready');
     assert.equal(await ev(()=>records.length),0);
-    assert.equal(await ev(()=>document.title.includes('V0.8')),true);
+    assert.equal(await ev(()=>document.title.includes('V0.8.1')),true);
     await snap('open');
     const before=await ev(()=>{
       profile.pantry.stock.rings=3;profile.pantry.packed='rings';saveProfile();

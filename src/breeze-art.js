@@ -209,17 +209,15 @@ function pierBody(c,skin,laugh,pulse,age,blink=false){
 function sparkleGlint(c,x,y,r){
   spark(c,x,y,r+1,'#fff7d4',4,0,0);
 }
-function pierLeg(c,left,angle){
-  c.save();c.translate(left?-40:40,-16);c.rotate(angle);
-  const k=(PIER_LEG+16)/(left?1200:1187);
-  c.scale(k,k);
-  const prop=BREEZE_ART.pumps;
-  if(left)c.drawImage(prop,41,29,266,1204,-157,0,266,1204);
-  else{
-    c.beginPath();c.moveTo(-150,0);c.lineTo(139,0);c.lineTo(139,1021);
-    c.lineTo(193,1047);c.lineTo(193,1200);c.lineTo(-150,1200);c.closePath();c.clip();
-    c.drawImage(prop,392,26,343,1198,-150,0,343,1198);
-  }
+// One matched illustration from thigh to toe. The heel spacing, knee direction
+// and proportions never change, even halfway through a somersault.
+const PIER_PAIR={width:624,height:1536,center:307,hip:114,sole:1506};
+const PIER_SUPPORT=[[38,60],[173,22],[459,22],[575,62],[569,1470],[558,1492],
+                    [536,1500],[260,1506],[204,1500],[118,1478],[77,1324]];
+function pierLegs(c,curl,lift){
+  const pair=PIER_PAIR,k=PIER_LEG/(pair.sole-pair.hip);
+  c.save();c.translate(0,-lift);c.rotate(curl);c.scale(k,k);
+  c.drawImage(BREEZE_ART.pumps,0,0,pair.width,pair.height,-pair.center,-pair.hip,pair.width,pair.height);
   c.restore();
 }
 function pierBadge(canvas,id){
@@ -236,9 +234,10 @@ function pierPose(w,time,still,postcard,skin){
   const roll=still?0:breezeEase(laugh,.71,1.02)*(1-breezeEase(laugh,3.13,3.72));
   const turn=still?0:breezeEase(laugh,.68,3.57);
   const smile=laugh>.215&&laugh<3.59;
-  const a=-turn*4*Math.PI+(still?0:smile?-.104*pulse-.07*(1-roll):0);
-  const l=roll*(-.28-.31*Math.sin(laugh*9.4))+.065*poseBack;
-  const r=roll*(-1.09+.34*Math.sin(laugh*9.4))-.33*poseBack;
+  const a=-turn*4*Math.PI;
+  // Laugh from the shoulders while standing. Tuck both legs together on takeoff.
+  const lean=smile&&!still?-(.045+.07*pulse)*(1-roll):0;
+  const curl=-roll*(.5+.066*Math.sin(turn*4*Math.PI)),lift=46*roll;
   const close=Math.min(1.54-.115*(1-wide),Math.max(1.27,w/307));
   let z=close-(close-.808)*enter;
   if(w<760&&!postcard)z-=poseBack*(skin==='mint'?.079:skin==='peach'?.042:0);
@@ -247,12 +246,13 @@ function pierPose(w,time,still,postcard,skin){
   const sin=Math.sin(a),cos=Math.cos(a);
   const head=-196,top=head*cos+69,seat=-56*cos+104;
   let low=Math.max(top,seat),lo=Math.min(-sin*head-74,sin*56-122),hi=Math.max(-sin*head+74,sin*56+122);
-  for(const [dx,angle,toe] of [[-40,l,-44],[40,r,51]]){
-    const b=a+angle,s=Math.sin(b),q=Math.cos(b),hx=dx*cos+16*sin,hy=dx*sin-16*cos;
-    for(const [x,y,rad] of [[toe,447,21],[0,410,27],[0,200,37],[-toe*.35,446,8]]){
-      low=Math.max(low,hy+s*x+q*y+rad);
-      lo=Math.min(lo,hx+q*x-s*y-rad);hi=Math.max(hi,hx+q*x-s*y+rad);
-    }
+  const b=a+curl,s=Math.sin(b),q=Math.cos(b),hx=lift*sin,hy=-lift*cos;
+  // Points on the two shoes and the outer silhouette, in the original sprite.
+  const k=PIER_LEG/(PIER_PAIR.sole-PIER_PAIR.hip);
+  for(const [px,py] of PIER_SUPPORT){
+    const x=(px-PIER_PAIR.center)*k,y=(py-PIER_PAIR.hip)*k;
+    low=Math.max(low,hy+s*x+q*y);
+    lo=Math.min(lo,hx+q*x-s*y);hi=Math.max(hi,hx+q*x-s*y);
   }
   const zoom=Math.min(.766,(w-44)/763);
   z+=(zoom-z)*roll;
@@ -261,7 +261,7 @@ function pierPose(w,time,still,postcard,skin){
   const pad=Math.min(23,w*.04);
   x=clamp(x,pad-z*lo,w-pad-z*hi);
   if(still||postcard)x=center0+(center1-center0)*enter;
-  return {x,y:floor-z*low,z,l,r,a,roll,pulse,smile,laugh,enter,poseBack};
+  return {x,y:floor-z*low,z,curl,lift,lean,a,roll,pulse,smile,laugh,enter,poseBack};
 }
 function pierWords(c,w,pose,skin,age,postcard){
   const {x,y,z,roll,pulse,laugh,smile,poseBack}=pose;
@@ -303,19 +303,15 @@ function drawPier(canvas,round,postcard=false,poster=false){
   const wind=round.wind*(1-breezeEase(t,0,.6));
   const pose=pierPose(w,t,still,postcard,round.skin);
   if(poster)pose.y-=84;
-  // An impatient little kick timed to the gust, hinged at the hip.
-  if(t<0&&!still&&!poster){
-    const tap=Math.max(0,Math.sin(age*4.4))**3;
-    pose.r-=.046*tap*(.2+wind)+.05*wind;
-  }
-  const {x,y,z,l,r,a,roll,pulse,smile,laugh,enter}=pose;
+  const {x,y,z,curl,lift,lean,a,roll,pulse,smile,laugh,enter}=pose;
   c.save();c.scale(ratio,ratio);c.lineCap='round';c.lineJoin='round';
   pierBackground(c,w,age);
   pierPetals(c,w,age,wind,spin,false);
-  shade(c,x,PIER_DECK-(poster?86:2),(129+roll*82)*z,24*z,.5);
-  if(!roll)for(const [hip,angle,toe] of [[-40,l,-30],[40,r,38]]){
-    const foot=x+z*(hip+Math.cos(angle)*toe-Math.sin(angle)*455);
-    shade(c,foot,PIER_DECK-(poster?82:0),45*z,10*z,.26);
+  const deck=PIER_DECK-(poster?84:0);
+  shade(c,x,deck-5,(117+roll*83)*z,23*z,.44);
+  if(roll<.5)for(const dx of [-58,13]){
+    shade(c,x+dx*z,deck-9*z,19*z,6*z,.28*(1-2*roll));
+    shade(c,x+(dx+38)*z,deck-1.5*z,36*z,7*z,.32*(1-2*roll));
   }
   if(t<0||enter<1){
     for(let k=0;k<4;k++){
@@ -326,8 +322,12 @@ function drawPier(canvas,round,postcard=false,poster=false){
     }
   }
   c.save();c.translate(x,y);c.scale(z,z);c.rotate(a);
-  pierLeg(c,false,r);pierLeg(c,true,l);
-  if(t>=0)pierBody(c,round.skin,smile,pulse,age,!still&&laugh>-1.05&&laugh<-.92);
+  pierLegs(c,curl,lift);
+  if(t>=0){
+    c.save();c.rotate(lean);
+    pierBody(c,round.skin,smile,pulse,age,!still&&laugh>-1.05&&laugh<-.92);
+    c.restore();
+  }
   if(t<.56){c.translate(0,-PIER_HIP);summerSkirt(c,round.power,age,t);}
   c.restore();
   if(t<BREEZE_LIFT){
