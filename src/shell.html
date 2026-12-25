@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src wss://itty.ws; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！V0.7.2 · 下班小剧场</title>
+<title>我刚拖的！V0.8 · 夏日微风</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite">
   <section>
-    <b>深夜保洁社　/　V0.7.2</b>
+    <b>深夜保洁社　/　V0.8</b>
     <strong>我刚拖的！</strong>
     <div class="scrub-lane" aria-hidden="true">
       <i></i>
@@ -55,7 +55,8 @@
     </div>
     <div class="hero"><img id="cover-art" alt="" aria-hidden="true">
       <button id="open-kitchen" aria-label="奶蛙厨房，做菜带道具"><canvas id="wok-poster" width="1080" height="720" aria-hidden="true"></canvas><span class="cover-tag" id="k-lunch-note">没空忧伤。</span><span class="cover-game">奶蛙厨房 <b>›</b></span></button>
-      <button id="open-date" aria-label="单人 / 双人：女神，别回头！去约会"><canvas id="tea-poster" width="880" height="842" aria-hidden="true"></canvas><span class="cover-tag">单人 / 双人</span><span class="cover-game">女神，别回头！ <b>›</b></span></button>
+      <button id="open-date" aria-label="单人 / 双人：女神，别回头！去约会"><canvas id="tea-poster" width="880" height="1280" aria-hidden="true"></canvas><span class="cover-tag">单人 / 双人</span><span class="cover-game">女神，别回头！ <b>›</b></span></button>
+      <button id="open-breeze" aria-label="夏日微风，按住吹风"><canvas id="bz-poster" width="630" height="960" aria-hidden="true"></canvas><span class="cover-tag">新彩蛋</span><span class="cover-game">夏日微风 <b>›</b></span></button>
     </div>
     </div>
     <button class="academy-link train-open" id="academy-strip"><canvas data-art="pudding" width="90" height="90"></canvas><span><strong id="shift-name"></strong><span class="xp-rail"><i id="xp-lobby"></i></span></span><b id="bank"></b><em>去训练 ›</em></button>
@@ -72,9 +73,47 @@
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><div class="reel-tools"><button id="open-reel" title="看庆功和出锅彩蛋">▶ 小剧场</button><button class="sound-toggle" id="home-audio" aria-label="对战音效" aria-pressed="true">对战音效 开</button></div><span id="local-release">V0.7.2 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.7.2 下班小剧场.html" hidden>下载离线版</a></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><div class="reel-tools"><button id="open-reel" title="看庆功和出锅彩蛋">▶ 小剧场</button><button class="sound-toggle" id="home-audio" aria-label="对战音效" aria-pressed="true">对战音效 开</button></div><span id="local-release">V0.8 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.8 夏日微风.html" hidden>下载离线版</a></footer>
 </main>
 
+<main class="screen" id="breeze" hidden aria-labelledby="bz-title">
+  <div class="bz-page">
+    <header class="bz-header">
+      <button id="bz-back">‹ 开场</button>
+      <h2 id="bz-title">夏日微风</h2>
+      <div>
+        <button id="bz-link" aria-label="复制彩蛋链接" title="复制彩蛋链接"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M11 7l3-3a5.66 5.66 0 0 1 8 8l-3 3M7 11l-3 3a5.66 5.66 0 0 0 8 8l3-3M9 17l8-8"/></svg></button>
+        <button id="bz-sound" aria-label="海边音效"></button>
+      </div>
+    </header>
+    <div class="bz-frame">
+      <canvas id="bz-stage" role="img" aria-label="海边栈桥上，一袭粉色百褶裙，一双蝴蝶结红高跟鞋。"></canvas>
+      <button id="bz-skip" hidden>跳过 ›</button>
+      <div id="bz-toast" role="status" hidden></div>
+    </div>
+    <div class="bz-board">
+      <div id="bz-play">
+        <div class="bz-wind">
+          <div class="bz-info">
+            <strong><svg viewBox="0 0 35 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.2"><path d="M3 7h14a3 3 0 1 0-2.8-4M2 13h26a4 4 0 1 0-3.6-5.5M7 19h12a3 3 0 1 1-2.8 4"/></svg>风力 <b id="bz-power">0%</b></strong>
+            <span id="bz-message" aria-live="polite"></span>
+          </div>
+          <div id="bz-meter" role="meter" aria-label="风力" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        </div>
+        <button id="bz-hold" class="primary" aria-pressed="false" aria-keyshortcuts="Space">按住吹风 <kbd>空格</kbd></button>
+        <strong id="bz-after" hidden></strong>
+      </div>
+      <div id="bz-end" hidden>
+        <div class="bz-shelf"><b id="bz-count"></b><div id="bz-album" role="group" aria-label="海边图鉴，点已收集的头像重播"></div></div>
+        <div class="bz-options">
+          <button id="bz-replay">重播</button>
+          <button id="bz-save">存明信片</button>
+          <button class="primary" id="bz-again">再吹一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
 <main class="screen" id="kitchen" hidden aria-labelledby="k-title">
  <section class="k-unit">
   <header class="tea-bar k-bar">

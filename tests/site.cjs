@@ -5,13 +5,16 @@ const {pathToFileURL}=require('node:url');
 module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,checks,until,screenshot,downloads,root,url,label})=>{
   assert.equal(await ev('location.href'),url);
   const info=await ev('({title:document.title,venues:[...document.querySelectorAll("#map-list button")].map(b=>b.dataset.map),link:byId("take-offline").href,local:!byId("local-release").hidden,arts:Object.keys(ART).length})');
-  assert.ok(info.title.includes('V0.7.2'));
+  assert.ok(info.title.includes('V0.8'));
   assert.deepEqual(info.venues,['rink','beat','laundry','baths','express','classic']);
   assert.equal(info.link,new URL('index.html',url).href);
   assert.equal(info.local,false);
   const offlineName=await ev('byId("take-offline").download');
-  assert.equal(offlineName,'我刚拖的！V0.7.2 下班小剧场.html');
+  assert.equal(offlineName,'我刚拖的！V0.8 夏日微风.html');
   assert.equal(info.arts,5);
+  assert.equal(await ev('BREEZE_ART.pier.naturalWidth===1536&&BREEZE_ART.pumps.naturalHeight===1254'),true);
+  await click('#open-breeze',false);await until('screen==="breeze"&&breeze.round.phase==="ready"');
+  await click('#bz-back',false);await until('screen==="home"');
   assert.equal(await ev('CHEER_ART.podium.naturalWidth>0&&Object.values(reels).every(fx=>fx.mp3.length>50000)'),true);
   assert.equal(await ev('Object.keys(WOK_ART).length===3&&Object.values(WOK_ART).every(pic=>pic.naturalWidth===1536&&pic.naturalHeight===1024)'),true);
   checks.info=info;
@@ -88,5 +91,5 @@ module.exports=async({assert,ev,cdp,click,press,viewport,sleep,errors,requests,c
   checks.offlineDate=true;
   assert.equal(requests.length,requestCount);assert.deepEqual(errors,[]);
   checks.download={offlineName,bytes:bytes.length,identical:true,offlineRequests:requests.length-requestCount,disco:true};
-  console.log(label,'12 starts, eleven images, same-origin downloads, offline tap and audio passed.',bytes.length);
+  console.log(label,'12 starts, thirteen images, same-origin downloads, offline tap and audio passed.',bytes.length);
 };

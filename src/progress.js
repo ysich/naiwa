@@ -26,6 +26,10 @@ function parseProgress(text){
       for(const id of recipeKeys)for(const key of ['stock','best'])
         if(!validInt(b[key]?.[id])||b[key][id]!==clean.pantry[key][id])return null;
     }
+    if(p.breeze!==undefined){
+      const b=p.breeze;
+      if(!Array.isArray(b?.seen)||b.last!==clean.breeze.last||b.seen.length!==clean.breeze.seen.length)return null;
+    }
     if(p.duet!==undefined&&(!p.duet||Object.keys(clean.duet).some(k=>!validInt(p.duet[k])||clean.duet[k]!==p.duet[k])))return null;
     if(p.date!==undefined&&(!p.date||Object.keys(clean.date).some(k=>!validInt(p.date[k])||clean.date[k]!==p.date[k])))return null;
     if(clean.training.active!==training.active||clean.owned.length!==p.owned.length||clean.badges.length!==p.badges.length)return null;
@@ -47,7 +51,7 @@ function progressRoom(note=''){
   showDialog('progress','成长存档',
     previewRow('当前',profile)+
     '<p>把进度带到另一台设备或离线版，先导出文件，再到那边的「个人主页」导入。</p>'+
-    '<p class="file-note">包含等级、技能、布丁、挑战、约会纪录、卷纸章、配色和贴纸。留影单独保留在这台设备，可在主页下载。</p>'+
+    '<p class="file-note">包含等级、技能、布丁、挑战、约会纪录、卷纸章、配色、贴纸、饭盒和海边图鉴。留影单独保留在这台设备，可在主页下载。</p>'+
     (note?'<p class="file-note notice" role="status">'+note+'</p>':'')+
     '<div class="dialog-actions"><button class="primary" data-do="export">导出进度</button><button class="secondary" data-do="open-save">导入文件</button>'+
     '<button class="small" data-do="back-gallery">返回</button></div>'+

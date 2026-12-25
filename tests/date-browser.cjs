@@ -21,7 +21,7 @@ const shot=async name=>{await sleep(70);await p.screenshot({path:path.join(folde
 async function go(entry=false){
   await p.goto(url+(entry?'#date':''),{waitUntil:'load',timeout:125000});
   await wait(()=>document.querySelector('#boot').hidden&&typeof tea!=='undefined');
-  assert.ok((await p.title()).includes('V0.7'));
+  assert.ok((await p.title()).includes('V0.8'));
   assert.deepEqual(await p.evaluate(()=>[TEA_ART.date.naturalWidth,TEA_ART.lake.naturalWidth]),[1536,1774]);
   if(entry)await wait(()=>screen==='date'&&tea.state==='intro');
   else{

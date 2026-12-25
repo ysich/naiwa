@@ -19,6 +19,7 @@ function checkInvite(){
     const code=fromInvite(location.hash);
     showInvitation(code,!code&&location.hash.includes('=')?'请粘贴完整的约会邀请。':'',true);return;
   }
+  if(location.hash.toLowerCase()==='#breeze'){openBreeze();return;}
   if(location.hash.toLowerCase()==='#cheer'){openReel();return;}
   if(location.hash.toLowerCase()==='#kitchen'){openKitchen();return;}
   if(location.hash.toLowerCase()==='#date'){openTea();return;}
@@ -31,7 +32,7 @@ function checkInvite(){
 window.addEventListener('hashchange',()=>{
   // Following a link in an existing tab should never interrupt a game or take a seat.
   if(friends||boot.hidden===false||dialog&&dialog!=='party-entry')return;
-  if(screen==='cheer'||screen==='date'&&tea.state==='intro'||screen==='kitchen'&&wok.phase==='menu'){
+  if(screen==='cheer'||screen==='breeze'&&!breeze.source&&breeze.round.phase!=='reveal'||screen==='date'&&tea.state==='intro'||screen==='kitchen'&&wok.phase==='menu'){
     closeDialog();openScreen('home');
     if(!ART.kitchen&&!duetLink()&&location.hash!=='#date'){boot.hidden=false;return;}
   }

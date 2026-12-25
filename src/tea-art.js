@@ -298,7 +298,7 @@ function teaPicture(c,w,h,{kind='intro',g=null,t=0,skin='milk',age=0,ending=''}=
   }
   if(poster){
     teaYell(c,xF-sizeF*.17,yF-sizeF*.88,sizeF*.186,-1);
-    teaText(c,'过期！',w*.157,h*(.191+narrow*.17),h*(.083-narrow*.013),'#ffdf61',-.105);
+    teaText(c,'过期！',w*.263,h*.325,w*.101,'#ffdf61',-.105);
     spark(c,w*.911,h*.285,w*.031,'#fff260',4,.21,5);
     spark(c,w*.873,h*.164,w*.016,'#ffe576',4,.18,4);
   }else if(!playing||over&&age>.72){

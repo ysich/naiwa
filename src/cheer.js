@@ -30,8 +30,12 @@ function silenceClip(clip){
 function syncCheerVoice(){
   const clip=cheer;
   if(!clip)return;
-  silenceClip(clip);
   const enabled=clip.place==='cheer'?reelSound:clip.place==='kitchen'?tea.sound:soundOn;
+  playLocalClip(clip,enabled);
+}
+// The screen that owns a clip invalidates its ticket on pause, mute or exit.
+function playLocalClip(clip,enabled){
+  silenceClip(clip);
   if(!enabled||document.hidden)return;
   teaUnlock(true);
   const ctx=tea.voice,ticket=clip.ticket;
@@ -39,7 +43,7 @@ function syncCheerVoice(){
   // A slow decoder or interrupted audio session must not start an old recording.
   const running=ctx.state==='running'?Promise.resolve():Promise.resolve().then(()=>ctx.resume());
   Promise.all([reelBuffer(clip.id),running]).then(([data])=>{
-    if(!data||clip.ticket!==ticket||clip!==cheer||ctx.state!=='running')return;
+    if(!data||clip.ticket!==ticket||ctx.state!=='running')return;
     const offset=Math.max(0,(performance.now()-clip.start)/1000);
     if(offset>=data.duration)return;
     const node=ctx.createBufferSource(),volume=ctx.createGain();

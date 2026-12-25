@@ -54,9 +54,20 @@ function ownPantry(saved){
   const packed=isDish(saved?.packed)&&stock[saved.packed]?saved.packed:'';
   return {stock,best,packed,made:safeCount(saved?.made)};
 }
+// Souvenirs are local to the pier. Seeing a costume never buys an arena skin.
+const BEACH_SKINS=Object.keys(SKINS).filter(id=>validSkin(id,FROG));
+function beachAlbum(saved){
+  const seen=[];
+  if(Array.isArray(saved?.seen)){
+    for(const id of saved.seen.slice(0,BEACH_SKINS.length)){
+      if(BEACH_SKINS.includes(id)&&!seen.includes(id))seen.push(id);
+    }
+  }
+  return {seen,last:seen.includes(saved?.last)?saved.last:''};
+}
 function newProfile(){
   return {rolls:0,matches:0,wins:0,plays:{},sides:{frog:0,otter:0},owned:['milk','blue'],badges:[],
-    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'rink',training:gradeBook(),pantry:ownPantry(),duet:{plays:0,frog:0,chef:0},date:{plays:0,wins:0,stars:0,longest:0}};
+    wearing:{frog:'milk',otter:'blue'},equipped:'',map:'rink',training:gradeBook(),breeze:beachAlbum(),pantry:ownPantry(),duet:{plays:0,frog:0,chef:0},date:{plays:0,wins:0,stars:0,longest:0}};
 }
 function safeCount(x){return Number.isSafeInteger(x)&&x>=0?x:0;}
 function loadProfile(saved){
@@ -69,6 +80,7 @@ function loadProfile(saved){
     if(typeof saved.map==='string'&&Object.hasOwn(VENUES,saved.map))p.map=saved.map;
     restoreBook(p,saved.training);
     p.pantry=ownPantry(saved.pantry);
+    p.breeze=beachAlbum(saved.breeze);
     if(saved.duet){
       p.duet.plays=safeCount(saved.duet.plays);
       p.duet.frog=Math.min(p.duet.plays,safeCount(saved.duet.frog));

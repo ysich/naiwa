@@ -1,7 +1,7 @@
 const byId=id=>document.getElementById(id);
 const ui={};
 for(const id of [
-  'home','game','ending','date','kitchen','cheer','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
+  'home','game','ending','date','kitchen','cheer','breeze','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
   'painted','paint-meter','target','check-note','quick-guide','hide-guide','actor-title','ability','instruction','joystick',
   'stick','action','item','charge-meter','charge-fill','charge-text','pause','ending-art','stamp','result-kicker','result-title','result-score','check-list','gag-line',
   'gag-actions','again','switch-side','download','pin','save-note','end-home'
@@ -15,7 +15,7 @@ const stageObserver=new ResizeObserver(()=>{
 });
 stageObserver.observe(ui.field.parentElement);
 // The date can start while the arena and kitchen atlases are still streaming.
-const TEA_ART={},WOK_ART={},CHEER_ART={};
+const TEA_ART={},WOK_ART={},CHEER_ART={},BREEZE_ART={};
 const boot=byId('boot');
 let dateReady=false;
 function brokenArt(){
@@ -42,10 +42,12 @@ terraceReady.then(ok=>{
 byId('boot-date').addEventListener('click',()=>openTea());
 document.addEventListener('DOMContentLoaded',async()=>{
   const ready=await Promise.all([
-    terraceReady,loadCast(['otter','ending','opening']),loadCast(['chef','dishes','flame'],WOK_ART),loadCast(['podium'],CHEER_ART)
+    terraceReady,loadCast(['otter','ending','opening']),loadCast(['chef','dishes','flame'],WOK_ART),loadCast(['podium'],CHEER_ART),
+    loadCast(['pier','pumps'],BREEZE_ART)
   ]);
   if(!ready.every(Boolean)||!await loadCast(['kitchen'])){brokenArt();return;}
   paintCookPoster(byId('wok-poster'),'rings');
+  paintBreezePoster();
   if(screen!=='home'||!dialog)ui.home.inert=false;
   boot.hidden=true;
   checkInvite();
@@ -80,9 +82,10 @@ const movements={
 };
 
 function openScreen(which) {
+  if(screen==='breeze')leaveBreeze();
   stopCheer();
   screen=which;
-  for(const id of ['home','game','ending','encore','date','kitchen','cheer']) byId(id).hidden=id!==which;
+  for(const id of ['home','game','ending','encore','date','kitchen','cheer','breeze']) byId(id).hidden=id!==which;
   byId(which).scrollTop=0;
   if(which==='home') refreshLobby();
   if(which!=='game')stopDisco();
@@ -166,7 +169,9 @@ function showDialog(kind,title,markup) {
 
 function closeDialog() {
   if (!dialog) return;
+  const resumePier=dialog==='breeze-link';
   dialog='';
+  if(resumePier){breeze.stamp=0;breezeVoice();}
   candidateSave=null;
   ui.scrim.hidden=true;
   ui[screen].inert=false;
@@ -406,6 +411,7 @@ window.addEventListener('keydown',event=>{
     }
     return;
   }
+  if(screen==='breeze'){breezeKey(event);return;}
   if(screen==='kitchen'){
     kitchenKey(event);return;
   }
@@ -527,6 +533,7 @@ function animate(timestamp) {
   if(screen==='date')runTea(timestamp);
   if(cheer)tickCheer(timestamp);
   if(screen==='kitchen')runKitchen(timestamp);
+  if(screen==='breeze')runBreeze(timestamp);
   if (screen==='game'&&game.online) {
     animateParty(timestamp);
   }else if (screen==='game') {

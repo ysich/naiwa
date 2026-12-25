@@ -343,7 +343,7 @@ async function run() {
   let serveLatest,finishFirstPage;
   if(serving){
     const latest=fs.readFileSync(path.join(root,'index.html'));
-    if(migration&&!process.env.PREVIOUS_HTML)throw Error('Set PREVIOUS_HTML to the original V0.3 to V0.7.1 index.html');
+    if(migration&&!process.env.PREVIOUS_HTML)throw Error('Set PREVIOUS_HTML to the original V0.3 to V0.7.2 index.html');
     let content=migration?fs.readFileSync(process.env.PREVIOUS_HTML):latest;
     serveLatest=()=>{content=latest;};
     server=require('node:http').createServer((req,res)=>{
@@ -392,7 +392,7 @@ async function run() {
       checks.heldUntilReady=true;
     }finally{finishFirstPage?.();}
   }
-  await until('typeof ART!=="undefined" && Object.values(ART).length===(document.title.includes("V0.7")?5:4) && Object.values(ART).every(img=>img.naturalWidth===1774)&&!document.querySelector("#boot:not([hidden])")',published?90000:12000);
+  await until('typeof ART!=="undefined" && Object.values(ART).length===(document.title.includes("V0.7")||document.title.includes("V0.8")?5:4) && Object.values(ART).every(img=>img.naturalWidth===1774)&&!document.querySelector("#boot:not([hidden])")',published?90000:12000);
   await viewport(1440,900,false);
   await screenshot('cover');
   if(!migration)assert.equal(await evaluate('ui.home.inert'),false);
