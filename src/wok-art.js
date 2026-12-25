@@ -214,12 +214,13 @@ function steamTrails(c,x,y,t){
     c.strokeStyle='#fffce5';c.lineWidth=5;c.stroke();c.restore();
   }
 }
-function platedCook(c,scene,g,t){
+function platedCook(c,scene,g,t,laugh=-1){
   const {w,h,left,head,narrow,counter}=scene;
   // Confetti belongs behind the performer, not across the eyes or food.
   teaSprinkles(c,w,h,t*.61,true);
   c.save();c.beginPath();c.rect(0,0,w,counter);c.clip();
-  sprite(c,FROG,0,left+121.5,head+382+Math.sin(t*3.3)*2,1,-1);
+  const laughing=laugh>=0&&g.id==='rings'&&cookLaugh(c,scene,laugh);
+  if(!laughing)sprite(c,FROG,0,left+121.5,head+382+Math.sin(t*3.3)*2,1,-1);
   c.restore();
   const width=283-36*narrow,x=w*.5-117+narrow*36;
   const base=counter+Math.min(91,(h-counter)*.80);
@@ -231,7 +232,7 @@ function platedCook(c,scene,g,t){
   for(const [n,dx,dy,r] of [[0,-.4,48,16],[1,.24,20,10],[2,-.48,110,8],[3,.43,132,12]]){
     spark(c,x+dx*width,top+dy,r*(1+.15*Math.sin(t*4+n*1.7)),n%2?'#ffffed':'#ffe13e',4,.16,2.4);
   }
-  teaYell(c,left+46,head+38,43+Math.sin(t*4)*2,-1);
+  if(!laughing)teaYell(c,left+46,head+38,43+Math.sin(t*4)*2,-1);
   teaText(c,'出锅啦！',x+5,Math.min(top-36,head+57+narrow*23),41-narrow*3,'#fff371',-.102);
 }
 function kitchenCue(c,scene,pose,g){
@@ -278,6 +279,6 @@ function renderWok(){
   c.setTransform(pw/scene.w,0,0,ph/scene.h,0,0);c.lineCap=c.lineJoin='round';
   c.imageSmoothingQuality='medium';
   cookRoom(c,scene);
-  if(wok.phase==='result')platedCook(c,scene,g,teaMotion.matches?0:g.time);
+  if(wok.phase==='result')platedCook(c,scene,g,teaMotion.matches?0:g.time,cheer?.place==='kitchen'?cheer.time:-1);
   else kitchenCue(c,scene,cookWok(c,scene,g),g);
 }

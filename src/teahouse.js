@@ -13,18 +13,21 @@ function teaSoundIcon(){
   const btn=te('sound');
   btn.setAttribute('aria-pressed',String(tea.sound));
   btn.title=tea.sound?'关闭约会音效':'开启约会音效';
-  btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5">'+
+  btn.innerHTML=soundGlyph(tea.sound);
+}
+function soundGlyph(on){
+  return '<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5">'+
     '<path fill="#8eeedf" d="M3 10H8L15 4V24L8 18H3Z"/>'+
-    (tea.sound?'<path d="M19 9Q24 14 19 19M22 5Q31 14 22 23"/>':'<path d="M19 10L26 18M19 18L26 10"/>')+'</svg>';
+    (on?'<path d="M19 9Q24 14 19 19M22 5Q31 14 22 23"/>':'<path d="M19 10L26 18M19 18L26 10"/>')+'</svg>';
 }
 teaSoundIcon();
-function teaUnlock(){
-  if(!tea.sound)return;
+function teaUnlock(arena=false){
+  if(!arena&&!tea.sound)return;
   try{
     const Engine=window.AudioContext||window.webkitAudioContext;
     if(!Engine)return;
     if(!tea.voice)tea.voice=new Engine();
-    if(tea.voice.state==='suspended')tea.voice.resume().catch(()=>{});
+    if(['suspended','interrupted'].includes(tea.voice.state))tea.voice.resume().catch(()=>{});
   }catch{}
 }
 // Short per-action effects only. A splash is filtered noise, bubbles are pitch sweeps.

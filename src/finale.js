@@ -37,6 +37,7 @@ function updatePay(){
 }
 function renderResult(){
   if(screen!=='ending'||!result)return;
+  stopCheer();updateReelSound();
   const r=result;
   const otter=r.winner===OTTER;
   ui['result-kicker'].textContent=(r.people?r.people+'人好友局 · ':'')+venueOf(r.mode).name+' · '+(r.side===r.winner?'我方获胜':'对方获胜');

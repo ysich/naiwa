@@ -3,13 +3,17 @@ let soundOn=true;
 try{soundOn=localStorage.getItem('just-mopped-v04/sound')!=='off';}catch{}
 let musicReady=false;
 audioTrack.volume=.63;
-function soundText(){return '舞厅音效 '+(soundOn?'开':'关');}
+function soundText(){return '对战音效 '+(soundOn?'开':'关');}
 function showSound(){
   for(const node of document.querySelectorAll('.sound-toggle')){
-    node.textContent=soundText();node.setAttribute('aria-pressed',String(soundOn));
+    if(node.id==='home-audio'){
+      node.innerHTML=soundGlyph(soundOn)+'<span>'+soundText()+'</span>';node.title=soundText()+'（M）';
+    }else node.textContent=soundText();
+    node.setAttribute('aria-pressed',String(soundOn));
   }
 }
 function warmSound(){
+  warmCheer('battle');
   if(!soundOn||musicReady)return;
   // Unlock this single embedded recording on a user gesture. No oscillator or external source.
   audioTrack.muted=true;
@@ -35,7 +39,8 @@ function soundKey(){
   soundOn=!soundOn;
   try{localStorage.setItem('just-mopped-v04/sound',soundOn?'on':'off');}catch{}
   if(!soundOn)stopDisco();else warmSound();
-  showSound();
+  showSound();updateReelSound();
+  if(screen==='ending')syncCheerVoice();
 }
 byId('home-audio').addEventListener('click',soundKey);
 showSound();

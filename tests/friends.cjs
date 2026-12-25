@@ -110,6 +110,7 @@ async function pauseAndCompare(pages,by,label){
 async function finish(pages){
   await everyone(pages,p=>p.wait(()=>screen==='ending',128000));
   const finals=await everyone(pages,p=>p.evaluate(()=>({
+    celebration:cheer?.id,cast:cheer?.cast,players:game.actors.filter(a=>a.team===result.winner).map(a=>a.skin),
     winner:result.winner,score:result.score,marks:result.marks.map(m=>[m.at,m.team,m.painted]),
     painted:result.finalPaint,mode:result.mode,myTeam:result.side,shots:result.stats.shots,swings:result.stats.swings,
     beats:result.stats.grooves,shoe:result.stats.skated,people:result.people,plays:profile.matches,
@@ -120,6 +121,8 @@ async function finish(pages){
   for(const s of finals){
     for(const k of ['winner','score','marks','painted','mode','id','plays','people'])assert.deepEqual(s[k],finals[0][k],k);
     assert.ok(s.xp>=6);assert.equal(s.people,pages.length);
+    assert.equal(s.celebration,s.winner==='frog'?'relay':'clean');
+    assert.deepEqual(s.cast,s.players);assert.deepEqual(s.cast,finals[0].cast);
   }
   checks.finals=finals;
   await pages[0].shot('result');await pages[1].shot('result-mobile');
@@ -137,6 +140,47 @@ async function finish(pages){
   }
   console.log('Real-time match finished',JSON.stringify(finals.map(f=>[f.myTeam,f.winner,f.score,f.xp,f.beats,f.plays])));
   return finals;
+}
+// Drive one human skater with ordinary keyboard input. This exercises both
+// clients' end screens without changing a score, frame or network packet.
+async function curtain(){
+  const [a,b]=await everyone([[1280,800,false],[390,844,true]],t=>player(...t));
+  const invite=await create(a,'rink');
+  await join(b,invite);
+  if(!await a.evaluate(()=>friends.seats[2]?.num===1))await b.hit('[data-seat="2"]');
+  await a.wait(()=>friends.seats[2]?.num===1);
+  await prepare([a,b]);
+  const down=new Set();
+  const steer=async(code,want)=>{
+    if(want===down.has(code))return;
+    if(want){down.add(code);await a.keyboard.down(code);}
+    else{down.delete(code);await a.keyboard.up(code);}
+  };
+  let hitAt=0;
+  const deadline=Date.now()+98000;
+  while(Date.now()<deadline){
+    const frame=await a.evaluate(()=>{
+      if(screen!=='game'||game.winner)return null;
+      const puck=game.puck,me=game.player;
+      return [puck.x-me.x,puck.y-me.y,stickReady(game,me),game.t,me.charge?.start??-1,game.strongReady(me)];
+    });
+    if(!frame)break;
+    const [x,y,canHit,t,charge,hard]=frame;
+    for(const [code,go] of [['d',x>.31],['a',x<-.31],['s',y>.31],['w',y<-.31]])await steer(code,go);
+    if(down.has('Space')){
+      if(hard||t>hitAt+1.1||charge>=0&&!canHit)await steer('Space',false);
+    }else if(canHit){await steer('Space',true);hitAt=t;}
+    await sleep(70);
+  }
+  for(const code of [...down])await steer(code,false);
+  const finals=await finish([a,b]);
+  assert.ok(finals.some(s=>s.myTeam!==s.winner));
+  await a.hit('#end-replay');
+  await a.wait(()=>cheer===null);await a.hit('#end-replay');
+  await a.wait(()=>cheer?.source&&cheer.time>.83);
+  await a.shot('replay');
+  assert.equal(await a.evaluate(()=>profile.matches),1);
+  assert.equal(await b.evaluate(()=>profile.matches),1);
 }
 async function duo(){
   const [a,b]=await everyone([[1280,800,false],[390,844,true]],t=>player(...t));
@@ -214,7 +258,7 @@ async function duo(){
 }
 async function run(){
   try{
-    if(test==='duo')await duo();else if(test==='trio')await trio();else if(test==='squad')await squad();else if(test==='layouts')await layouts();else if(test==='tour')await tour();else if(test==='recovery')await recovery();else throw Error('unknown test');
+    if(test==='curtain')await curtain();else if(test==='duo')await duo();else if(test==='trio')await trio();else if(test==='squad')await squad();else if(test==='layouts')await layouts();else if(test==='tour')await tour();else if(test==='recovery')await recovery();else throw Error('unknown test');
     assert.ok(seen.length>=2);assert.ok(seen.every(name=>name==='itty.ws'));
     assert.deepEqual(issues,[]);
     fs.writeFileSync(path.join(dir,label+'.json'),JSON.stringify({checks,errors:issues,connections:seen},null,2)+'\n');

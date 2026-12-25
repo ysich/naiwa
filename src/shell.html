@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123554">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src wss://itty.ws; base-uri 'none'; form-action 'none'">
-<title>我刚拖的！V0.7.1 · 双人约会与奶蛙厨房</title>
+<title>我刚拖的！V0.7.2 · 下班小剧场</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2399e3c6'/%3E%3Cg stroke='%2313314f' stroke-width='3.8'%3E%3Cpath d='M8 18v29q16 15 36 0l3-7 10 0-9-21Z' fill='%23fff8da'/%3E%3Cellipse cx='28' cy='19' rx='20' ry='11' fill='%23fff'/%3E%3Cellipse cx='28' cy='19' rx='8' ry='4' fill='%23ffd347'/%3E%3Cpath d='M38 29v23h20q-9-12-10-34' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>/* INLINE CSS */</style>
 </head>
 <body>
 <div id="boot" role="status" aria-live="polite">
   <section>
-    <b>深夜保洁社　/　V0.7.1</b>
+    <b>深夜保洁社　/　V0.7.2</b>
     <strong>我刚拖的！</strong>
     <div class="scrub-lane" aria-hidden="true">
       <i></i>
@@ -72,7 +72,7 @@
       </div>
     </div>
   </section>
-  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><button class="sound-toggle" id="home-audio" aria-pressed="true">舞厅音效 开</button><span id="local-release">V0.7.1 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.7.1 双人约会与奶蛙厨房.html" hidden>下载离线版</a></footer>
+  <footer class="home-foot"><span>奶蛙非官方二创 · 原设计 李想</span><div class="reel-tools"><button id="open-reel" title="看庆功和出锅彩蛋">▶ 小剧场</button><button class="sound-toggle" id="home-audio" aria-label="对战音效" aria-pressed="true">对战音效 开</button></div><span id="local-release">V0.7.2 · 离线版</span><a id="take-offline" href="./index.html" download="我刚拖的！V0.7.2 下班小剧场.html" hidden>下载离线版</a></footer>
 </main>
 
 <main class="screen" id="kitchen" hidden aria-labelledby="k-title">
@@ -111,6 +111,7 @@
       <canvas id="k-wok" aria-label="奶蛙颠锅，松手时把锅里的菜抛起来。"></canvas>
       <div class="k-counter"><b id="k-dish"></b><strong id="k-count"></strong></div>
       <div id="k-bonus"></div>
+      <button class="fx-key" id="k-laugh" hidden>再笑一次</button>
     </div>
     <section id="k-console" class="k-slip">
       <div class="k-fire-info">
@@ -232,6 +233,26 @@
   <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section>
 </div>
 
+<main id="cheer" class="screen" hidden>
+  <section class="reel-unit" aria-labelledby="reel-title">
+    <header>
+      <button class="small" id="reel-home">‹ 开场</button>
+      <h1 id="reel-title">下班小剧场</h1>
+      <button class="fx-key fx-volume" id="reel-volume" aria-label="小剧场音效"></button>
+    </header>
+    <figure>
+      <canvas id="reel-film" width="950" height="887" aria-label="排队等着下班的奶蛙"></canvas>
+      <button class="fx-key" id="reel-skip" hidden>跳过</button>
+    </figure>
+    <nav aria-label="点一幕播放或重播">
+      <button data-reel="relay"><b>奶蛙队</b><span>笑到打滚</span></button>
+      <button data-reel="clean"><b>阿拖队</b><span>我刚拖的！</span></button>
+      <button data-reel="rings"><b>九转大肠</b><span>出锅破功</span></button>
+    </nav>
+    <p id="reel-note" role="status">点一幕开演</p>
+  </section>
+</main>
+
 <main id="ending" class="screen" hidden>
   <header class="home-bar end-bar">
     <button class="small" id="end-home">‹ 开场</button>
@@ -239,7 +260,12 @@
     <div class="toolbox"><button class="small train-open" id="end-train">训练馆</button><button class="small closet-open">衣柜</button><button class="small gallery-open">个人主页</button></div>
   </header>
   <section class="end-layout">
-    <figure class="result-frame"><canvas id="ending-art" width="950" height="887" aria-label="本局结算插画"></canvas><figcaption id="stamp"></figcaption></figure>
+    <figure class="result-frame"><canvas id="ending-art" width="950" height="887" aria-label="本局结算插画"></canvas><figcaption id="stamp"></figcaption>
+      <div class="end-reel">
+        <button class="fx-key fx-volume" id="end-volume" aria-label="对战音效"></button>
+        <button class="fx-key" id="end-replay">重播庆功</button>
+      </div>
+    </figure>
     <div class="report">
       <span id="result-kicker"></span>
       <h2 id="result-title"></h2>

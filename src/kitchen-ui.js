@@ -2,10 +2,13 @@ const wok={phase:'menu',id:'rings',g:null,timer:0,source:null,added:0,winAt:0,pa
 const kt=id=>byId('k-'+id);
 function kText(id,txt){const el=kt(id);if(el.textContent!==txt)el.textContent=txt;}
 function kitchenState(state){
+  stopCheer();
   wok.phase=state;ui.kitchen.dataset.mode=state;
   kt('menu').hidden=state!=='menu';kt('cook').hidden=state==='menu';
   kt('result').hidden=state!=='result';kt('console').hidden=state==='result';
-  kt('wok').setAttribute('aria-label',state==='result'?'奶蛙捧着肚子，'+RECIPES[wok.id].name+'已经端上桌。':'奶蛙颠锅，松手时把锅里的菜抛起来。');
+  const rings=state==='result'&&wok.id==='rings';
+  kt('laugh').hidden=!rings;
+  kt('wok').setAttribute('aria-label',rings?'九转大肠出锅，奶蛙捧着肚子大笑。':state==='result'?'奶蛙捧着肚子，'+RECIPES[wok.id].name+'已经端上桌。':'奶蛙颠锅，松手时把锅里的菜抛起来。');
   kt('pause').hidden=state!=='play';kt('help').hidden=state==='play';
   kText('back',state==='menu'?'‹ 开场':'‹ 菜单');
   ui.kitchen.scrollTop=0;wok.paint=0;
@@ -70,6 +73,7 @@ function boxAndGo(){
 function stoveStart(){
   if(screen!=='kitchen'||profile.pantry.stock[wok.id]>=999)return;
   closeDialog();teaUnlock();dropWok(true);
+  if(wok.id==='rings')warmCheer('rings');
   wok.g=new WokRound(wok.id);wok.added=0;wok.timer=performance.now();wok.winAt=0;
   kitchenState('play');kText('dish',wok.g.recipe.name);
   kt('press').disabled=false;kt('press').setAttribute('aria-pressed','false');
@@ -101,7 +105,9 @@ function cookHUD(){
 }
 function cookDone(){
   const g=wok.g;
-  kitchenState('result');teaFx('win');
+  kitchenState('result');
+  if(wok.id==='rings'&&g.done&&g.scored&&!document.hidden)startCheer('rings');
+  else teaFx('win');
   kText('summary',g.recipe.name+'　+'+wok.added+' 份');
   kText('performance','完美 '+g.perfect+' / '+g.total+' · 失手 '+g.misses+' 次。'+(g.portions===3?'金牌大厨！':g.portions===2?'全程完美可得三份。':'半数完美可得两份。'));
   kText('prize',profilePersistent?'已装进饭盒。选带后，下一局用道具键或 E。':'本页可用。请导出进度以便保留。');
@@ -181,7 +187,7 @@ function runKitchen(now){
   renderWok();wok.paint=now;
 }
 byId('open-kitchen').addEventListener('click',openKitchen);
-kt('sound').addEventListener('click',()=>{te('sound').click();kitchenSound();});
+kt('sound').addEventListener('click',()=>{te('sound').click();kitchenSound();syncCheerVoice();});
 kt('help').addEventListener('click',kitchenHelp);
 kt('back').addEventListener('click',kitchenBack);
 kt('pause').addEventListener('click',()=>kitchenPause());

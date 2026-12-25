@@ -1,7 +1,7 @@
 const byId=id=>document.getElementById(id);
 const ui={};
 for(const id of [
-  'home','game','ending','date','kitchen','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
+  'home','game','ending','date','kitchen','cheer','scrim','dialog','field','cover-art','clock','frog-score','otter-score','team-frog','team-otter',
   'painted','paint-meter','target','check-note','quick-guide','hide-guide','actor-title','ability','instruction','joystick',
   'stick','action','item','charge-meter','charge-fill','charge-text','pause','ending-art','stamp','result-kicker','result-title','result-score','check-list','gag-line',
   'gag-actions','again','switch-side','download','pin','save-note','end-home'
@@ -15,7 +15,7 @@ const stageObserver=new ResizeObserver(()=>{
 });
 stageObserver.observe(ui.field.parentElement);
 // The date can start while the arena and kitchen atlases are still streaming.
-const TEA_ART={},WOK_ART={};
+const TEA_ART={},WOK_ART={},CHEER_ART={};
 const boot=byId('boot');
 let dateReady=false;
 function brokenArt(){
@@ -42,7 +42,7 @@ terraceReady.then(ok=>{
 byId('boot-date').addEventListener('click',()=>openTea());
 document.addEventListener('DOMContentLoaded',async()=>{
   const ready=await Promise.all([
-    terraceReady,loadCast(['otter','ending','opening']),loadCast(['chef','dishes','flame'],WOK_ART)
+    terraceReady,loadCast(['otter','ending','opening']),loadCast(['chef','dishes','flame'],WOK_ART),loadCast(['podium'],CHEER_ART)
   ]);
   if(!ready.every(Boolean)||!await loadCast(['kitchen'])){brokenArt();return;}
   paintCookPoster(byId('wok-poster'),'rings');
@@ -80,8 +80,9 @@ const movements={
 };
 
 function openScreen(which) {
+  stopCheer();
   screen=which;
-  for(const id of ['home','game','ending','encore','date','kitchen']) byId(id).hidden=id!==which;
+  for(const id of ['home','game','ending','encore','date','kitchen','cheer']) byId(id).hidden=id!==which;
   byId(which).scrollTop=0;
   if(which==='home') refreshLobby();
   if(which!=='game')stopDisco();
@@ -111,7 +112,7 @@ function start(side,mode=selectedVenue,shared=null) {
   closeDialog();
   resetInput();
   stopDisco();
-  if(mode==='beat')warmSound();
+  if(mode==='beat')warmSound();else warmCheer('battle');
   if(shared){
     game=shared;
     for(const a of game.actors)atlasFor(a.team,a.skin);
@@ -152,6 +153,7 @@ function active() {
 }
 
 function showDialog(kind,title,markup) {
+  stopCheer();
   if (!dialog) focusBefore=document.activeElement;
   dialog=kind;
   ui.scrim.hidden=false;
@@ -410,6 +412,11 @@ window.addEventListener('keydown',event=>{
   if(screen==='date'){
     teaKey(event);return;
   }
+  if(!dialog&&screen==='home'&&event.code==='KeyM'){
+    if(!event.repeat)soundKey();
+    return;
+  }
+  if(!dialog&&(screen==='cheer'||screen==='ending')&&reelKey(event))return;
   if (event.code==='Escape') {
     if (screen==='game' || dialog) event.preventDefault();
     if (event.repeat) return;
@@ -518,6 +525,7 @@ function animate(timestamp) {
   frameTime=timestamp;
   if(screen==='encore') runShow(delta);
   if(screen==='date')runTea(timestamp);
+  if(cheer)tickCheer(timestamp);
   if(screen==='kitchen')runKitchen(timestamp);
   if (screen==='game'&&game.online) {
     animateParty(timestamp);
@@ -563,6 +571,7 @@ function finishMatch() {
   ui.pin.disabled=false;
   ui.pin.textContent='钉到主页';
   renderResult();
+  if(!document.hidden)playVictory();
 }
 
 const SAVED='just-mopped-v03/photo';
