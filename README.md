@@ -103,7 +103,7 @@
 
 ## 离线玩和进度搬家
 
-在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式和舞厅短音频均已内嵌。单人模式无需安装或联网。整个页面约 13.6 MB。
+在网页下方点「下载离线版」，用浏览器打开下载的 HTML。原画、图集、脚本、样式和舞厅短音频均已内嵌。单人模式无需安装或联网。整个页面约 4.1 MB。打开约会链接时，前三张图就绪就能开始。如果从主页进入，加载到 3 / 6 时可以点「先去约会」。其他图会在后台继续加载。
 
 在原浏览器、原网址打开，会保留 V0.4、V0.5 的养成、收藏和留影。从 V0.3 升级时，旧局数每局折算 6 经验，每场胜利另加 2 经验。无账号或跨设备自动同步。浏览器禁用存储、清理站点数据或移动文件都可能使原存档无法读取。
 
@@ -111,7 +111,7 @@
 
 ## 开发与复测
 
-GitHub Pages 从 main 分支的根目录发布。四张原图保存在 index.html 的内嵌图像块里。约会角色图集与月光露台背景保存在 src/art 里。修改 src 后保留此块，用 Python 3.9 或更新版本重建。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
+GitHub Pages 从 main 分支的根目录发布。全部六张 WebP 图保存在 src/art 里。修改 src 后，用 Python 3.9 或更新版本重建。构建过程不依赖上一份 HTML。也可给 build.py 传入 --assets-dir，指定含有 opening.png、ending.png、frog.png 和 otter.png 的目录。
 
     python3 build.py
     python3 build.py --check
@@ -151,8 +151,9 @@ GitHub Pages 从 main 分支的根目录发布。四张原图保存在 index.htm
     node tests/date-browser.cjs edges
     node tests/date-browser.cjs profile
     node tests/date-browser.cjs layouts
+    node tests/stream.cjs
 
-约会测试默认用本地 index.html。date、touch 分别用键盘和模拟触屏打完一局，检查无尽加餐、留影和存档。edges 检查当面喷射、偷喷和好感耗尽，profile 检查拖出松手、暂停和进度搬家，layouts 检查 30 种尺寸。装好 Playwright WebKit 后可运行 `node tests/date-browser.cjs webkit`。游戏本身不需要安装任何依赖。
+约会测试默认用本地 index.html。date、touch 分别用键盘和模拟触屏打完一局，检查无尽加餐、留影和存档。edges 检查当面喷射、偷喷和好感耗尽，profile 检查拖出松手、暂停和进度搬家，layouts 检查 30 种尺寸。stream.cjs 临时启动一个仅本机可访问的 HTTP 服务，把后半段传输挂起，核对提前开局、下载完成时不中断、返回和邀请入口。装好 Playwright WebKit 后可运行 `node tests/date-browser.cjs webkit` 和 `node tests/stream.cjs webkit`。游戏本身不需要安装任何依赖。
 
 tests/sync.cjs 不用网络，在六张图上核对本地预测、延迟、乱序、电脑代打和重连。以下命令用独立浏览器进程建立临时好友房，会访问公共中转服务。GAME_URL 也可以换成自己运行的 localhost 地址，例如在项目根目录执行 `python3 -m http.server 8000 --bind 127.0.0.1` 后使用 `http://127.0.0.1:8000/`。
 

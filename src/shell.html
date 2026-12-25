@@ -30,7 +30,8 @@
         <path d="M15 5L18 14L27 17L18 20L15 29L12 20L3 17L12 14Z" fill="#ffe351" stroke-width="2.8"/>
       </svg>
     </div>
-    <p id="boot-message">洗地机来了，正在加载角色和场地…</p>
+    <p id="boot-message">洗地机来了，正在准备原画… <span id="boot-total">0 / 6</span></p>
+    <button id="boot-date" class="primary" hidden>先去约会 ›</button>
     <a href="">重新加载</a>
     <noscript>需要启用 JavaScript 才能开始游戏。</noscript>
   </section>
@@ -212,8 +213,22 @@
   <footer><button class="primary" id="perform">按住出招</button><span>按住画面或空格 · 三连拍自动留影</span></footer>
 </main>
 <audio id="disco-audio" preload="auto" src="/* DANCE TRACK */"></audio>
-<script>/* INLINE ASSETS */</script>
+<script>
+const bundledArt=new Map();
+function receiveArt(key,url){
+  const pic=key==='opening'?document.getElementById('cover-art'):new Image();
+  bundledArt.set(key,new Promise(ready=>{
+    pic.onload=()=>ready(pic);
+    pic.onerror=()=>ready(null);
+    pic.src=url;
+  }));
+  const count=document.getElementById('boot-total');
+  if(count)count.textContent=bundledArt.size+' / 6';
+}
+</script>
+<!-- DATE ASSETS -->
 <script>/* QR LIBRARY */</script>
 <script>/* INLINE GAME */</script>
+<!-- ARENA ASSETS -->
 </body>
 </html>

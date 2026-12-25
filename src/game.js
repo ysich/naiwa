@@ -14,24 +14,39 @@ const stageObserver=new ResizeObserver(()=>{
   if (paused) view.render(game,getAim,false);
 });
 stageObserver.observe(ui.field.parentElement);
-// Keep the menu inert until both the arena and the separate date stage are ready.
+// The date can start halfway through a slow download. The lobby waits for all six images.
 const TEA_ART={};
 const boot=byId('boot');
-Promise.all(Object.entries({...EMBEDDED,...TERRACE}).map(([key,url])=>new Promise((ready,failed)=>{
-  const image=key==='opening'?ui['cover-art']:new Image();
-  (Object.hasOwn(TERRACE,key)?TEA_ART:ART)[key]=image;
-  image.onload=ready;
-  image.onerror=failed;
-  image.src=url;
-}))).then(()=>{
-  boot.hidden=true;
-  ui.home.inert=false;
-  paintDatePoster();
-  checkInvite();
-}).catch(()=>{
+let dateReady=false;
+function brokenArt(){
   boot.classList.add('failed');
   byId('boot-message').textContent='有张原画没有加载好，请重新打开游戏。';
+}
+async function loadCast(names){
+  const images=await Promise.all(names.map(name=>bundledArt.get(name)));
+  if(images.some(image=>!image?.naturalWidth))return false;
+  for(const [i,name] of names.entries()){
+    const group=name==='date'||name==='lake'?TEA_ART:ART;
+    group[name]=images[i];
+  }
+  return true;
+}
+const terraceReady=loadCast(['frog','lake','date']);
+terraceReady.then(ok=>{
+  if(!ok){brokenArt();return;}
+  dateReady=true;
+  paintDatePoster();
+  byId('boot-date').hidden=!!location.hash&&location.hash.toLowerCase()!=='#date';
+  if(location.hash.toLowerCase()==='#date')openTea();
 });
+byId('boot-date').addEventListener('click',()=>openTea());
+document.addEventListener('DOMContentLoaded',async()=>{
+  const ready=await Promise.all([terraceReady,loadCast(['otter','ending','opening'])]);
+  if(!ready.every(Boolean)){brokenArt();return;}
+  ui.home.inert=false;
+  boot.hidden=true;
+  checkInvite();
+},{once:true});
 
 let screen='home';
 let selectedVenue=profile.map;

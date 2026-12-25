@@ -81,7 +81,8 @@ function teaState(state){
   ui.date.scrollTop=0;
 }
 function openTea(){
-  if(friends||!boot.hidden)return;
+  if(friends||!dateReady||screen!=='home')return;
+  boot.hidden=true;
   if(dialog)closeDialog();
   resetInput();openScreen('date');
   tea.source=null;tea.age=0;tea.clock=0;
@@ -104,6 +105,7 @@ function teaLeave(){
     try{history.replaceState(null,'',location.href.split('#')[0]);}catch{}
   }
   tea.round=null;tea.photo=null;tea.report=null;
+  if(ui.home.inert)boot.hidden=false;
   openScreen('home');
 }
 function teaStart(endless=false){

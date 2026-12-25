@@ -233,3 +233,6 @@
  .tea-clock{padding:3px 5px}
  #tea-limit{display:none}
 }
+
+#boot-date{display:block;margin:0 auto 12px;font-size:clamp(14px,3vw,19px);min-height:44px;padding:7px 24px}
+#boot-total{display:inline-block;margin-left:5px;font-variant-numeric:tabular-nums}
